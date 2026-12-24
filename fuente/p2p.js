@@ -15,7 +15,7 @@ var P2=class{constructor(){this.docs=new Map,this.subs=new Map,this.salas=new Ma
  watch(e,t,n){this.subs.has(e)||this.subs.set(e,new Set);this.subs.get(e).add(t);n&&this.err.add(n);setTimeout(()=>{this.subs.get(e).has(t)&&this.docs.has(e)&&t(this.docs.get(e),!1)});let r=()=>{this.subs.get(e).delete(t);this.err.delete(n)};return r.kick=()=>{},r}
  async join(e,t,n){let r=new Sala2(this,e,t,n);this.salas.set(e,r);return()=>{r.cierra();this.salas.get(e)===r&&this.salas.delete(e)}}},
 SENAL2=globalThis.SENAL_PRUEBA||`wss://0.peerjs.com/peerjs`,
-ICE2=[{urls:`stun:stun.l.google.com:19302`},{urls:[`turn:eu-0.turn.peerjs.com:3478`,`turn:us-0.turn.peerjs.com:3478`],username:`peerjs`,credential:`peerjsp`}],
+ICE2=[{urls:`stun:stun.l.google.com:19302`},{urls:[`turn:eu-0.turn.peerjs.com:3478`,`turn:eu-0.turn.peerjs.com:3478?transport=tcp`,`turn:us-0.turn.peerjs.com:3478`],username:`peerjs`,credential:`peerjsp`}],
 Sala2=class{constructor(e,t,n,r){Object.assign(this,{nube:e,code:t,rol:n,avisa:r,con:new Map,cola:[],fallos:0,muerta:!1,anfi:`pokedraft-sala-${t.toLowerCase()}`});this.ficha=n===`host`?(R.get(`p2p:${t}`)||(()=>{let e=li(16);R.set(`p2p:${t}`,e);return e})()):li(16);this.id=n===`host`?this.anfi:`pokedraft-inv-${li(12).toLowerCase()}`;this.senal();this.reloj=setInterval(()=>this.late(),1e3);this.ve=()=>{document.hidden?this.fuera=Date.now():this.despierta()};document.addEventListener(`visibilitychange`,this.ve);addEventListener(`online`,this.ve);this.adios=()=>{for(let e of this.con.values())try{e.ch?.close();e.pc.close()}catch{}};addEventListener(`pagehide`,this.adios);r([])}
  // --- servidor de encuentro
  senal(){if(this.muerta)return;clearTimeout(this.otra);let e;try{e=this.ws=new WebSocket(`${SENAL2}?key=peerjs&id=${this.id}&token=${this.ficha}&version=1.5.4`)}catch{return this.reintenta()}this.lista=!1;let t=setTimeout(()=>{this.lista||e.close()},9e3),r=()=>{this.lista||this.ws!==e||(clearTimeout(t),this.lista=!0,this.fallos=0,this.rol===`guest`&&this.llama())};
@@ -40,8 +40,8 @@ Sala2=class{constructor(e,t,n,r){Object.assign(this,{nube:e,code:t,rol:n,avisa:r
  manda(e){for(let t of this.con.values())t.ch?.readyState===`open`&&this.pon(t,e)}
  hay(){for(let e of this.con.values())if(e.ch?.readyState===`open`)return!0;return!1}
  dice(){let e=this.hay();e!==this.antes&&(this.antes=e,this.avisa(e?[this.rol===`host`?`guest`:`host`]:[]))}
- corta(e){let t=this.con.get(e);if(!t)return;this.con.delete(e);try{t.ch?.close()}catch{}try{t.pc.close()}catch{}}
- pierde(e){let t=this.con.get(e);t?.sabe&&!t.abrio&&(this.nada=(this.nada||0)+1)===2&&this.queja(`directa`);this.corta(e);this.dice();this.rol===`guest`&&this.repite(700)}
+ corta(e){let t=this.con.get(e);if(!t)return;this.con.delete(e);t.sabe&&!t.abrio&&!this.muerta&&(this.nada=(this.nada||0)+1)>1&&this.queja(`directa`);try{t.ch?.close()}catch{}try{t.pc.close()}catch{}}
+ pierde(e){this.corta(e);this.dice();this.rol===`guest`&&this.repite(700)}
  late(){let e=Date.now();for(let[t,n]of this.con)if(n.ch?.readyState===`open`){try{n.ch.send(`.`)}catch{}this.vacia(n);e-n.visto>9e3&&this.pierde(t)}else e-n.desde>25e3&&this.pierde(t);e-(this.ult||0)>5e3&&(this.ult=e,this.di({type:`HEARTBEAT`}))}
  // al volver de otra app el móvil puede haber cortado todo sin avisar: se renueva el encuentro y se comprueba la conexión
  despierta(){let e=Date.now()-(this.fuera||Date.now());this.fuera=0;if(e>9e3)for(let e of this.con.values())e.visto=Date.now()-6e3;if(!this.ws||e>15e3){let e=this.ws;this.ws=null;e?.close();this.fallos=0;this.senal()}this.rol===`guest`&&!this.hay()&&this.repite(200)}
