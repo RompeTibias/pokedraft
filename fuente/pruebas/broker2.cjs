@@ -1,0 +1,11 @@
+// servidor MQTT de prueba, con el analizador de verdad (mqtt-packet)
+const {WebSocketServer}=require('/opt/npm-tools/node_modules/ws');const mq=require('/home/claude/mq/mqtt-packet/mqtt.js');
+module.exports=(server,{path,solo4=false,sinGuardar=false}={})=>{const wss=new WebSocketServer({noServer:true,handleProtocols:p=>p.has('mqtt')?'mqtt':false});const C=new Set,G=new Map,st={modo:'bien',pub:0,bytes:0,max:0,err:[],C};
+server.on('upgrade',(q,s,h)=>{if(q.url!==path)return;if(st.modo==='cuelga')return;if(st.modo==='cae')return s.destroy();wss.handleUpgrade(q,s,h,ws=>{let v=5;const c={ws,sub:[]};const P=mq.parser();
+ const pon=p=>ws.readyState===1&&ws.send(mq.generate(p,{protocolVersion:v}));c.pon=p=>pon(p);
+ P.on('error',e=>{st.err.push(String(e));ws.close()});P.on('packet',p=>{switch(p.cmd){
+ case'connect':v=p.protocolVersion;st.v=v;if(solo4&&v===5){if(solo4==='mudo')return ws.close();return pon({cmd:'connack',returnCode:1,reasonCode:132,sessionPresent:false})}if(p.keepalive!==60||!p.clientId)st.err.push('connect raro');c.id=p.clientId;st.usu=p.username;C.add(c);pon({cmd:'connack',returnCode:0,reasonCode:0,sessionPresent:false,properties:v===5?{retainAvailable:!sinGuardar,maximumPacketSize:1000000,assignedClientIdentifier:'zz',userProperties:{a:'b'},topicAliasMaximum:10}:undefined});break;
+ case'subscribe':for(const s of p.subscriptions){c.sub.push(s.topic.replace(/#$/,''));pon({cmd:'suback',messageId:p.messageId,granted:[0],reasonCode:0});for(const[t,m]of G)if(t.startsWith(s.topic.replace(/#$/,'')))pon({cmd:'publish',topic:t,payload:m,qos:0,retain:true})}break;
+ case'publish':st.pub++;st.bytes+=p.payload.length;st.max=Math.max(st.max,p.payload.length);if(p.retain){if(sinGuardar)return ws.close();if(p.payload.length)G.set(p.topic,p.payload);else G.delete(p.topic);if(v===5&&p.payload.length&&p.properties?.messageExpiryInterval!==43200)st.err.push('sin caducidad '+JSON.stringify(p.properties))}for(const d of C)if(d.sub.some(s=>p.topic.startsWith(s)))d.pon({cmd:'publish',topic:p.topic,payload:p.payload,qos:0,retain:false});break;
+ case'pingreq':pon({cmd:'pingresp'});break}});
+ ws.on('message',d=>P.parse(d));ws.on('close',()=>C.delete(c))})});st.G=G;st.corta=()=>{for(const c of wss.clients)c.terminate()};return st};

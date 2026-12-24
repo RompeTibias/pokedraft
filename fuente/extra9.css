@@ -7,3 +7,4 @@
 .hero>img.gif6{image-rendering:pixelated;width:min(34vw,60vh,470px);height:min(60vh,470px);object-fit:contain;object-position:50% 100%;bottom:6%}.hero .left.gif6{left:1vw}.hero .right.gif6{right:1vw}
 .s-tv .report>img.gif6,.s-tv .cut-in>img.gif6{image-rendering:pixelated}.s-tv .report>img.gif6{max-width:62%;object-position:50% 88%}.s-tv .cut-in>img.gif6{max-width:88vw}
 @media (max-width:640px){.hero>img.gif6{width:46vw;height:40vh;bottom:2%}}
+.red6{margin:2px 0 0;font-size:14px;font-weight:600;color:#6b6b78;display:flex;align-items:center;gap:7px}.red6:before{content:"";width:9px;height:9px;border-radius:50%;background:#e9a21b;flex:none}.red6.va:before{background:#2fae5a}

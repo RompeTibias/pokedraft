@@ -10,7 +10,9 @@ Juego online de Pokémon para dos personas. Primero hay un draft por turnos y de
 
 ## Cómo se conecta
 
-Los dos navegadores se conectan directamente entre ellos (WebRTC). Para encontrarse usan el servidor público de [PeerJS](https://peerjs.com), que no recibe la partida. La partida se guarda en el dispositivo de quien crea la sala, así que esa página tiene que seguir abierta. En algunas redes de móvil, de trabajo o de colegio la conexión directa puede estar bloqueada: probad con la misma wifi o cambiad de wifi a datos.
+Los dos navegadores se mandan las jugadas por varios servidores públicos de mensajes (MQTT) a la vez: EMQX, HiveMQ, Mosquitto y shiftr.io. Basta con que funcione uno. Los mensajes van cifrados con el código de la sala. En cuanto la red lo permite, pasan a una conexión directa entre los dos (WebRTC), que es más rápida.
+
+La partida se guarda en el dispositivo de quien crea la sala, así que esa página tiene que seguir abierta.
 
 ## Carpetas
 
@@ -28,6 +30,5 @@ Para probarlo en un ordenador hay que servir la carpeta, por ejemplo con `python
 - Sprites animados: Pokémon Showdown y la comunidad de Smogon, desde [PokeAPI/sprites](https://github.com/PokeAPI/sprites).
 - Motor de combate, dibujos y animaciones de los ataques: [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), de Guangcong Luo y colaboradores. Rayo y carámbano de Clint Bellanger (CC BY-SA 3.0) y rocas de Gilad (GPL).
 - Sets: [Smogon University](https://www.smogon.com/dex/), con los datos de [pkmn/smogon](https://github.com/pkmn/smogon).
-- Protocolo para encontrarse: [PeerJS](https://github.com/peers/peerjs) (MIT).
 
 Pokémon, sus nombres y sus dibujos son de Nintendo, Creatures y GAME FREAK. Es un juego hecho por fans, gratis y sin relación con ellos.

@@ -8,8 +8,10 @@ def R(a,b,n=1):
     global s
     assert s.count(a)==n,(a[:80],s.count(a)); s=s.replace(a,b)
 # salas
-i=s.index('async function en(){');j=s.index('var tn,nn=()=>tn??=en()');s=s[:i]+open('/home/claude/w/p2p.js',encoding='utf8').read()+'\nasync function en(){return globalThis.RTCPeerConnection&&globalThis.WebSocket?{cloud:new P2}:{problem:`Este navegador no permite jugar online. Prueba con Chrome, Safari o Firefox actualizados.`}}'+s[j:]
-R('fi={invalid_argument:`No tienes permiso para jugar aquí. Pide que te inviten como Editor.`,quota_exceeded:`No queda sitio para guardar la partida.`,','fi={directa:`He encontrado la sala, pero vuestras redes no dejan conectaros. Probad los dos con la misma wifi, o cambiad de wifi a datos.`,')
+i=s.index('async function en(){');j=s.index('var tn,nn=()=>tn??=en()');s=s[:i]+open('/home/claude/w/p2p.js',encoding='utf8').read()+'\nasync function en(){return globalThis.crypto?.subtle&&globalThis.WebSocket?{cloud:new P2}:{problem:`Este navegador no permite jugar online. Prueba con Chrome, Safari o Firefox actualizados.`}}'+s[j:]
+R('fi={invalid_argument:`No tienes permiso para jugar aquí. Pide que te inviten como Editor.`,quota_exceeded:`No queda sitio para guardar la partida.`,','fi={')
+R('!e.bot&&K(`p`,{class:`code`,children:e.code}),','!e.bot&&K(`p`,{class:`code`,children:e.code}),!e.bot&&K(EST6,{room:e}),')
+R('function tu({room:e,view:t}){','function EST6({room:e}){let[t,n]=F(null);I(()=>{let t=()=>n(e.cloud.estado?.(e.code)||null);t();let r=setInterval(t,1e3);return()=>clearInterval(r)},[]);if(!t)return null;let r=e.status===`online`;return K(`p`,{class:`red6 ${t.hay||t.directa?`va`:``}`,role:`status`,children:r?t.directa?`Conexión directa entre los dos`:`Conectados por servidor (${t.hay} de ${t.de})`:t.hay?`Sala lista: ya puede entrar (${t.hay} de ${t.de} servidores)`:`Conectando la sala…`})}function tu({room:e,view:t}){')
 R('o=`https://claude.ai/artifact/XZgLv5vrocxmWChUEPqHas#${e.code}`','o=`${location.origin}${location.pathname}#${e.code}`')
 i=s.index('K(`li`,{children:[`Invítale con el botón `');k='o dile el código de la sala.`})]})';j=s.index(k,i)+len(k)
 s=s[:i]+'K(`li`,{children:`Pásale este enlace o dile el código de la sala. No le hace falta ninguna cuenta.`}),K(`li`,{children:`No cierres esta página: la partida se guarda en tu dispositivo.`})]})'+s[j:]
