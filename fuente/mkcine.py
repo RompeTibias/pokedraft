@@ -1,0 +1,2 @@
+u=open('/home/claude/w/cine.js',encoding='utf8').read();f=open('/home/claude/w/cine_foot.js',encoding='utf8').read().strip();h=open('/home/claude/w/cine_help.js',encoding='utf8').read()
+assert u.count('/*FOOT*/')==1;u=u.replace('/*FOOT*/',f);assert u.count('// ---- biblioteca ----')==1;u=u.replace('// ---- biblioteca ----',h+'// ---- biblioteca ----');open('/home/claude/w/cine.out.js','w',encoding='utf8').write(u)

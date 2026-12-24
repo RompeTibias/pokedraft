@@ -1,0 +1,4 @@
+const fs=require('fs');const src=['core','f1','f2','f3','f4','f5','f6','f7'].map(f=>fs.readFileSync('anime_'+f+'.js','utf8')).join('');
+const F=new Function(src+';return F')();const w=(n,t)=>({n,t1:'#ff0000',t2:'#00ff00',who:{n},p:{}});
+const S={},M={};let bad=0;for(const id in F)for(const c of['P','S']){const o={a:w('A'),b:w('B'),team:[w('C'),w('D')],mv:{n:'X',c,t:'Fire'},tn:'Fuego'};const m=F[id].b(o,o.a,o.b),D=m.L.reduce((a,x)=>a+x[0],0);for(const[t,n,a]of m.snd){(S[n]??=new Set).add(a??'');if(t>D||t<0||!isFinite(t)){bad++;console.log(id,c,'sonido fuera',n,t,D)}}let end=0;for(const[t,n,d]of m.mus){(M[n]??=[]).push(d);if(t+d>D+60){console.log(id,c,'música pasa',n,t,d,D)}}for(const[t,s]of m.say||[])if(t>D)console.log(id,'voz fuera')}
+console.log(Object.entries(S).map(([k,v])=>k+':'+[...v].join('/')).join('  '));console.log(Object.entries(M).map(([k,v])=>k+':'+Math.max(...v)).join('  '))

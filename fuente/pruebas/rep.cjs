@@ -1,0 +1,6 @@
+const fs=require('fs');const s=fs.readFileSync('/home/claude/dev/assets/index-CM3n_42Y.js','utf8');const z={species:JSON.parse(fs.readFileSync('z2.json')).species};
+const cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));const ln=cut('function ln(e){','var un={'),ar=cut('function ar(e){','var or='),sr=cut('function sr(e,t){','var V=('),er=cut('var er={},tr={};','nr=e=>').replace(/,\s*$/,';');
+const mem={};const R={get:k=>mem[k]??null,set:(k,v)=>{mem[k]=v}};const sr_=Function('z','R',ln+er+'var ir=(e,t)=>z.species[e].lv;'+ar+sr+';return{sr,ar}')(z,R);
+const o={gens:[1,2,3,4,5,6,7,8,9],power:'normal',megas:true,mode:'battle',nfe:false};const seen=new Map();let first=0;console.log('distintos posibles',sr_.ar(o).size,'con preevoluciones',sr_.ar({...o,nfe:true}).size,'sin límites+pre',sr_.ar({...o,power:'all',nfe:true}).size);
+for(let g=1;g<=25;g++){const p=sr_.sr(o,Math.random()*2**32);const b=p.map(x=>z.species[x].b);if(new Set(b).size!==30)console.log('dup en mesa');const rep=b.filter(x=>seen.has(x)).length;b.forEach(x=>seen.set(x,g));if(rep&&!first){first=g;console.log('primera repetición en la partida',g,'(',rep,')')}}
+console.log('solo gen 1:',(()=>{for(let i=0;i<5;i++)sr_.sr({...o,gens:[1]},i);return'ok'})());

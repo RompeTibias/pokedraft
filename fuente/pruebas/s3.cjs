@@ -1,0 +1,9 @@
+require('./shot.cjs')(async c=>{const{h,btn}=c;const g=await c.open();await h.locator('label:has(#mode-hoops)').click();await h.waitForTimeout(200);await c.draft();
+const both=async sel=>{for(let i=0;i<80;i++){for(const p of[h,g])await p.evaluate(()=>document.querySelector('.skip')?.click());if(await h.locator(sel).isVisible()&&await g.locator(sel).isVisible())return;await h.waitForTimeout(300)}throw Error('no llega '+sel)};
+await both('.coach');
+for(let k=0;k<7;k++){await h.waitForTimeout(400);if(k===1){await h.screenshot({path:'/home/claude/t/q_h.png',fullPage:true});await g.screenshot({path:'/home/claude/t/q_g.png',fullPage:true});
+  const l0=c.S().hoops.line[0].join();const cards=h.locator('.cards .hcard');await cards.nth(0).click();await cards.nth(6).click();await h.locator('label:has(#tac-o-tri)').click();await h.locator('label:has(#tac-d-zon)').click();await h.waitForTimeout(900);console.log('quinteto',l0,'->',c.S().hoops.line[0].join(),c.S().hoops.tac[0]);}
+ for(const p of[h,g])await p.locator('.cabe .main').click();await both('.playing');if(k===2)await h.waitForTimeout(2600),await g.screenshot({path:'/home/claude/t/q_pm.png'}),await h.screenshot({path:'/home/claude/t/q_p.png'});for(const p of[h,g])await btn(p,'Saltar cuarto').click();
+ if(c.S().phase==='end'){await both('.final');break}await both('.coach');console.log('cuarto',c.S().hoops.q,c.S().hoops.score,'energía',c.S().hoops.line[0].map(i=>c.S().hoops.energy[i]).join('/'))}
+await h.waitForTimeout(700);await h.screenshot({path:'/home/claude/t/f_h.png',fullPage:true});await g.screenshot({path:'/home/claude/t/f_g.png',fullPage:true});console.log('final',c.S().hoops.score,c.S().hoops.qs.join(' '),'victorias',c.S().games);
+const p1=c.S().pool.join();for(const p of[h,g])await btn(p,'Revancha').click();await h.waitForTimeout(900);console.log('revancha',c.S().phase,'repetidos',c.S().pool.filter(x=>p1.split(',').includes(x)).length)})
