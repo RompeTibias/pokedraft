@@ -38,7 +38,7 @@ float hexa(vec2 p){p.x*=1.1547;p.y+=mod(floor(p.x),2.)*.5;p=abs(mod(p,1.)-.5);re
 void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 u=uvI(p);float hy=C.y;
  bool suelo=p.y>hy+2.;float Z=suelo?C.z*C.w/(p.y-hy):400.;vec2 g=vec2((p.x-C.x)*Z/C.z,Z);
  vec4 mk=hayM>.5?texture(Mk,clamp(u,.0,1.)):vec4(u.y>piso?log(min(Z,40.))/6.:mix(1.,.62,smoothstep(0.,piso,u.y)),smoothstep(piso-.01,piso+.03,u.y),0,1);float dz=exp(mk.r*6.);
- float cerca=suelo?smoothstep(40.,9.,Z)*smoothstep(-.02,.06,u.y-piso+.02):0.;float fino=smoothstep(24.,9.,Z);float alto=1.-p.y/R.y;
+ float cerca=suelo?smoothstep(40.,9.,Z)*(hayM>.5?smoothstep(.12,.5,mk.g):smoothstep(-.02,.06,u.y-piso+.02)):0.;float fino=smoothstep(24.,9.,Z);float alto=1.-p.y/R.y;
  // --- deformaciones
  float raro=max(RARO,max(MAGI,MARA));
  vec2 du=vec2(0);float cal=max(SOL*.55,ABRA*1.2);if(cal>0.){float k=smoothstep(0.,.12,abs(p.y-hy)/R.y<.16?.12-abs(p.y-hy)/R.y*.75:0.);du+=vec2(fb2(vec2(p.x*.02,p.y*.05+t*2.6))-.5,fb2(vec2(p.x*.03+9.,p.y*.06+t*3.1))-.5)*k*.012*cal;}
@@ -63,7 +63,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 u=uvI(p);float h
  // --- arena
  if(AREN>0.){vec2 q=vec2(p.x*.0026/(R.y*.0014)-t*.95,p.y*.006/(R.y*.0014));float n=fbm(q+vec2(0.,fb2(q*.7+t*.2)));float n2=fb2(q*vec2(1.6,3.)-vec2(t*1.3,0.));float gr=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(gr),c,.45)*vec3(1.12,.86,.55),AREN*.85);float de=clamp(.16+smoothstep(.0,.85,mk.r)*.72+(n-.5)*.75,0.,.93);vec3 ac=mix(vec3(.62,.40,.19),vec3(.93,.74,.46),n*.75+n2*.35);c=mix(c,ac,AREN*de);if(suelo){float s=smoothstep(.55,.95,fb2(vec2(g.x*.55-t*7.,g.y*1.6+sin(g.x*.8)*.3)));c=mix(c,vec3(.95,.78,.52),sS*AREN*s*.5*min(1.,14./Z));}}
  // --- sol
- float so=max(SOL,ABRA);if(so>0.){vec2 s=(p-sol*R)/R.y;float r=length(s),a=atan(s.y,s.x);float ra=fb2(vec2(a*9.,t*.12))*.6+fb2(vec2(a*23.+4.,-t*.17))*.4;c=mix(c,c*mix(vec3(1.14,1.05,.84),vec3(1.24,.92,.62),ABRA)+vec3(.05,.03,0.)*(1.+ABRA),so*.9);c+=so*(exp(-r*4.2)*vec3(1.,.82,.5)*.75+exp(-r*16.)*vec3(1.,.95,.8)*1.5);c+=so*smoothstep(.45,.95,ra)*exp(-r*1.15)*vec3(1.,.84,.5)*(.36+.18*ABRA);if(suelo)c+=so*vec3(1.,.75,.4)*.10*smoothstep(26.,60.,Z);}
+ float so=max(SOL,ABRA);if(so>0.){vec2 s=(p-sol*R)/R.y;float r=length(s),a=atan(s.y,s.x);float ra=fb2(vec2(a*9.,t*.12))*.6+fb2(vec2(a*23.+4.,-t*.17))*.4;c=mix(c,c*mix(vec3(1.14,1.05,.84),vec3(1.24,.92,.62),ABRA)+vec3(.05,.03,0.)*(1.+ABRA),so*.9);c+=so*(exp(-r*4.2)*vec3(1.,.82,.5)*.75+exp(-r*16.)*vec3(1.,.95,.8)*1.5);c+=so*smoothstep(.45,.95,ra)*exp(-r*1.15)*vec3(1.,.84,.5)*(.36+.18*ABRA);c+=so*vec3(1.,.75,.4)*.11*exp(-abs(p.y-hy)/R.y*13.);}
  // --- turbulencias
  if(VIEN>0.)c=mix(c,c*vec3(.86,1.02,1.06)+.03,VIEN*.6);
  // --- campos
@@ -135,7 +135,7 @@ void main(){vec3 c=k.rgb;float a=0.;
  o=vec4(c*a,a*(1.-suma));}`;
 // --- hierba de verdad: briznas curvas que crecen y se mecen con las rachas
 const VS_HIER=`#version 300 es
-precision highp float;precision highp int;${CAM}uniform vec2 capa;uniform float N,crece,racha;out vec3 co;out float al;
+precision highp float;precision highp int;${CAM}uniform vec2 capa;uniform float N,crece,racha,hayM;uniform vec4 M;uniform sampler2D Mk;out vec3 co;out float al;
 ${RUIDO}
 void main(){float id=float(gl_InstanceID);float f=id/N;float a=h1(id*1.37+.2),b=h1(id*2.11+7.),d=h1(id*.77+3.),e=h1(id*3.3+1.);
  float z=exp(mix(log(capa.y),log(capa.x),f))+(a-.5)*.25*capa.y*.05;float ex=(R.x*.5/C.z+.1)*z;float x=(b*2.-1.)*ex;vec2 g=vec2(x,z);
@@ -145,7 +145,9 @@ void main(){float id=float(gl_InstanceID);float f=id/N;float a=h1(id*1.37+.2),b=
  vec3 p=vec3(x,0.,z)+vec3(le.x,0.,le.y)*H*s*s*.62;p.y=H*s*(1.-.22*dot(le,le)*s*s);float w=(.0062+.005*d)*(1.-s*s*.85)*(1.+z*.035);
  vec2 P=vec2(C.x+C.z*p.x/p.z,C.y+C.z*(C.w-p.y)/p.z);P.x+=la*max(.55,w*C.z/z)*(.55+.45*abs(sin(yaw)));
  vec3 c0=mix(vec3(.06,.20,.04),vec3(.10,.30,.06),d),c1=mix(vec3(.38,.62,.12),vec3(.68,.82,.22),cl*.8+e*.3);if(e>.94)c1=vec3(.85,.80,.42);co=mix(c0,c1,s*.95+.05)*(.80+.35*ra*s);co=mix(co,vec3(.52,.68,.45),smoothstep(12.,44.,z)*.55);al=smoothstep(capa.y,capa.y*.7,z);
- gl_Position=vec4(P.x/R.x*2.-1.,1.-P.y/R.y*2.,0,1);}`;
+ gl_Position=vec4(P.x/R.x*2.-1.,1.-P.y/R.y*2.,0,1);
+ // solo nace donde de verdad hay suelo: ni en el agua ni en las paredes
+ if(hayM>.5){vec2 b=(vec2(C.x+C.z*x/z,C.y+C.z*C.w/z)-M.xy)/M.zw;if(b.y<1.&&(textureLod(Mk,clamp(b,.001,.999),1.).g<.42||textureLod(Mk,clamp(b-vec2(0.,.006),.001,.999),1.).g<.42))gl_Position=vec4(2,2,0,1);}}`;
 const FS_HIER=`#version 300 es
 precision mediump float;in vec3 co;in float al;out vec4 o;void main(){o=vec4(co*al,al);}`;
 // --- rayos: línea quebrada con brillo
@@ -161,8 +163,8 @@ function prog(g,v,f){const s=(t,x)=>{const h=g.createShader(t);g.shaderSource(h,
  return{p,pon(o){for(const k in o){const l=u[k];if(!l)continue;const x=o[k];switch(l[1]){case g.FLOAT:g.uniform1f(l[0],x);break;case g.FLOAT_VEC2:g.uniform2fv(l[0],x);break;case g.FLOAT_VEC3:g.uniform3fv(l[0],x);break;case g.FLOAT_VEC4:g.uniform4fv(l[0],x);break;default:g.uniform1i(l[0],x)}}}}}
 const IMG=1680/941;
 // qué hay en cada escenario cuando no hace nada especial: sol[x,y] y vida propia
-export const VIDA={bosque:{hz:.36,piso:.47,sol:[.22,.02],polen:1,hojas:1},playa:{hz:.375,piso:.62,sol:[.8,.06],brillo:1},volcan:{hz:.40,piso:.46,sol:[.5,.1],pavesas:1},nieve:{hz:.37,piso:.42,sol:[.75,.05],copos:1},canon:{hz:.38,piso:.44,sol:[.2,.03],polvo:1},cueva:{hz:.36,piso:.42,sol:[.5,0],luces:[[.55,.85,1],[1,.55,.95]]},neon:{hz:.42,piso:.55,sol:[.5,.02],luces:[[1,.35,.8],[.3,.95,1]]},cielo:{hz:.40,piso:.58,sol:[.72,.05],brillo:1},estadio:{hz:.36,piso:.50,sol:[.18,.02],brillo:1}};
-export function crea(caja,{atras,delante,img,mapa,escena='bosque',calma=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
+export const VIDA={bosque:{hz:.384,sol:[.22,.02],polen:1,hojas:1},playa:{hz:.373,sol:[.86,.05],brillo:1},volcan:{hz:.376,sol:[.5,.1],pavesas:1},nieve:{hz:.380,sol:[.72,.08],copos:1},canon:{hz:.376,sol:[.14,.03],polvo:1},cueva:{hz:.384,sol:[.5,0],luces:[[.55,.85,1],[1,.55,.95]]},neon:{hz:.384,sol:[.5,.02],luces:[[1,.35,.8],[.3,.95,1]]},cielo:{hz:.404,sol:[.80,.04],brillo:1},estadio:{hz:.361,sol:[.18,.02],brillo:1}};
+export function crea(caja,{atras,delante,img,img4,mapa,escena='bosque',calma=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
  const cs=[document.createElement('canvas'),document.createElement('canvas')];cs[0].className='clima6 atras6';cs[1].className='clima6 delante6';
  const gs=cs.map((c,i)=>c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'low-power'}));if(!gs[0]||!gs[1])return null;
  const vida=VIDA[escena]||{sol:[.7,.05]},hz=vida.hz||.40,piso=vida.piso||hz+.01;let P;try{P=gs.map((g,i)=>({f:prog(g,VS_LLENO,i?FS_VELO:FS_FONDO),p:prog(g,VS_PART,FS_PART),...i?{}:{r:prog(g,VS_RAYO,FS_RAYO),a:prog(g,VS_LLENO,FS_AUR)},h:prog(g,VS_HIER,FS_HIER)}))}catch(e){console.warn('Clima',e);return null}
@@ -171,7 +173,7 @@ export function crea(caja,{atras,delante,img,mapa,escena='bosque',calma=matchMed
  let muerto=false,raf=0,pausa=false;const K=['lluvia','nieve','arena','sol','diluvio','granizo','abrasador','viento','electrico','hierba','niebla','psiquico','raro','magico','maravilla','gravedad','auroraMia','auroraRival','afinMio','afinRival'];const act=Object.fromEntries(K.map(k=>[k,0])),meta={...act};let turno=1,turnoV=1,T=Math.random()*50,ult=0,rayo=0,prox=4,cal=1,lento=0;let rayos=[];
  const buf=g0.createBuffer(),vao=g0.createVertexArray();g0.bindVertexArray(vao);g0.bindBuffer(g0.ARRAY_BUFFER,buf);g0.enableVertexAttribArray(0);g0.vertexAttribPointer(0,4,g0.FLOAT,false,0,0);g0.bindVertexArray(null);for(const g of gs){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
  let R=[1,1],C=[0,0,1,1.75],M=[0,0,1,1];
- const mide=()=>{const w=caja.clientWidth,h=caja.clientHeight;if(!w||!h)return false;const d=Math.min(devicePixelRatio||1,2,1700/w)*cal;const W=Math.max(2,Math.round(w*d)),H=Math.max(2,Math.round(h*d));if(W!==R[0]||H!==R[1]){R=[W,H];cs.forEach((c,i)=>{c.width=W;c.height=H;gs[i].viewport(0,0,W,H)})}
+ const mide=()=>{const w=caja.clientWidth,h=caja.clientHeight;if(!w||!h)return false;const d=Math.min(devicePixelRatio||1,2.5,2600/w)*cal;const W=Math.max(2,Math.round(w*d)),H=Math.max(2,Math.round(h*d));if(W!==R[0]||H!==R[1]){R=[W,H];cs.forEach((c,i)=>{c.width=W;c.height=H;gs[i].viewport(0,0,W,H)})}
   // la misma colocación que el fondo: cubre la caja, con un margen arriba y abajo y alineado al 70 %
   const u=Math.min(w/100,1.905*h/100),m=4*u,ch=h+2*m;let iw=w,ih=w/IMG;if(ih<ch){ih=ch;iw=ch*IMG}const x=(w-iw)/2,y=-m+(ch-ih)*.7;M=[x*d,y*d,iw*d,ih*d];C=[(x+iw/2)*d,(y+ih*hz)*d,iw*d*.864,1.75];return true};
  // quiebra una línea por la mitad una y otra vez
@@ -180,7 +182,7 @@ export function crea(caja,{atras,delante,img,mapa,escena='bosque',calma=matchMed
  const cae=()=>{const x=R[0]*(.12+.76*Math.random()),y1=C[1]*(.92+.1*Math.random()),x1=x+(Math.random()-.5)*R[0]*.22;const v=[],l=quiebra([x,-R[1]*.05],[x1,y1],R[1]*.26,6),w=R[1]*.016;cinta(l,w,v);for(let k=0;k<4;k++){const i=8+Math.floor(Math.random()*(l.length-20)),p=l[i];cinta(quiebra(p,[p[0]+(Math.random()-.5)*R[0]*.24,p[1]+R[1]*(.08+.16*Math.random())],R[1]*.09,4),w*.55,v,.8,.05)}rayos.push({v:new Float32Array(v),n:0,d:.55,c:[.55,.65,1],f:1});rayo=1};
  const arco=()=>{const z=5+Math.random()*13,f=C[2]/z,X=(Math.random()*2-1)*(R[0]/2/C[2])*z*.95,L=.5+Math.random()*1.3;const a=[C[0]+X*f,C[1]+C[3]*f],b=[a[0]+(Math.random()-.5)*2*L*f,a[1]-(Math.random()<.55?0:L*.8*f)];const m=[(a[0]+b[0])/2,Math.min(a[1],b[1])-L*.45*f];const v=[],w=Math.max(3,.05*f);cinta(quiebra(a,m,L*.4*f,3),w,v,.4,1);cinta(quiebra(m,b,L*.4*f,3),w,v,1,.4);rayos.push({v:new Float32Array(v),n:0,d:.16+.12*Math.random(),c:[1,.82,.15],f:0})};
  const part=(i,o,n)=>{const g=gs[i],p=P[i].p;p.pon({viento:0,fuerza:1,suma:0,luz:rayo*.9,tinte:[1,1,1],tinte2:[1,1,1],...o,N:n});g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,n)};
- const hierba=(i,capa,n,k,ra)=>{const g=gs[i],p=P[i].h;g.useProgram(p.p);p.pon({R,C,t:T,capa,N:n,crece:k,racha:ra});g.drawArraysInstanced(g.TRIANGLE_STRIP,0,9,n)};
+ const hierba=(i,capa,n,k,ra)=>{const g=gs[i],p=P[i].h;g.useProgram(p.p);p.pon({R,C,t:T,capa,N:n,crece:k,racha:ra,M,Mk:1,hayM:i===0&&tex[1]?1:0});g.drawArraysInstanced(g.TRIANGLE_STRIP,0,9,n)};
  const pinta=dt=>{const a=act;const k=dt*1.25;for(const x of K)a[x]+=Math.max(-k,Math.min(k,meta[x]-a[x]));turnoV+=(turno-turnoV)*Math.min(1,dt*1.4);T+=dt;if(!mide())return;
   const mo=Math.max(a.lluvia,a.diluvio),W1=[a.lluvia,a.nieve,a.arena,a.sol],W2=[a.diluvio,a.granizo,a.abrasador,a.viento],T1=[a.electrico,a.hierba,a.niebla,a.psiquico],T2=[a.raro,a.magico,a.maravilla,a.gravedad];
   rayo=Math.max(0,rayo-dt*2.1);if(!calma){prox-=dt;if(prox<0){if(mo>.6){cae();prox=a.diluvio>.5?5+Math.random()*4:9+Math.random()*8}else prox=3}if(a.electrico>.5&&Math.random()<dt*7)arco()}
@@ -207,6 +209,6 @@ export function crea(caja,{atras,delante,img,mapa,escena='bosque',calma=matchMed
  const paso=x=>{raf=0;if(muerto)return;raf=requestAnimationFrame(paso);if(pausa||document.hidden||document.body.classList.contains('con-remate')){ult=0;return}if(calma){if(x-ult>500){ult=x;pinta(0)}return}const quieto=!K.some(k=>act[k]>0||meta[k]>0);const dt=ult?(x-ult)/1e3:.016;if(quieto&&dt<.031)return;ult=x;
   // si el móvil no llega, se baja un poco la resolución en vez de ir a tirones
   if(!quieto){lento=dt>.030?lento+1:Math.max(0,lento-.5);if(lento>24&&cal>.55){cal*=.82;lento=0}}pinta(Math.min(dt,.06))};
- const listo=Promise.all([carga(img,0),carga(mapa,1)]).then(()=>{if(calma)pinta(.016)});for(const c of cs)c.addEventListener('webglcontextlost',e=>{e.preventDefault();muerto=true;cs.forEach(c=>c.remove())});
+ const grande=img4&&caja.clientWidth*Math.min(devicePixelRatio||1,2.5)>1500;const listo=Promise.all([carga(grande?img4:img,0),carga(mapa,1)]).then(()=>{if(calma)pinta(.016)});for(const c of cs)c.addEventListener('webglcontextlost',e=>{e.preventDefault();muerto=true;cs.forEach(c=>c.remove())});
  raf=requestAnimationFrame(paso);
  return{listo,cs,pon(o,n){const antes=JSON.stringify(meta);for(const k of K)meta[k]=o[k]?1:0;if(n)turno=n;if(antes!==JSON.stringify(meta)&&calma){Object.assign(act,meta);pinta(.001)}},pausa(v){pausa=v},ya(dt=0){Object.assign(act,meta);turnoV=turno;pinta(dt||.001)},rayo:()=>cae(),paso:pinta,fin(){muerto=true;cancelAnimationFrame(raf);for(const g of gs)g.getExtension('WEBGL_lose_context')?.loseContext();cs.forEach(c=>c.remove())}}}

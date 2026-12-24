@@ -1,0 +1,25 @@
+#include "esc.c"
+// playa: arena, mar con espuma, palmeras y peñascos
+#define NIV -.30f
+static float hP(float x,float z){float o=.9f*sinf(x*.17f+1.2f)+.5f*sinf(x*.41f);float s=ss(-15.5f+o,-34+o,z);float du=ss(5.5f,17,fabsf(x+1))*1.5f*ss(-30,-12,z);return (NOISE2(x,z,.22f,4)-.5f)*.42f+(NOISE2(x+9,z,1.3f,3)-.5f)*.07f-s*3.1f+du;}
+static float hM(float x,float z){float d=-z;float a=.035f+.0012f*d;return NIV+a*(.5f*sinf(z*1.05f+NOISE2(x,z,.2f,3)*7)+.35f*sinf(z*.62f+x*.18f+NOISE2(x+7,z,.13f,2)*8))+.05f*(NOISE2(x,z,.9f,3)-.5f);}
+static void mP(int m,V p,V n,float u,float w,float t,Inst*in,float D,Mat*o){
+ if(m==M_SAND){comun(m,p,n,u,w,t,in,D,o);float mo=1-ss(NIV+.03f,NIV+.20f+.07f*NOISE2(p.x,p.z,.7f,3),p.y);o->al=mul(o->al,1-.52f*mo);o->ro=mixf(.9f,.22f,mo);o->f0=mixf(.03f,.05f,mo);if(mo>.3f)o->n=nor(add(mul(o->n,1-mo*.85f),mul(n,mo*.85f)));return;}
+ if(m==M_SEA){float dep=NIV-hP(p.x,p.z);o->n=bump(n,p,hrip,.030f*(1+D*.012f),fmaxf(.01f,D*.0012f));V sh=mixv(hex(0xcdb58a),hex(0x2fc0b4),1-expf(-dep*2.4f));V c=mixv(sh,hex(0x0d5f93),1-expf(-dep*.42f));c=mixv(c,hex(0x08406f),ss(40,160,-p.z));o->al=mul(c,.80f);o->ro=.10f;o->f0=.024f;
+  float f=0,q=NOISE2(p.x,p.z,.55f,5),r=NOISE2(p.x+5,p.z,3.4f,4);f+=lens(dep,.03f+.10f*q,.05f+.05f*r)*1.5f;f+=ss(.62f,.8f,r+.25f*lens(dep,.42f+.5f*(q-.5f),.09f))*lens(dep,.42f+.5f*(q-.5f),.13f)*1.6f;f+=.8f*ss(.66f,.80f,r)*lens(dep,1.15f+.9f*(q-.5f),.16f);f=sat(f);o->al=mixv(o->al,v(.93f,.96f,.96f),f);o->ro=mixf(o->ro,.8f,f);return;}
+ comun(m,p,n,u,w,t,in,D,o);}
+static V sP(V d){float h=sat(d.y);V c=mixv(v(.86f,.93f,1.0f),v(.36f,.68f,1.0f),ss(0,.15f,h));c=mixv(c,v(.10f,.30f,.72f),ss(.15f,.95f,h));float s=sat(dot(d,S.sun));c=add(c,mul(v(1.4f,.9f,.45f),.35f*powf(s,5)+1.6f*powf(s,60)));if(d.y>0){V b=d;c=nubes(b,c,420,900,.43f,.0024f,v(2.1f,1.85f,1.55f),v(.72f,.78f,.90f),.012f);}else c=v(.10f,.30f,.42f);return c;}
+int main(int c,char**a){W=atoi(a[1]);HH=atoi(a[2]);SPP=atoi(a[3]);S.cam=v(0,1.75f+.02f,0);S.pitch=.082f;S.hf=1.05f;S.nb=5;S.sun=nor(v(.74f,.52f,-.22f));S.sunE=v(13.5f,10.4f,7.0f);S.ang=.01f;S.fog=v(.75f,.78f,.80f);S.fd=.0011f;S.fh=.02f;S.sky=sP;S.mat=mP;S.expo=.92f;
+ instM(terr(hP,1.2f,70,1100,1100,1.2f,M_SAND),ID,0);instM(terr(hM,9,2200,1300,900,1.1f,M_SEA),ID,0);
+ Mesh*P[3];for(int i=0;i<3;i++)P[i]=palmera(RR(5.2f,6.8f));float X[][4]={{-8.4f,-12.5f,1.05f,-.35f},{-11.2f,-16,1.15f,.5f},{-6.9f,-17.5f,.8f,2.9f},{8.9f,-12,1.1f,3.4f},{12.4f,-17,1.2f,2.6f},{7.9f,-18.5f,.75f,.3f},{-14.5f,-21,1.2f,.2f}};for(int i=0;i<7;i++)inst(P[i%3],v(X[i][0],hP(X[i][0],X[i][1])-.1f,X[i][1]),X[i][3],S1(X[i][2]),UP,R01);
+ Mesh*K[5];for(int i=0;i<5;i++)K[i]=roca(.5f,M_ROCK,360,.9f);
+ float Y[][4]={{-23,-62,10,1.25f},{-33,-70,13,1.0f},{-15,-58,3.6f,.8f},{24,-74,11,1.4f},{34,-86,14,1.1f},{16.5f,-66,4.2f,.9f},{4,-190,20,.8f},{-60,-210,34,.7f}};for(int i=0;i<8;i++){inst(K[i%5],v(Y[i][0],NIV+Y[i][2]*Y[i][3]*.35f,Y[i][1]),i*1.7f+.4f,v(Y[i][2],Y[i][2]*Y[i][3],Y[i][2]),UP,R01);}
+ Mesh*B[2]={mata(3800,1,.075f,M_LEAF),mata(3000,1,.10f,M_LEAF)};for(int i=0;i<150;i++){int k=i%8;float R=Y[k][2],an=RR(0,6.28f),q=R*sqrtf(R01)*.72f;float x=Y[k][0]+q*cosf(an),z=Y[k][1]+q*sinf(an);
+  Hit h;static int listo=0;if(!listo){buildTop();listo=1;}if(!trace(v(x,90,z),v(0.001f,-1,0.001f),200,&h,0))continue;float y=90-h.t;if(y<NIV+R*.9f)continue;float s=R*RR(.10f,.22f);inst(B[i&1],v(x,y-.1f*s,z),an,v(s,s*RR(.6f,1),s),UP,R01);if(i%11==0&&R<15)inst(P[i%3],v(x,y-.2f,z),an,S1(RR(.7f,1.1f)),UP,R01);}
+ for(int i=0;i<34;i++){float sd=i&1?-1:1,z=-RR(8,19),x=sd*(RR(6.5f,8)+fabsf(z)*RR(.05f,.45f));float s=RR(.35f,.8f);inst(B[i&1],v(x,hP(x,z)-.12f*s,z),RR(0,6),v(s,s*.8f,s),UP,R01);}
+ Mesh*J[3];for(int i=0;i<3;i++)J[i]=baldosa(420,1,.18f,.55f,.0055f,1.0f,M_GRASS,5);for(int i=0;i<190;i++){float sd=i&1?-1:1,z=-RR(6,20),x=sd*(RR(5.4f,7.5f)+fabsf(z)*RR(.02f,.5f));inst(J[i%3],v(x,hP(x,z)-.03f,z),RR(0,6),v(RR(.4f,.9f),RR(.6f,1.1f),RR(.4f,.9f)),UP,R01);}
+ for(int i=0;i<60;i++){float z=-RR(4.6f,22),x=RR(-1,1)*(3+fabsf(z)*.7f);if(fabsf(x)<3.2f&&i%4)continue;float s=RR(.03f,.13f)*(fabsf(x)>6?2.1f:1);inst(K[i%5],v(x,hP(x,z)+s*.1f,z),RR(0,6),v(s*1.2f,s*.8f,s),UP,R01);}
+ // tronco traído por el mar y estrellas
+ {Mesh*M=mk();V q[7];float r[7];for(int i=0;i<7;i++){float s=i/6.f;q[i]=v(s*2.1f,.10f+.12f*sinf(s*3)+.1f*s,.25f*sinf(s*2.2f));r[i]=.13f*(1.1f-.6f*s)*(1+.12f*sinf(i*2.3f));}tube(M,q,r,7,18,M_BARK,0,1);V q2[4]={q[3],add(q[3],v(.15f,.25f,.15f)),add(q[3],v(.35f,.42f,.3f)),add(q[3],v(.5f,.62f,.34f))};float r2[4]={.05f,.04f,.03f,.012f};tube(M,q2,r2,4,10,M_BARK,0,0);build(M);inst(M,v(4.1f,hP(4.6f,-8.6f)-.02f,-8.6f),.35f,S1(1),UP,.3f);inst(M,v(-7.2f,hP(-6.4f,-9.6f)-.02f,-9.6f),-.5f,S1(.8f),UP,.6f);}
+ {Mesh*M=mk();for(int i=0;i<5;i++){float an=i*2*PI/5;V q[5];float r[5];for(int k=0;k<5;k++){float s=k/4.f;q[k]=v(cosf(an+.12f*s)*s*.14f,.018f*(1-s*.6f),sinf(an+.12f*s)*s*.14f);r[k]=.032f*(1-.72f*s);}tube(M,q,r,5,10,M_PETAL,1,1);}build(M);PAL[8]=PAL[9]=PAL[10]=PAL[11]=hex(0xe8622c);float Z[][2]={{-2.9f,-6.1f},{3.3f,-7.4f},{-4.6f,-10.5f}};for(int i=0;i<3;i++){Inst*n=inst(M,v(Z[i][0],hP(Z[i][0],Z[i][1])+.004f,Z[i][1]),i*2,S1(1.1f),UP,.2f);n->tint=v(1,.42f,.35f);}}
+ buildTop();mkEnv();render(a[4]);return 0;}

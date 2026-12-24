@@ -26,5 +26,11 @@ for n in ['bosque','canon','cielo','cueva','estadio','neon','nieve','playa','vol
     for a,b in (('-2k',''),('','-4k'),('-m','-m')): shutil.copy(NE+n+a+'.webp',os.path.dirname(IX)+f'/{n}{V6}{b}.webp')
 R5('Pokémon y sus dibujos oficiales son de Nintendo','Climas: ecuaciones de procedural-weather-threejs, de CK42BB (MIT). Hierba y suelos de los escenarios: a partir de VFXGraph-ClockedAndLoaded, de Orson Favrel, y de Poly Haven (CC0). Pokémon y sus dibujos oficiales son de Nintendo')
 open(IX,'w',encoding='utf8').write(s5)
-c5=open(C5,encoding='utf8').read()+rd('extra11.css');open(C5,'w',encoding='utf8').write(c5)
+for f in ('cine-3.js','hoops-4.js'):
+    q=os.path.dirname(IX)+'/'+f;t=open(q,encoding='utf8').read()
+    for x,y in (('#d92a1f','#d9365d'),('#2350c9','#3f57e2'),('#ffd02b','#e2daff')): t=t.replace(x,y)
+    open(q,'w',encoding='utf8').write(t)
+c5=open(C5,encoding='utf8').read()+rd('extra11.css')+rd('neo.css')
+for f in ('orbitron','exo2'): shutil.copy(f'/home/claude/w/{f}-latin.woff2',os.path.dirname(IX))
+open(C5,'w',encoding='utf8').write(c5)
 open('/tmp/i5.mjs','w',encoding='utf8').write(s5);print(subprocess.run(['node','--check','/tmp/i5.mjs'],capture_output=True,text=True).stderr[:900] or 'ok11')

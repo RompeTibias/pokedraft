@@ -30,5 +30,7 @@ Para probarlo en un ordenador hay que servir la carpeta, por ejemplo con `python
 - Sprites animados: Pokémon Showdown y la comunidad de Smogon, desde [PokeAPI/sprites](https://github.com/PokeAPI/sprites).
 - Motor de combate, dibujos y animaciones de los ataques: [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), de Guangcong Luo y colaboradores. Rayo y carámbano de Clint Bellanger (CC BY-SA 3.0) y rocas de Gilad (GPL).
 - Sets: [Smogon University](https://www.smogon.com/dex/), con los datos de [pkmn/smogon](https://github.com/pkmn/smogon).
+- Letras: Orbitron (The Orbitron Project Authors) y Exo 2 (The Exo 2 Project Authors), con licencia [OFL 1.1](https://openfontlicense.org).
+- Escenarios: dibujados para este juego con un trazador de rayos propio (`fuente/escenarios/`).
 
 Pokémon, sus nombres y sus dibujos son de Nintendo, Creatures y GAME FREAK. Es un juego hecho por fans, gratis y sin relación con ellos.
