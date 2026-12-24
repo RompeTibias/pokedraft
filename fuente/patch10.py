@@ -25,8 +25,24 @@ print(subprocess.run(['node','--check','/tmp/i10.mjs'],capture_output=True,text=
 h=open(DV+'index.html',encoding='utf8').read();h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h)
 h=h.replace('content="Draft y combate Pokémon online, uno contra uno."','content="Draft Pokémon online, uno contra uno: combate, baloncesto o fútbol 7."').replace(' crossorigin','')
 open(W+'index.html','w',encoding='utf8').write(h);open(W+'.nojekyll','w').close()
+# cada versión lleva su propio nombre de archivo: así nadie mezcla partes viejas guardadas en el móvil con partes nuevas
+import hashlib,glob
+FS={'index-CM3n_42Y.js':'juego','match-BiLvDbuL.js':'partida','hoops-4.js':'deportes','cine-3.js':'cine','anime-1.js':'anime','smogon-1.js':'smogon','battle-4L5xlYFi.js':'combate','gifs-1.js':'gifs','index-DuLc_nZy.css':'juego',**({'clima-1.js':'clima'} if os.path.exists(AS+'clima-1.js') else {})}
+T={f:open(AS+f,encoding='utf8').read() for f in FS};shutil.copy(AS+'gifs-1.js','/tmp/g10.mjs')
+VID=hashlib.sha256(''.join(T[f] for f in sorted(T)).encode()).hexdigest()[:8]
+NN={f:f'{n}-{VID}'+os.path.splitext(f)[1] for f,n in FS.items()}
+def ren(t):
+    for f,n in NN.items(): t=t.replace(f,n)
+    return t
+for f in T: os.remove(AS+f);open(AS+NN[f],'w',encoding='utf8').write(ren(T[f]))
+h=ren(open(W+'index.html',encoding='utf8').read());open(W+'index.html','w',encoding='utf8').write(h)
+ant=re.search(r'assets/juego-(\w+)\.js',subprocess.run(['git','-C',W,'show','HEAD:index.html'],capture_output=True,text=True).stdout or '');vale={VID}|({ant[1]} if ant else set())
+for f in os.listdir(AS):
+    m=re.match(r'(?:juego|partida|deportes|cine|anime|smogon|combate|gifs|clima)-(\w{8})\.(?:js|css)$',f)
+    if m and m[1] not in vale: os.remove(AS+f)
+print('versión',VID,sorted(NN.values())[:3])
 # GIF
-G=json.loads(subprocess.run(['node','-e','import("/tmp/g10.mjs").then(m=>console.log(JSON.stringify(m.GIFSET)))'],capture_output=True,text=True).stdout) if not shutil.copy(AS+'gifs-1.js','/tmp/g10.mjs') is None else 0
+G=json.loads(subprocess.run(['node','-e','import("/tmp/g10.mjs").then(m=>console.log(JSON.stringify(m.GIFSET)))'],capture_output=True,text=True).stdout) 
 CAR=dict(f='',b='back/',c='back/',s='shiny/',t='back/shiny/',u='female/',v='back/female/',w='shiny/female/',x='back/shiny/female/')
 SH='/home/claude/pokeapi/sprites/sprites/pokemon/other/showdown/';n=b=0
 for k,v in G.items():
