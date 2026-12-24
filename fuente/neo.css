@@ -1,5 +1,5 @@
 /* ---- Neo Y2K: plata, blanco y cromo, cristal con borde de luz y un brillo irisado solo en lo importante ---- */
-@font-face{font-family:Orbitron;src:url(./orbitron-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:74%;ascent-override:104%;descent-override:26%}
+@font-face{font-family:Orbitron;src:url(./orbitron-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:74%;ascent-override:104%;descent-override:26%;unicode-range:U+0-2F,U+31-FFFF}
 @font-face{font-family:"Exo 2";src:url(./exo2-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;size-adjust:101%}
 :root{--red:#d9365d;--red-deep:#8f1f47;--blue:#3f57e2;--blue-deep:#27328f;--sun:#d3caff;--ink:#231f4b;--mute:#5a567e;--line:#c9c6e4;--paper:#fff;--soft:#eceafa;--r:12px;
  --display:Orbitron,"Exo 2",system-ui,sans-serif;--txt:"Exo 2",Figtree Variable,Figtree,system-ui,sans-serif;
@@ -168,3 +168,18 @@ dialog.galeria header{background:linear-gradient(180deg,#fffffff5,#e6e6f4f5 48%,
 @media (max-width:600px){.plate .types{flex-wrap:nowrap;gap:3px}.plate .type{font-size:10.500px;padding-inline:4px;gap:2px}.plate .sub{gap:4px}}
 .balls li>*{max-width:100%;max-height:38px;object-fit:contain}
 @media (max-width:600px){.balls li>*{max-height:28px}.plate .type::before{display:none}.plate .type{font-size:11.500px;padding-inline:5px}}
+/* premios del final: MVP arriba, SUBMVP y ROOKIE debajo */
+.premios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;width:min(100%,560px);margin:22px auto 8px;justify-self:center}
+.premios .mvp,.result .premios .mvp{margin:0;width:100%;max-width:none;min-width:0}.premios .mvp>div{min-width:0}.premios .mvp h3{overflow-wrap:anywhere}
+.premios .de-mvp,.premios.n2 .mvp{grid-column:1/-1}
+.premios .de-submvp,.premios .de-rookie{padding:20px 12px 10px 8px;gap:8px;border-width:1.500px;box-shadow:0 0 0 1px #b4b9d6,0 8px 22px #231f4b2e}
+.premios .de-rookie{box-shadow:0 0 0 1px #7ad9b6,0 8px 22px #231f4b2e}
+.premios :is(.de-submvp,.de-rookie) .portrait{width:64px;height:64px}
+.premios :is(.de-submvp,.de-rookie) h3{font-size:16px}.premios :is(.de-submvp,.de-rookie) p{font-size:13.500px;line-height:1.3}
+.premios :is(.de-submvp,.de-rookie) .gold{font-size:17px;top:-14px;padding-inline:10px}
+.premios :is(.de-submvp,.de-rookie) .ghost{padding:5px 10px;min-height:0;font-size:13px}
+.mvp.de-submvp .gold{background:linear-gradient(180deg,#fff,#cfd4ea 46%,#a3a9c8 54%,#eef0fb);box-shadow:0 0 0 1px #8d93b4}
+.mvp.de-rookie .gold{background:linear-gradient(180deg,#f3fff9,#a5f0d1 46%,#5fd6a9 54%,#d5fff0);box-shadow:0 0 0 1px #35a884}
+@media (max-width:480px){.premios{gap:24px 0}.premios .mvp{grid-column:1/-1}}
+.premios .sinrook{grid-column:1/-1;margin:-8px 0 0;font-size:13.500px;text-align:center;opacity:.85}
+.wins dd b{font-family:var(--txt);font-weight:800}

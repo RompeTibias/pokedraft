@@ -24,6 +24,7 @@ for n in ['bosque','canon','cielo','cueva','estadio','neon','nieve','playa','vol
     va=_re.search(r'"\.\./assets/bg/'+n+r'\.webp":(\w+)',s5)
     s5=s5.replace(va[0],va[0]+',"../assets/bg/'+n+'-4k.webp":new URL(`'+n+V6+'-4k.webp`,import.meta.url).href,"../assets/bg/'+n+'-m.webp":new URL(`'+n+V6+'-m.webp`,import.meta.url).href',1)
     for a,b in (('-2k',''),('','-4k'),('-m','-m')): shutil.copy(NE+n+a+'.webp',os.path.dirname(IX)+f'/{n}{V6}{b}.webp')
+R5('Añadir las 454 preevoluciones','Añadir las 454 preevoluciones (las de primera fase optan al ROOKIE)')
 R5('Pokémon y sus dibujos oficiales son de Nintendo','Climas: ecuaciones de procedural-weather-threejs, de CK42BB (MIT). Hierba y suelos de los escenarios: a partir de VFXGraph-ClockedAndLoaded, de Orson Favrel, y de Poly Haven (CC0). Pokémon y sus dibujos oficiales son de Nintendo')
 open(IX,'w',encoding='utf8').write(s5)
 for f in ('cine-3.js','hoops-4.js'):
