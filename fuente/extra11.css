@@ -12,3 +12,4 @@
 .tur6{display:flex;align-items:center;gap:12px;font-weight:650;min-height:44px}.tur6 input{flex:1;max-width:320px;accent-color:#d7261e}
 .ver6 .v6a,.ver6 .v6b{position:absolute;image-rendering:pixelated;object-fit:contain}.ver6 .v6a{left:15%;bottom:15%;height:38%}.ver6 .v6b{right:14%;top:27%;height:28%}.ver6 .conds{top:auto;right:auto;left:calc(2.4*var(--u));bottom:calc(3*var(--u))}
 @media (max-width:700px){.clim6 .ver6{aspect-ratio:1/.8}.tmp6{gap:5px}.tmp6 .ct6{font-size:12.500px;padding:4px 7px 5px}}
+.hc-crowd{background-position:50% calc(30cqh - .281*var(--w))}

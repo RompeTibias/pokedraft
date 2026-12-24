@@ -2,6 +2,11 @@
 import re,os,shutil,subprocess,json
 DV='/home/claude/dev/';W='/home/claude/pokedraft/';AS=W+'assets/'
 for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css','clima-1.js']: shutil.copy(DV+'assets/'+f,AS+f)
+for n in ['bosque','canon','cielo','cueva','estadio','neon','nieve','playa','volcan']:
+    if os.path.exists(DV+f'assets/{n}7.webp'):
+        for b in ('','-4k','-m'): shutil.copy(DV+f'assets/{n}7{b}.webp',AS)
+        for f in os.listdir(AS):
+            if re.match(n+r'-[\w-]{8}\.webp$',f): os.remove(AS+f)
 g=open(DV+'assets/gifs-1.js',encoding='utf8').read();g=re.sub(r'GIFBLOB=`[^`]*`','GIFBLOB=``',g);open(AS+'gifs-1.js','w',encoding='utf8').write(g)
 s=open(DV+'assets/index-CM3n_42Y.js',encoding='utf8').read()
 def R(a,b,n=1):
