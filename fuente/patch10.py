@@ -1,7 +1,7 @@
 # copia para GitHub Pages: sale de /home/claude/dev y va a /home/claude/pokedraft
 import re,os,shutil,subprocess,json
 DV='/home/claude/dev/';W='/home/claude/pokedraft/';AS=W+'assets/'
-for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css']: shutil.copy(DV+'assets/'+f,AS+f)
+for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css','clima-1.js']: shutil.copy(DV+'assets/'+f,AS+f)
 g=open(DV+'assets/gifs-1.js',encoding='utf8').read();g=re.sub(r'GIFBLOB=`[^`]*`','GIFBLOB=``',g);open(AS+'gifs-1.js','w',encoding='utf8').write(g)
 s=open(DV+'assets/index-CM3n_42Y.js',encoding='utf8').read()
 def R(a,b,n=1):
@@ -29,7 +29,7 @@ h=h.replace('content="Draft y combate Pokémon online, uno contra uno."','conten
 open(W+'index.html','w',encoding='utf8').write(h);open(W+'.nojekyll','w').close()
 # cada versión lleva su propio nombre de archivo: así nadie mezcla partes viejas guardadas en el móvil con partes nuevas
 import hashlib,glob
-FS={'index-CM3n_42Y.js':'juego','match-BiLvDbuL.js':'partida','hoops-4.js':'deportes','cine-3.js':'cine','anime-1.js':'anime','smogon-1.js':'smogon','battle-4L5xlYFi.js':'combate','gifs-1.js':'gifs','index-DuLc_nZy.css':'juego',**({'clima-1.js':'clima'} if os.path.exists(AS+'clima-1.js') else {})}
+FS={'index-CM3n_42Y.js':'juego','match-BiLvDbuL.js':'partida','hoops-4.js':'deportes','cine-3.js':'cine','anime-1.js':'anime','smogon-1.js':'smogon','battle-4L5xlYFi.js':'combate','gifs-1.js':'gifs','clima-1.js':'clima','index-DuLc_nZy.css':'juego'}
 T={f:open(AS+f,encoding='utf8').read() for f in FS};shutil.copy(AS+'gifs-1.js','/tmp/g10.mjs')
 VID=hashlib.sha256(''.join(T[f] for f in sorted(T)).encode()).hexdigest()[:8]
 NN={f:f'{n}-{VID}'+os.path.splitext(f)[1] for f,n in FS.items()}
