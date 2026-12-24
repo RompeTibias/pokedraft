@@ -1,7 +1,7 @@
 # copia para GitHub Pages: sale de /home/claude/dev y va a /home/claude/pokedraft
 import re,os,shutil,subprocess,json
 DV='/home/claude/dev/';W='/home/claude/pokedraft/';AS=W+'assets/'
-for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css','clima-1.js','orbitron-latin.woff2','exo2-latin.woff2']: shutil.copy(DV+'assets/'+f,AS+f)
+for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css','clima-1.js','orbitron-latin.woff2','exo2-latin.woff2','tipos-1.webp']: shutil.copy(DV+'assets/'+f,AS+f)
 for n in ['bosque','canon','cielo','cueva','estadio','neon','nieve','playa','volcan']:
     if os.path.exists(DV+f'assets/{n}7.webp'):
         for b in ('','-4k','-m'): shutil.copy(DV+f'assets/{n}7{b}.webp',AS)

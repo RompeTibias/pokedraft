@@ -1,5 +1,7 @@
 /* ---- Neo Y2K: plata, blanco y cromo, cristal con borde de luz y un brillo irisado solo en lo importante ---- */
-@font-face{font-family:Orbitron;src:url(./orbitron-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:74%;ascent-override:104%;descent-override:26%;unicode-range:U+0-2F,U+31-FFFF}
+@font-face{font-family:Orbitron;src:url(./orbitron-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:74%;ascent-override:104%;descent-override:26%;unicode-range:U+0-2F,U+3A-FFFF}
+@font-face{font-family:Orbitron;src:url(./exo2-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:82%;ascent-override:94%;descent-override:24%;unicode-range:U+30-39}
+@font-face{font-family:"Orbitron Cod";src:url(./orbitron-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:74%;ascent-override:104%;descent-override:26%}
 @font-face{font-family:"Exo 2";src:url(./exo2-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;size-adjust:101%}
 :root{--red:#d9365d;--red-deep:#8f1f47;--blue:#3f57e2;--blue-deep:#27328f;--sun:#d3caff;--ink:#231f4b;--mute:#5a567e;--line:#c9c6e4;--paper:#fff;--soft:#eceafa;--r:12px;
  --display:Orbitron,"Exo 2",system-ui,sans-serif;--txt:"Exo 2",Figtree Variable,Figtree,system-ui,sans-serif;
@@ -66,7 +68,7 @@ input:focus,select:focus{border-color:#6a58e8}
 .how b{color:#4a40a0}
 .how li+li{border-left:1px solid #b6b2da}
 /* sala */
-.code{background:linear-gradient(180deg,#8d88c9 0,#3a3576 40%,#1f1a49 52%,#5c55a8 60%,#2c2763 100%);-webkit-background-clip:text;background-clip:text;color:#0000;font-weight:800;padding-block:.06em}
+.code{font-family:"Orbitron Cod","Exo 2",sans-serif;background:linear-gradient(180deg,#8d88c9 0,#3a3576 40%,#1f1a49 52%,#5c55a8 60%,#2c2763 100%);-webkit-background-clip:text;background-clip:text;color:#0000;font-weight:800;padding-block:.06em}
 .seat{border-radius:16px;box-shadow:inset 0 0 0 1.500px #ffffffb3,0 0 0 1px color-mix(in srgb,var(--me) 60%,#1a1440)}
 .seat.empty{background:#ffffff57;color:var(--blue-deep);box-shadow:inset 0 0 0 1.500px #fff,0 0 0 1px #a9a6cf}
 .choices label,.gens label,.tacs label{background:#ffffff70;border:1.500px solid #ffffffd9;box-shadow:0 0 0 1px #bbb7dd;border-radius:14px}
