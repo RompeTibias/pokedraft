@@ -162,3 +162,9 @@ dialog.galeria header{background:linear-gradient(180deg,#fffffff5,#e6e6f4f5 48%,
 .plate .sub{white-space:nowrap}
 @media (max-width:600px){.plate .sub{font-size:12px}.plate .type{font-size:11.500px;padding-inline:5px}.plate{font-size:13px}.build h1{font-size:34px}}
 @media (max-width:600px){.bar .brand{font-size:20px;padding-inline:4px}.bar{gap:8px}.sound{max-width:128px;padding-inline:8px}}
+/* los marcadores, con la otra letra: el cero de Orbitron es un cuadrado */
+.versus b,.hb .side b,.hb .mid strong,.score b,.wins dd,.duelist b,.tally b{font-family:var(--txt);font-weight:800;font-variant-numeric:tabular-nums}
+.caps .who2{background:linear-gradient(155deg,#fdfcff,#e9e7f8 60%,#f7f6ff)}
+@media (max-width:600px){.plate .types{flex-wrap:nowrap;gap:3px}.plate .type{font-size:10.500px;padding-inline:4px;gap:2px}.plate .sub{gap:4px}}
+.balls li>*{max-width:100%;max-height:38px;object-fit:contain}
+@media (max-width:600px){.balls li>*{max-height:28px}.plate .type::before{display:none}.plate .type{font-size:11.500px;padding-inline:5px}}
