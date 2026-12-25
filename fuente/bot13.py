@@ -1,6 +1,6 @@
 # bot: respeta las reglas, usa movimientos Z, Dinamax y Gigamax
 i=s5.index('function botBuild(s){');j=s5.index('function botPick(m){',i)
-s5=s5[:i]+'''function botBuild(s){let e=s.build[1],t={},n=(e,n)=>{let r=s.pool[e],a=SX(r).filter(e=>legal6(r,e,s.opts)&&!/No es de Smogon/.test(e.d||``)),i=a.filter(e=>n===/Dobles|VGC/i.test(e.d||``)),o=(i.length?i:a).slice(0,5),c=a.filter(e=>e.z);if(c.length&&Math.random()<.3)o=c;t[e]=o.length?pr(r,SX(r).indexOf(rd6(o))):def6(r,s.opts)};e.teams[0].forEach(e=>n(e,!1));e.teams[1].forEach(e=>n(e,!0));return{teams:e.teams,sets:t}}
+s5=s5[:i]+'''function botBuild(s){let e=s.build[1],t={},n=(e,n)=>{let r=s.pool[e],a=SX(r).filter(e=>legal6(r,e,s.opts)&&!/No es de Smogon/.test(e.d||``)),i=a.filter(e=>n===/Dobles|VGC/i.test(e.d||``)),o=(i.length?i:a).slice(0,5),c=a.filter(e=>e.z);if(c.length&&Math.random()<.3)o=c;t[e]=o.length?pr(r,SX(r).indexOf(rd6(o))):def6(r,s.opts)};e.teams[0].forEach(e=>n(e,!1));e.teams[1]?.forEach(e=>n(e,!0));return{teams:e.teams,sets:t}}
 '''+s5[j:]
 R5('n=s.phase===`draft`?s.picks:s.finalPicks,own=','n=(l=l.filter(e=>!tope6(s,1,e)),s.phase===`draft`?s.picks:s.finalPicks),own=')
 # potencia y categoría de los ataques convertidos
