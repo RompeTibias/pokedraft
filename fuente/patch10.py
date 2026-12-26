@@ -1,7 +1,7 @@
 # copia para GitHub Pages: sale de /home/claude/dev y va a /home/claude/pokedraft
 import re,os,shutil,subprocess,json
 DV='/home/claude/dev/';W='/home/claude/pokedraft/';AS=W+'assets/'
-for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css','clima-1.js','orbitron-latin.woff2','exo2-latin.woff2','tipos-1.webp']: shutil.copy(DV+'assets/'+f,AS+f)
+for f in ['match-BiLvDbuL.js','hoops-4.js','cine-3.js','anime-1.js','smogon-1.js','battle-4L5xlYFi.js','index-DuLc_nZy.css','clima-1.js','vfx-1.js','orbitron-latin.woff2','exo2-latin.woff2','tipos-1.webp']: shutil.copy(DV+'assets/'+f,AS+f)
 for n in ['bosque','canon','cielo','cueva','estadio','neon','nieve','playa','volcan']:
     if os.path.exists(DV+f'assets/{n}7.webp'):
         for b in ('','-4k','-m'): shutil.copy(DV+f'assets/{n}7{b}.webp',AS)
@@ -35,7 +35,7 @@ h=h.replace('%23e03226','%23d9365d').replace('%232450c8','%233f57e2').replace('%
 open(W+'index.html','w',encoding='utf8').write(h);open(W+'.nojekyll','w').close()
 # cada versión lleva su propio nombre de archivo: así nadie mezcla partes viejas guardadas en el móvil con partes nuevas
 import hashlib,glob
-FS={'index-CM3n_42Y.js':'juego','match-BiLvDbuL.js':'partida','hoops-4.js':'deportes','cine-3.js':'cine','anime-1.js':'anime','smogon-1.js':'smogon','battle-4L5xlYFi.js':'combate','gifs-1.js':'gifs','clima-1.js':'clima','index-DuLc_nZy.css':'juego'}
+FS={'index-CM3n_42Y.js':'juego','match-BiLvDbuL.js':'partida','hoops-4.js':'deportes','cine-3.js':'cine','anime-1.js':'anime','smogon-1.js':'smogon','battle-4L5xlYFi.js':'combate','gifs-1.js':'gifs','clima-1.js':'clima','vfx-1.js':'efectos','index-DuLc_nZy.css':'juego'}
 T={f:open(AS+f,encoding='utf8').read() for f in FS};shutil.copy(AS+'gifs-1.js','/tmp/g10.mjs')
 VID=hashlib.sha256(''.join(T[f] for f in sorted(T)).encode()).hexdigest()[:8]
 NN={f:f'{n}-{VID}'+os.path.splitext(f)[1] for f,n in FS.items()}
@@ -46,7 +46,7 @@ for f in T: os.remove(AS+f);open(AS+NN[f],'w',encoding='utf8').write(ren(T[f]))
 h=ren(open(W+'index.html',encoding='utf8').read());open(W+'index.html','w',encoding='utf8').write(h)
 ant=re.search(r'assets/juego-(\w+)\.js',subprocess.run(['git','-C',W,'show','HEAD:index.html'],capture_output=True,text=True).stdout or '');vale={VID}|({ant[1]} if ant else set())
 for f in os.listdir(AS):
-    m=re.match(r'(?:juego|partida|deportes|cine|anime|smogon|combate|gifs|clima)-(\w{8})\.(?:js|css)$',f)
+    m=re.match(r'(?:juego|partida|deportes|cine|anime|smogon|combate|gifs|clima|efectos)-(\w{8})\.(?:js|css)$',f)
     if m and m[1] not in vale: os.remove(AS+f)
 print('versión',VID,sorted(NN.values())[:3])
 # GIF

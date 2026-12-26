@@ -1,0 +1,3 @@
+/* capas de los efectos nuevos: con ellas sobran los dibujos planos de antes */
+.vf6{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bgfx .vf6{z-index:1}
+.stage:has(.vf6) .litter,.stage:has(.vf6) .wall{display:none}
