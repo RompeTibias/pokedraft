@@ -653,3 +653,6 @@ main:has(~.rx7),.rx7~main{padding-bottom:84px}
 }
 @media (max-width:480px){.tr7 li{width:34px;height:34px;margin-right:15px}.tr7 li:not(:last-child):after{width:15px}.tr7 li.aqui,.tr7 li.jefe{width:42px;height:42px}.tor7>header .main{width:100%}}
 @media (prefers-reduced-motion:reduce){.lote7,.sello7,.sello7 b,.gl7 p,.pal7{animation:none}}
+/* capas de los efectos nuevos: con ellas sobran los dibujos planos de antes */
+.vf6{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bgfx .vf6{z-index:1}
+.stage:has(.vf6) .litter,.stage:has(.vf6) .wall{display:none}

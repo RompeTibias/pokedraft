@@ -1,6 +1,6 @@
 # efectos nuevos de los ataques de agua, las protecciones y las trampas
 exec(open('/home/claude/w/patch14.py',encoding='utf8').read())
-open(os.path.dirname(IX)+'/vfx-1.js','w',encoding='utf8').write(rd('vfx.js')+rd('vfx_movs.js'))
+open(os.path.dirname(IX)+'/vfx-1.js','w',encoding='utf8').write(rd('vfx.js')+rd('vfx_movs.js')+rd('vfx_mapa.js'))
 s5=open(IX,encoding='utf8').read()
 s5='import{pon6 as VX6,golpe6 as GE6,pincha6 as PI6,estado6 as ES6,limpia6 as LI6}from"./vfx-1.js";'+s5
 R5('var nm={linear:e=>e,','VX6($);var nm={linear:e=>e,')
