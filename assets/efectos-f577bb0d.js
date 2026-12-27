@@ -5,7 +5,7 @@ const TAU=Math.PI*2;let sem=11;const az=()=>(sem=(sem*16807)%2147483647)/2147483
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),pal=(...c)=>c.map(hx);
 const PAL={agua:pal('#0a3fb4','#1c8df5','#6fe6ff','#ffffff'),lodo:pal('#4b2c12','#9c6a32','#dcb377','#fff3d8'),calor:pal('#2458bd','#6db4f2','#ffdccb','#ffffff'),prim:pal('#1027c4','#3d63ff','#8ff6ff','#ffffff'),abis:pal('#05185f','#1450dc','#47cdff','#ffffff'),jabon:pal('#3d78dc','#7cc6f8','#ffd2f1','#ffffff'),tinta:pal('#090c25','#223a80','#5a88dc','#dce8ff'),
  sombra:pal('#14051d','#5c1e72','#c64dd6','#ffe8ff'),roca:pal('#39291a','#8b6a3d','#dabf86','#fff7e0'),fuego:pal('#9c1604','#f4550c','#ffb82e','#fff6cf'),veneno:pal('#2a0a45','#7a2bb0','#d77bff','#fbe6ff'),
- oscuro:pal('#12060f','#6b0f3c','#e0356f','#ffd9e4'),dragon:pal('#24106e','#4340e8','#4fa8ff','#cfeaff'),hada:pal('#a3286f','#ff6fb5','#ffc4e4','#ffffff'),psi:pal('#5a0f7a','#e23fb0','#ff9be0','#fff0fb'),toxico:pal('#2c0d4a','#8a2fc2','#d98bff','#fbeaff'),frio:pal('#1c5fae','#5cc4f2','#c6f3ff','#ffffff'),polvo:pal('#5b4630','#a98a62','#dcc6a0','#fff6e2'),hierba:pal('#1c5c1a','#4fbf34','#c3f27a','#fbffe2'),espectro:pal('#1c1046','#6236cc','#9a74f5','#ddccff'),aire:pal('#5f8fb0','#b6dcee','#eafaff','#ffffff'),
+ oscuro:pal('#0a0408','#430a1c','#c2182f','#ffb7a6'),dragon:pal('#24106e','#4340e8','#4fa8ff','#cfeaff'),hada:pal('#a3286f','#ff6fb5','#ffc4e4','#ffffff'),psi:pal('#5a0f7a','#e23fb0','#ff9be0','#fff0fb'),toxico:pal('#2c0d4a','#8a2fc2','#d98bff','#fbeaff'),frio:pal('#1c5fae','#5cc4f2','#c6f3ff','#ffffff'),polvo:pal('#5b4630','#a98a62','#dcc6a0','#fff6e2'),hierba:pal('#1c5c1a','#4fbf34','#c3f27a','#fbffe2'),espectro:pal('#1c1046','#6236cc','#9a74f5','#ddccff'),aire:pal('#5f8fb0','#b6dcee','#eafaff','#ffffff'),
  tierra:pal('#3b2412','#96602c','#dba765','#fff0cf'),acero:pal('#2f3c50','#8ea3bf','#dfe9f6','#ffffff'),bicho:pal('#35510b','#8fbf1c','#e2f56a','#fdffe0'),lucha:pal('#7a1c0a','#e8541f','#ffc06a','#fff6e4'),normal:pal('#6a5a44','#d9c39a','#fff1cf','#ffffff'),luna:pal('#3b3f8f','#c7b5ff','#fff3cf','#ffffff'),vida:pal('#0f7a4a','#3fe08c','#c4ffd9','#ffffff'),acido:pal('#3f5a08','#9fd01c','#e9ff7a','#ffffe6'),miel:pal('#8a4b05','#f0a51a','#ffe07a','#fff9df'),nieve:pal('#8fb4d6','#d3ecfb','#f6fdff','#ffffff'),sangre:pal('#3d0410','#c4163a','#ff7d8f','#ffecef'),acua:pal('#0b5f73','#23c7c7','#aef9ee','#ffffff'),
  azul:pal('#0b1f9c','#1f6bff','#6fd4ff','#f2fcff'),fatuo:pal('#2a0f7a','#6a3cff','#a98cff','#eadfff'),rosa:pal('#7a0f5c','#f23c9c','#ffa6d8','#fff2fa'),lava:pal('#2a0703','#c22c06','#ff8a1c','#ffe27a'),oro:pal('#8a4a02','#f7a60d','#ffe45a','#fffce0'),rayo:pal('#5a2b00','#ffb30f','#ffe75a','#ffffff'),rayoA:pal('#0c1f8a','#3a8bff','#a6e8ff','#ffffff'),rayoV:pal('#3a0b7a','#a04bff','#e7b8ff','#ffffff'),rayoR:pal('#6b0f3a','#ff4f8d','#ffc3d8','#ffffff')};
 // ---- sombreadores. Todo se dibuja en un mundo en 3D con cámara en perspectiva; `corte` reparte cada pieza entre
@@ -37,13 +37,15 @@ void main(){parte(-vp.z);vec2 uv=k.xy*til+sm;vec4 a=texture(M,uv-vel*t),b=textur
  float al=mix(.80+.16*dens,1.,max(max(f,fr*.8),emi))*op;o=vec4(q*al,al);}`],
 // llama: capas que brillan más de frente y se deshacen por el borde
 lla:[MV,FC+`in vec3 vp,vn;in vec4 k;uniform vec2 vel,til;uniform float dis,op,cal;void main(){parte(-vp.z);vec3 V=normalize(-vp);float nv=abs(dot(normalize(vn),V));vec2 uv=k.xy*til+sm;float w=texture(N,uv*.6-vel*t*.5).r;float n=texture(N,uv+w*.3-vel*t).r*.62+texture(N,uv*2.1+.3-vel*t*1.6).r*.38;
- float h=n*1.25+nv*.62-k.y*k.y*.85+k.z+cal-dis*1.4-.42;float al=smoothstep(.18,.52,h)*smoothstep(.0,.35,nv)*k.w;if(al<.01)discard;vec3 c=mix(P[0],P[1],smoothstep(.22,.55,h));c=mix(c,P[2],smoothstep(.55,.86,h));c=mix(c,P[3],smoothstep(.90,1.25,h));c*=.75+.6*smoothstep(.3,1.,h);al*=op;o=vec4(c*al,al*mix(.88,.58,smoothstep(.3,1.,h)));}`],
+ float h=n*1.25+nv*.62-k.y*k.y*.85+k.z+cal-dis*1.4-.42;float al=smoothstep(.18,.52,h)*smoothstep(.0,.35,nv)*k.w;if(al<.01)discard;vec3 c=mix(P[0],P[1],smoothstep(.22,.55,h));c=mix(c,P[2],smoothstep(.55,.86,h));c=mix(c,P[3],smoothstep(.98,1.45,h)*.72);c*=.72+.40*smoothstep(.3,1.,h);al*=op;o=vec4(c*al,al*mix(.88,.58,smoothstep(.3,1.,h)));}`],
 // rayo: núcleo blanco y halo
 ray:[VC+`in vec3 p;in vec4 a;out vec4 k;out float d;void main(){vec3 v=vista(p);d=-v.z;k=a;gl_Position=proy(v);}`,FC+`in vec4 k;in float d;uniform float op;void main(){parte(d);float r=abs(k.y);float co=smoothstep(k.z,k.z*.45,r),ha=pow(max(0.,1.-r),2.6);float pa=.75+.5*texture(N,vec2(k.x*1.7-t*3.,sm)).r;vec3 c=mix(P[1],P[2],ha)*ha*.75*pa+mix(P[2],P[3],.75)*co*1.5;float a=(co+ha*.62)*k.w*op;c*=k.w*op;if(a<.004)discard;o=vec4(c,min(1.,a*.9));}`],
 // suelo: 0 resplandor, 1 sombra, 2 ondas de agua con relieve, 3 onda expansiva, 4 tela, 5 grietas de luz, 6 quemado
 sue:[VC+`uniform vec3 c;uniform vec3 e;out vec2 q;out vec3 vp;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float a=cos(e.z),b=sin(e.z);vec2 r=q*e.xy;vp=vista(c+vec3(a*r.x-b*r.y,0.,b*r.x+a*r.y));gl_Position=proy(vp);}`,FC+`in vec2 q;in vec3 vp;uniform float k,op;uniform vec3 co;uniform int tipo;void main(){parte(-vp.z);float r=length(q),an=atan(q.y,q.x);if(r>1.)discard;float a=0.;vec3 c=co;float cu=.0;
  if(tipo==0){a=pow(1.-r,1.7)*op*.62;cu=.62;}else if(tipo==1){a=pow(1.-r*r,1.3)*op;o=vec4(co*a,a);return;}
  else if(tipo==2){float w=texture(N,vec2(an*.5,sm)).r,f=r*17.-k*22.+w*2.2,on=sin(f),en=smoothstep(1.,.75,r)*smoothstep(0.,.12,r)*smoothstep(k*1.15,k*1.15-.12,r)*(1.-smoothstep(.55,1.,k))*smoothstep(k*1.15-.62,k*1.15-.2,r);vec2 dr=q/max(r,.01);vec3 n=normalize(vec3(-dr.x*cos(f)*.9,1.4,-dr.y*cos(f)*.9));vec3 vw=vec3(n.x,n.y,n.z);float s=pow(max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),30.);vec2 u=gl_FragCoord.xy*px;vec3 re=fondo(u+n.xz*.05,1.);c=mix(re*1.08,mix(P[1],P[2],.5),.40)*(.94+.20*on)+P[3]*(s*.9+smoothstep(.72,1.,on)*.32);a=en*op*(.55+.35*smoothstep(-.4,.8,on));o=vec4(c*a,a);return;}
+ // charco espeso con relieve y brillo
+ else if(tipo==9){float h=texture(N,q*.42+sm).r,R=(.80+(h-.5)*.55)*k,z=smoothstep(R,R-.045,r);if(z<.01)discard;vec4 ra=texture(M,q*.75+vec2(t*.030,-t*.022)+sm),rb=texture(M,q*1.9-vec2(t*.05,t*.03));float bo=smoothstep(R-.20,R,r);vec2 dr=q/max(r,.01);vec3 n=normalize(vec3((ra.rg-.5)*1.5+(rb.rg-.5)*.8+dr*bo*1.3,1.).xzy);vec3 s=normalize(vec3(-.35,.75,.55));c=mix(P[0],P[1],clamp(ra.b*.75+.18+.35*bo,0.,1.))*(.55+.60*max(0.,dot(n,s)));c+=P[2]*(bo*.35+smoothstep(.62,.9,ra.b)*.18)+mix(P[2],P[3],.7)*pow(max(0.,dot(n,normalize(s+vec3(0.,.6,.6)))),42.)*1.1;a=z*op;o=vec4(c*a,a*.96);return;}
  else if(tipo==3){float w=mix(.28,.05,k);float z=abs(r-mix(.08,.93,k));a=smoothstep(w,0.,z)*(1.-k)*op*(.7+.6*texture(N,vec2(an*.8,sm+r)).r);cu=.12;c=mix(co,vec3(1),smoothstep(w*.35,0.,z)*.7);}
  else if(tipo==4){float m=11.,s=an/6.28318*m+.13,f=fract(s)-.5,w=max(fwidth(q.x),fwidth(q.y))*1.3+.006;float dd=(.5-abs(f))*r*6.28318/m,b=r*6.+f*f*1.6+.25*sin(floor(s)*2.4),g=abs(fract(b)-.5)/6.;float hi=min(dd,.5/6.-g);float l=smoothstep(w*1.5,w*.4,hi),so=smoothstep(w*4.5,w,hi);float en=smoothstep(k,k-.06,r)*smoothstep(1.,.9,r+.08*sin(floor(s)*3.1));float br=.72+.45*texture(M,q*1.2).r;a=l*en*op;float z=so*en*.5*op;o=vec4(vec3(.93,.96,1.)*br*a+vec3(.05,.07,.12)*z*(1.-a),a+z*(1.-a));if(o.a<.01)discard;return;}
  else if(tipo==7){float w=fwidth(r)*1.4+.006,g=0.;for(int i=0;i<3;i++){float R=.93-.22*float(i);g+=smoothstep(w*1.6,w*.4,abs(r-R));}float a6=an+t*.8,p6=cos(3.14159/3.)/cos(mod(a6,6.28318/3.)-3.14159/3.)*.92;g+=smoothstep(w*1.8,w*.4,abs(r-p6*.76));float b6=-an+t*.8+.5,q6=cos(3.14159/3.)/cos(mod(b6,6.28318/3.)-3.14159/3.)*.92;g+=smoothstep(w*1.8,w*.4,abs(r-q6*.76));float m=an*3.8197+t*1.4;g+=step(.80,r)*step(r,.88)*smoothstep(.32,.24,abs(fract(m)-.5))*.55*step(.35,fract(sin(floor(m)*7.3)*43.));g*=smoothstep(k*1.25,k*1.25-.2,r)*clamp(.022/w,.30,1.);a=(min(g,1.1)*.85+pow(1.-r,1.2)*.20)*op;cu=.40;c=mix(co,vec3(1),clamp(g-.5,0.,.45));}
@@ -61,7 +63,7 @@ luz:[VC+`uniform vec3 c;uniform vec3 e;out vec2 q;out float d;void main(){q=vec2
 // esferas con volumen, por tandas: 0 gota, 1 burbuja, 2 chispa, 3 llama, 4 humo, 5 plasma, 6 roca, 7 espuma
 bol:[VC+`in vec4 a,b,e;in vec4 g;out vec2 q;out vec3 vp,co;out vec4 k;out mat2 gi;flat out int ti;out float dr,ra;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec3 v=vista(a.xyz),w=VR*g.xyz;vec2 x=length(w.xy)>1e-4?normalize(w.xy):vec2(1,0);gi=mat2(x,vec2(-x.y,x.x));vec2 r=gi*(q*vec2(a.w*(1.+e.w),a.w));vp=v+vec3(r,0.);ti=int(b.x+.5);k=vec4(b.yzw,0.);co=e.rgb;dr=g.w;ra=a.w;gl_Position=proy(vp);}`,FC+`in vec2 q;in vec3 vp,co;in vec4 k;in mat2 gi;flat in int ti;in float dr,ra;uniform vec3 TB[64];uniform vec3 mov;
 void main(){if((-vp.z-dr-mov.z)*corte.y>0.)discard;vec2 z=q;if(ti==0)z.y*=1.+.55*z.x*step(0.,1.);float r=length(z);if(r>1.)discard;float h=sqrt(max(0.,1.-r*r));vec3 n=normalize(vec3(gi*z,h));vec3 V=vec3(0,0,1);float al=k.z,vi=k.y;vec4 s;
- if(ti==0){float fr=.05+.95*pow(1.-h,3.);vec2 u=gl_FragCoord.xy*px;vec3 c=fondo(u-n.xy*.10,1.)*mix(vec3(1),co,.7);c=mix(c,co*(.60+.5*dot(n,L)),.60);c+=co*pow(1.-h,2.)*.55;c=mix(c,mix(cielo(reflect(-V,n)),co,.4),fr*.6);c+=vec3(1)*(pow(max(0.,dot(n,normalize(L+V))),60.)*2.2+.45*smoothstep(.75,1.,dot(n,normalize(vec3(.4,-.75,.4)))));c+=punto(vp,n)*.8;float a=smoothstep(1.,.86,r)*al;s=vec4(c*a,a*.96);}
+ if(ti==0||ti==12){float fr=.05+.95*pow(1.-h,3.);vec2 u=gl_FragCoord.xy*px;vec3 c=fondo(u-n.xy*.10,1.)*mix(vec3(1),co,.7);c=mix(c,co*(.60+.5*dot(n,L)),.60);c+=co*pow(1.-h,2.)*.55;c=mix(c,mix(cielo(reflect(-V,n)),co,.4),fr*.6);c+=vec3(1)*(pow(max(0.,dot(n,normalize(L+V))),60.)*2.2+.45*smoothstep(.75,1.,dot(n,normalize(vec3(.4,-.75,.4)))));c+=punto(vp,n)*.8;float a=smoothstep(1.,.86,r)*al;s=vec4(c*a,a*.96);}
  else if(ti==1){float f=1.-h;vec3 ir=.5+.5*cos(6.28318*(f*1.5+vec3(.0,.33,.67)+q.y*.3+k.x));float sp=pow(max(0.,dot(n,normalize(vec3(-.45,.6,.65)))),50.)*1.6+pow(max(0.,dot(n,normalize(vec3(.5,-.55,.6)))),40.)*.6;float a=(.08+pow(f,2.)*.85)*smoothstep(1.,.95,r);vec3 c=mix(co,ir,.45)*a+cielo(reflect(-V,n))*a*.45;s=vec4(c+sp,a*.8+min(1.,sp)*.8)*al;}
  else if(ti==2){float a=exp(-r*r*4.5)*1.2*al;s=vec4(co*a+vec3(1)*exp(-r*r*22.)*al,a*.18);}
  else if(ti==3){int pi=int(co.r+.5)*4;vec2 u=q*(.23+.05*co.g)+vec2(k.x*7.,k.x*3.-vi*.25);float w=texture(N,u*.8+.2).r,m=texture(N,u+w*.16).r*.6+texture(N,u*2.3+w*.2).r*.4;float dn=1.12-r*(.80+.25*vi)-(1.-m)*(.55+1.05*vi);float a=smoothstep(.02,.30,dn);vec3 nn=normalize(n+vec3((texture(M,u*1.6).rg-.5)*1.6,0.));float te=(1.-vi)*.86+(m-.5)*.75+h*.30-.10+nn.y*-.10;vec3 c=mix(TB[pi]*.55,TB[pi+1],smoothstep(.12,.42,te));c=mix(c,TB[pi+2],smoothstep(.44,.74,te));c=mix(c,TB[pi+3],smoothstep(.80,1.05,te));c*=.80+.45*smoothstep(.2,1.,te)+.14*nn.y;a*=al;s=vec4(c*a,a*mix(.92,.42,smoothstep(.35,.95,te)));}
@@ -76,7 +78,7 @@ void main(){if((-vp.z-dr-mov.z)*corte.y>0.)discard;vec2 z=q;if(ti==0)z.y*=1.+.55
 sol:[VC+`in vec3 p,n,c;in vec4 a;out vec3 vp,vn,vc;out vec4 k;void main(){vp=vista(p);vn=VR*n;vc=c;k=a;gl_Position=proy(vp);}`,FC+`in vec3 vp,vn,vc;in vec4 k;uniform float op;void main(){parte(-vp.z);vec3 n=normalize(vn),V=normalize(-vp);float m=k.z;if(m>1.5&&dot(n,V)<0.)n=-n;vec2 g=vec2(k.x,k.y/max(.04,1.-k.x));vec4 ra=texture(M,vec2(g.x*.55+k.w,g.y*.28+k.w*3.));vec3 n0=n;n=normalize(n+vec3(ra.rg-.5,0.)*(m<.5?.35:m<1.5?1.1:m<2.5?.8:m<3.5?.3:.6));float d=max(0.,dot(n,L)),nv=max(0.,dot(n,V));vec3 h=normalize(L+V),R=reflect(-V,n);vec3 c;float a=1.;
  if(m<.5){vec3 e=cielo(R);float fr=.55+.45*pow(1.-nv,4.);float lu=dot(e,vec3(.35,.5,.15));e=mix(e,vec3(lu),.75);e=smoothstep(vec3(.12),vec3(1.0),e);c=vc*(e*fr*1.10+.07+.46*d);c+=vec3(1.)*pow(max(0.,dot(n,h)),46.)*1.5;c+=vec3(.9,.95,1.)*smoothstep(.90,1.,abs(g.y))*(.10+.45*d);c*=.86+.26*ra.b;}
  else if(m<1.5){c=vc*(.24+.95*d)*(.62+.72*ra.b)+cielo(n)*vc*.16;c+=vec3(1.,.95,.88)*smoothstep(.88,1.,abs(g.y))*.10*d;}
- else if(m<2.5){vec2 s=gl_FragCoord.xy*px;vec3 re=fondo(s-n.xy*vec2(.13,.15),1.5);float fr=pow(1.-nv,2.4);c=re*mix(vec3(1.),vc,.55)*1.15;c=mix(c,vc*(.45+.85*d)+vec3(.10,.16,.22),.52);c=mix(c,vec3(.93,.98,1.),smoothstep(.60,.95,ra.b)*.42+.20*(1.-k.x));c+=mix(vc,vec3(1.),.6)*(fr*.75+smoothstep(.84,1.,abs(g.y))*.55);c+=vec3(1.)*(pow(max(0.,dot(n,h)),60.)*2.4+pow(max(0.,dot(n0,h)),14.)*.45);a=.90;}
+ else if(m<2.5){vec2 s=gl_FragCoord.xy*px;vec3 re=fondo(s-n.xy*vec2(.13,.15),1.5);float fr=pow(1.-nv,2.4);c=re*mix(vec3(1.),vc,.55)*1.15;c=mix(c,vc*(.45+.85*d)+vec3(.10,.16,.22),.52);c=mix(c,vec3(.93,.98,1.),smoothstep(.60,.95,ra.b)*.42+.20*(1.-k.x));c+=mix(vc,vec3(1.),.6)*(fr*.75+smoothstep(.84,1.,abs(g.y))*.55);c+=vec3(1.)*(pow(max(0.,dot(n,h)),60.)*2.+pow(max(0.,dot(n0,h)),14.)*.30);c*=vec3(.70,.86,.97);a=.90;}
  else if(m<3.5){float fr=pow(1.-nv,2.);c=vc*(.42+.50*d+.35*ra.b)+vc*fr*1.3+mix(vc,vec3(1.),.7)*(smoothstep(.86,1.,abs(g.y))*.8+pow(max(0.,dot(n,h)),30.)*1.6)+vec3(1.)*pow(nv,8.)*.28;a=.92;}
  else if(m<4.5){float ve=smoothstep(.10,.02,abs(g.y))*.35+smoothstep(.46,.5,abs(fract(g.x*5.+abs(g.y)*1.2)-.5))*.12;c=vc*(.42+.72*d+.25*pow(max(0.,-dot(n,L)),1.))*(.82+.35*ra.b)+vc*vec3(.9,1.1,.6)*ve+vec3(1.)*pow(max(0.,dot(n,h)),22.)*.35;}
  else{float fr=pow(1.-nv,2.2);n=normalize(n0+vec3(ra.rg-.5,0.)*.12);d=max(0.,dot(n,L));c=mix(vc*vec3(.62,.46,.42),vc,smoothstep(.0,.55,k.x))*(.34+.74*d)*(.95+.08*ra.b)+cielo(R)*.10+vec3(1.)*pow(max(0.,dot(n,h)),60.)*1.1+vc*fr*.40;}
@@ -128,7 +130,10 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec2 p;
 const POST={bri:[VL,FL+`void main(){vec4 a=(textureLod(A,u+p*vec2(-.5,-.5),0.)+textureLod(A,u+p*vec2(.5,-.5),0.)+textureLod(A,u+p*vec2(-.5,.5),0.)+textureLod(A,u+p*vec2(.5,.5),0.))*.25;vec3 c=a.rgb;float m=max(c.r,max(c.g,c.b));float s=clamp((m-.62)/.95,0.,1.);s=s*s*(3.-2.*s);float di=clamp((m-a.a*.55)*1.4,0.,1.);o=vec4(min(c,vec3(3.))*s*(.35+.65*di),1.);}`],
 baj:[VL,FL+`void main(){vec3 c=textureLod(A,u,0.).rgb*4.;c+=textureLod(A,u+p*vec2(-1,-1),0.).rgb+textureLod(A,u+p*vec2(1,-1),0.).rgb+textureLod(A,u+p*vec2(-1,1),0.).rgb+textureLod(A,u+p*vec2(1,1),0.).rgb;o=vec4(c/8.,1.);}`],
 sub:[VL,FL+`void main(){vec3 c=(textureLod(A,u+p*vec2(-1,0),0.).rgb+textureLod(A,u+p*vec2(1,0),0.).rgb+textureLod(A,u+p*vec2(0,-1),0.).rgb+textureLod(A,u+p*vec2(0,1),0.).rgb)*2.+textureLod(A,u+p*vec2(-1,-1),0.).rgb+textureLod(A,u+p*vec2(1,-1),0.).rgb+textureLod(A,u+p*vec2(-1,1),0.).rgb+textureLod(A,u+p*vec2(1,1),0.).rgb+textureLod(A,u,0.).rgb*4.;o=vec4(c/16.*k,1.);}`],
-com:[VL,FL+`void main(){vec4 a=textureLod(A,u,0.);vec3 b=k>0.?textureLod(B,u,0.).rgb*k:vec3(0.);vec3 c=a.rgb+b;vec3 h=max(c-.72,vec3(0.));c=min(c,vec3(.72))+.28*(1.-exp(-h*1.9));float al=clamp(a.a+max(b.r,max(b.g,b.b))*.28,0.,1.);o=vec4(c,al);}`]};
+com:[VL,FL+`float ho(float x){return x<.8?x:.8+.2*(1.-exp((.8-x)*8.));}void main(){vec4 a=textureLod(A,u,0.);vec3 b=k>0.?textureLod(B,u,0.).rgb*k:vec3(0.);vec3 c=a.rgb+b;float m=max(c.r,max(c.g,c.b)),n=ho(m);
+ // quita el velo blanco de las zonas muy brillantes para que se vea el color, y solo el centro llega a blanco
+ c-=min(c.r,min(c.g,c.b))*.60*(1.-exp(-max(m-.95,0.)*.9));vec3 e=vec3(ho(c.r),ho(c.g),ho(c.b));c*=n/max(max(c.r,max(c.g,c.b)),1e-4);e*=n/max(max(e.r,max(e.g,e.b)),1e-4);
+ c=mix(c,vec3(n),.60*(1.-exp(-max(m-1.3,0.)*.28)));c=mix(c,e,.42);float al=clamp(a.a+max(b.r,max(b.g,b.b))*.28,0.,1.);al=mix(al,max(al,n),.7);o=vec4(min(c,vec3(1.)),al);}`]};
 // dos texturas que se repiten sin costuras: N (R suave, G borde de celdas, A fino) y M (RG relieve, B altura)
 function ruido(){const T=256,D=new Uint8Array(T*T*4),E=new Uint8Array(T*T*4),L={},H=new Float32Array(T*T);const tabla=(p,s)=>L[p+'|'+s]||=(()=>{let k=s*7919+p*13+1;return Float32Array.from({length:p*p},()=>(k=(k*16807)%2147483647)/2147483647)})();
  const vn=(x,y,p,s)=>{const g=tabla(p,s),X=x*p,Y=y*p,i=Math.floor(X),j=Math.floor(Y),a=X-i,b=Y-j,u=a*a*a*(a*(a*6-15)+10),v=b*b*b*(b*(b*6-15)+10),G=(m,n)=>g[((n%p+p)%p)*p+(m%p+p)%p];return mz(mz(G(i,j),G(i+1,j),u),mz(G(i,j+1),G(i+1,j+1),u),v)};
@@ -196,7 +201,7 @@ class Capa{constructor(st){this.st=st;this.b=st.querySelector('.vfx');this.a=st.
  // sólidos: transformados aquí, iluminados en la tarjeta
  solidos(L,br=-1,cz,sop=1){if(!L.length)return;const f=[];for(const q of L){const[a,b,c]=q.g,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);const G=p=>{let[x,y,z]=p;[x,y]=[x*cc-y*sc,x*sc+y*cc];[y,z]=[y*ca-z*sa,y*sa+z*ca];[x,z]=[x*cb+z*sb,-x*sb+z*cb];return[x,y,z]};for(const t of q.m){const n0=G(t.n);for(let i=0;i<3;i++){const p=G(t.p[i]),n=t.ns?G(t.ns[i]):n0;f.push(q.p[0]+p[0]*q.s,q.p[1]+p[1]*q.s,q.p[2]+p[2]*q.s,...n,...q.c,t.k[i][0],t.k[i][1],q.mat||0,q.n||0)}}}this.pide(1,'sol',{sm:br,op:sop},[['p',3],['n',3],['c',3],['a',4]],f.length/13,new Float32Array(f),{cz})}
  // partículas en la tarjeta. forma: 0 chispa 1 ascua 2 mota 3 esquirla 4 hoja 5 copo 6 destello 7 polvo 8 pluma 9 pétalo 10 aro 11 corazón 12 cruz 13 bicho 14 raya 15 nota 16 moneda 17 piedra 18 gota
- emi(o){const v=o.v||1,vi=o.vida||[400,900],ve=o.ven??120,to=ve+vi[1];const u={p0:o.p,p1:o.p1||o.p,e:Array.isArray(o.e)?o.e:[o.e||0,o.e||0,o.e||0],dir:o.dir||[0,0,0],mo:[...(o.vel||[0,0]),o.abre??.6,o.sube||0],fi:[o.g||0,o.dr??1.2,o.turb||0,o.suelo?1:0],ta:[...(o.r||[.01,.03]),...(o.cre||[1,1])],gi:o.gi?[o.gi.w||0,o.gi.r||0,o.gi.e||0,0]:[0,0,0,0],at:o.at?[...o.at,o.fat??1]:[0,0,0,0],sd:az(),est:o.est??((o.forma||0)===0||o.forma===14?1:0),gira:o.gira??6,forma:o.forma||0,op:o.op??1,luzk:o.luz??1,fin:o.fin??.6,en2:[o.en??.06,0],P:o.P||PAL.normal,sm:0,via:o.via||[0,0]},n=Math.max(1,Math.round((o.n||100)*this.nivel));this.mas({d:o.d||0,v,dur:to,f:(k,s)=>{u.ven=[s,ve/1000,vi[0]/1000,vi[1]/1000];this.pide(8,'emi',u,null,4,null,{cz:o.cz,z:false,ad:n})}})}
+ emi(o){const v=o.v||1,vi=o.vida||[400,900],ve=o.ven??120,to=ve+vi[1];const u={p0:o.p,p1:o.p1||o.p,e:Array.isArray(o.e)?o.e:[o.e||0,o.e||0,o.e||0],dir:o.dir||[0,0,0],mo:[...(o.vel||[0,0]),o.abre??.6,o.sube||0],fi:[o.g||0,o.dr??1.2,o.turb||0,o.suelo?1:0],ta:[...(o.r||[.01,.03]),...(o.cre||[1,1])],gi:o.gi?[o.gi.w||0,o.gi.r||0,o.gi.e||0,0]:[0,0,0,0],at:o.at?[...o.at,o.fat??1]:[0,0,0,0],sd:az(),est:o.est??((o.forma||0)===0||o.forma===14?1:0),gira:o.gira??6,forma:o.forma||0,op:o.op??1,luzk:o.luz??1,fin:o.fin??.6,en2:[o.en??.06,0],P:o.P||PAL.normal,sm:0,via:o.via||[0,0]},n=Math.max(1,Math.round((o.n||100)*this.nivel));this.mas({d:o.d||0,v,dur:to,amb:o.amb,f:(k,s)=>{u.ven=[s,ve/1000,vi[0]/1000,vi[1]/1000];this.pide(8,'emi',u,null,4,null,{cz:o.cz,z:false,ad:n})}})}
  get nivel(){return this.cal>.9?1:this.cal>.6?.7:.45}
  mas(o){this.el.push({t:-(o.d||0),dur:600,v:1,...o});this.arranca()}
  // partícula con volumen: p y vel en el mundo
@@ -204,13 +209,13 @@ class Capa{constructor(st){this.st=st;this.b=st.querySelector('.vfx');this.a=st.
  foco(p,co,i){if(i>this.fi){this.fi=i;this.fp=p;this.fc=co}}
  arranca(){if(!this.raf&&!this.muerto){this.ult=0;this.raf=requestAnimationFrame(x=>this.paso(x))}}
  fin(){this.muerto=true;this.cierra?.();this.sueltaDOM?.();for(const e of this.el)e.fin?.();cancelAnimationFrame(this.raf);clearTimeout(this.rev);this.ro?.disconnect();this.g.getExtension('WEBGL_lose_context')?.loseContext();this.cv.remove();this.at.remove();CAPAS.delete(this.st)}
- paso(x){this.raf=0;if(this.muerto)return;if(!this.st.isConnected)return this.fin();const vivo=this.el.length||this.pa.length||this.transito(),quieto=!vivo&&!this.esc.size&&!this.tr.some(l=>l.stealthrock);
-  if(!quieto)this.raf=requestAnimationFrame(y=>this.paso(y));if(document.hidden){this.ult=0;return}const dt=this.ult?Math.min(80,x-this.ult):16;if(!vivo&&!quieto&&this.ult&&dt<38)return;if(this.ult&&vivo){this.lento=this.lento*.92+dt*.08;if(this.lento>40&&this.cal>.5){this.cal*=.8;this.R=null;this.lento=20}}this.ult=x;try{this.pinta(dt)}catch(e){console.warn('Efectos',e);roto=true;return this.fin()}if(quieto)this.ult=0}
- transito(){return this.cm||this.hitos.length||[...this.esc.values()].some(e=>e.sale!=null||e.t<900||e.golpes.length)||[...this.muros.values()].some(m=>m.sale!=null||m.t<900)||this.tr.some(l=>Object.values(l).some(q=>q.pi.some(p=>p.t<1300||p.sale!=null)||q.br!=null))}
- pinta(dt){if(!this.R&&!this.mide())return;const g=this.g;for(const h of this.hitos)h.t-=dt*h.v;for(const h of this.hitos.filter(h=>h.t<=0)){const i=this.hitos.indexOf(h);if(i<0)continue;this.hitos.splice(i,1);h.f()}if(this.muerto)return;dt*=this.ritmo;const f=dt;this.T+=dt/1000;for(const e of this.el)e.t+=f*e.v;this.el=this.el.filter(e=>e.t<e.dur||(e.fin?.(),false));for(const p of this.pa)p.t+=f*p.v;this.pa=this.pa.filter(p=>p.t<p.vida);
+ paso(x){this.raf=0;if(this.muerto)return;if(!this.st.isConnected)return this.fin();const vivo=this.el.some(e=>!e.amb)||this.pa.some(p=>!p.amb)||this.transito(),quieto=!vivo&&!this.el.length&&!this.pa.length&&!this.esc.size&&!this.mal?.size&&!this.tr.some(l=>l.stealthrock);
+  if(!quieto)this.raf=requestAnimationFrame(y=>this.paso(y));if(document.hidden){this.ult=0;return}const dt=this.ult?Math.min(80,x-this.ult):16;if(!vivo&&!quieto&&this.ult&&dt<38)return;if(this.ult){const z=vivo?dt:dt*.40;this.lento=this.lento*.92+z*.08;if(this.lento>40&&this.cal>.5){this.cal*=.8;this.R=null;this.lento=20}}this.ult=x;try{this.pinta(dt)}catch(e){console.warn('Efectos',e);roto=true;return this.fin()}if(quieto)this.ult=0}
+ transito(){return this.cm||this.hitos.length||[...this.esc.values()].some(e=>e.sale!=null||e.t<900||e.golpes.length)||[...this.muros.values()].some(m=>m.sale!=null||m.t<900)||this.mal&&[...this.mal.values()].some(m=>m.sale!=null||m.t<900||m.pico>0)||this.tr.some(l=>Object.values(l).some(q=>q.pi.some(p=>p.t<1300||p.sale!=null)||q.br!=null))}
+ pinta(dt){if(!this.R&&!this.mide())return;const g=this.g;const dr=this.dr=dt;if(this.cps){const q=this.cps,t1=q.t+dt*q.v,b1=deR(q.K,t1);this.ritmo=dt>0?(b1-q.b)/(dt*q.v):1;q.t=t1;q.b=b1;if(t1>=q.fin)this.cps=null}else if(this.finc){this.finc=0;this.ritmo=1}if(this.cps)this.finc=1;for(const h of this.hitos)h.t-=(h.real?dr:dr*this.ritmo)*h.v;for(const h of this.hitos.filter(h=>h.t<=0)){const i=this.hitos.indexOf(h);if(i<0)continue;this.hitos.splice(i,1);h.f()}if(this.muerto)return;dt*=this.ritmo;const f=dt;this.T+=dt/1000;for(const e of this.el)e.t+=f*e.v;this.el=this.el.filter(e=>e.t<e.dur||(e.fin?.(),false));for(const p of this.pa)p.t+=f*p.v;this.pa=this.pa.filter(p=>p.t<p.vida);
   for(const[k,e]of this.esc){e.t+=f*(e.v||1);e.golpes=e.golpes.filter(q=>(q.t+=f/1000)<1.4);if(e.sale!=null&&(e.sale+=f/520)>1)this.esc.delete(k)}for(const[k,m]of this.muros){m.t+=f;if(m.sale!=null&&(m.sale+=f/600)>1)this.muros.delete(k)}
   for(const l of this.tr)for(const k in l){const q=l[k];if(q.br!=null&&(q.br+=f/900)>1)q.br=null;for(const p of q.pi){p.t+=f*(p.v||1);if(p.sale!=null)p.sale+=f/500}q.pi=q.pi.filter(p=>!(p.sale>1));if(!q.pi.length)delete l[k]}
-  this.q=[];this.fi=0;this.fp=[0,1,-3];this.fc=[1,1,1];this.camara(dt);if(!this.pl){this.trampas();this.pmuros();this.pescudos()}for(const e of[...this.el])if(e.t>=0)e.f(cl(e.t/e.dur),e.t/1000,e);if(this.sol3){for(const k in this.sol3){const[a,b]=k.split('|');this.solidos(this.sol3[k],-1,+b,+a)}this.sol3=null}this.esferas();
+  this.q=[];this.fi=0;this.fp=[0,1,-3];this.fc=[1,1,1];this.camara(dt);if(!this.pl){this.trampas();this.pmuros();this.pescudos()}this.tmales(f);this.pmales();for(const e of[...this.el])if(e.t>=0)e.f(cl(e.t/e.dur),e.t/1000,e);if(this.sol3){for(const k in this.sol3){const[a,b]=k.split('|');this.solidos(this.sol3[k],-1,+b,+a)}this.sol3=null}this.esferas();
   const w=S3(this.fp,[0,1,0]),c=this.cp,s=this.sp;this.foc=[w[0]-this.mov[0],w[1]*c-w[2]*s-this.mov[1],w[1]*s+w[2]*c-this.mov[2],this.fi];this.q.sort((a,b)=>a.fase-b.fase);
   // cada pieza se sube una vez y se dibuja en los dos lienzos
   let n=0;for(const q of this.q)if(q.f){const b=this.pool[n]||(this.pool[n]=g.createBuffer());n++;g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,q.f,g.STREAM_DRAW);q.b=b}
@@ -303,9 +308,9 @@ Object.assign(Capa.prototype,{
  toma(K,v=1){if(this.sinCam||!K.length)return;const R=REPOSO(this),s0=this.cs||R;let t=0;const L=[{t:0,...s0}];for(const q of K){L.push({...R,...q,t:Math.max(t,q.t)});t=Math.max(t,q.t)}this.cm={t:0,k:L,v,dur:t};this.arranca()},
  sacude(d,a,dur=360,v=1){if(this.sinCam)return;(this.sac||=[]).push({t:-d,a,dur,v,s:az()*9});this.arranca()},
  // cámara lentísima en el momento del golpe
- para(d,ms,k=.06,v=1){this.hitos.push({t:d,v,f:()=>{this.ritmo=k;this.hitos.push({t:ms,v:1,f:()=>{this.ritmo=1}})}})},
+ para(d,ms,k=.06,v=1){this.hitos.push({t:d,v,f:()=>{this.ritmo=k;this.hitos.push({t:ms,v:1,real:1,f:()=>{this.ritmo=1}})}})},
  luego(d,f,v=1){this.hitos.push({t:d,v,f});this.arranca()},
- camara(dt){const m=this.cm;for(const s of this.sac||[])s.t+=dt*s.v;this.sac=(this.sac||[]).filter(s=>s.t<s.dur);const S=this.sac.filter(s=>s.t>=0);if(m)m.t+=dt*m.v;if(m&&m.t>=m.dur){const f=m.k[m.k.length-1];this.cm=null;this.cs=f.z===1&&!f.r&&!f.tx&&!f.ty&&!f.tz?null:f}
+ camara(dt){const m=this.cm;for(const s of this.sac||[])s.t+=(s.t<0?dt:this.dr)*s.v;this.sac=(this.sac||[]).filter(s=>s.t<s.dur);const S=this.sac.filter(s=>s.t>=0);if(m)m.t+=dt*m.v;if(m&&m.t>=m.dur){const f=m.k[m.k.length-1];this.cm=null;this.cs=f.z===1&&!f.r&&!f.tx&&!f.ty&&!f.tz?null:f}
   if(!this.cm&&!this.cs&&!S.length){if(this.cdom){this.sueltaDOM();this.mov=[0,0,0];this.LV=[1,0,0,0,1,0,0,0,1];this.bf=[0,0,1,0];this.ma=null}return}
   let s=this.cs||REPOSO(this);if(this.cm){const K=m.k;let i=1;while(i<K.length-1&&m.t>K[i].t)i++;const a=K[i-1],b=K[i],k=b.c==='x'?(m.t>=b.t?1:0):b.t>a.t?CURVA[b.c||'io'](cl((m.t-a.t)/(b.t-a.t))):1;s={};for(const q of['z','x','y','tx','ty','tz','r'])s[q]=mz(a[q],b[q],k);this.cs={...s}}
   s={...s};let am=0;for(const q of S){const k=q.t/q.dur,a=q.a*(1-k)**2,w=q.t/1000;am+=a;s.x+=a*(Math.sin(w*71+q.s)*.7+Math.sin(w*113+q.s*3)*.4)/s.z;s.y+=a*(Math.sin(w*83+q.s*2)*.7+Math.sin(w*127+q.s)*.4)/s.z;s.r+=a*.055*Math.sin(w*59+q.s*5);s.z+=a*.0035*Math.exp(-w*9)*4}this.pone(s,am)},
@@ -326,14 +331,32 @@ Object.assign(Capa.prototype,{
  destello(el,d,co,v=1,f=1){if(!el)return;let C;this.dom(el,d,240,k=>{C||=(typeof co==='function'?co():co).map(x=>Math.round(cl(x)*255)).join();const a=(1-k)**1.5*f;el.style.filter=`brightness(${(1+1.25*a).toFixed(2)}) saturate(${(1-.45*a).toFixed(2)}) drop-shadow(0 0 ${(7*a).toFixed(1)}px rgb(${C}))`},()=>{el.style.filter=''},v)}});
 // elige cómo se filma cada ataque
 const filma=(c,q,o)=>{const{imp,fin,f,v,clase}=o;if(c.sinCam)return;const{A,D}=q,B=q.B.filter(b=>!b.no||q.B.length===1),W=c.W,H=c.H,b=B.length?{x:B.reduce((s,x)=>s+x.x/B.length,0),y:B.reduce((s,x)=>s+x.y/B.length,0)}:A,mu=B.length>1,al=W/H<1.3?.06:0,mi=(p,k)=>({x:mz(W/2,p.x,k),y:mz(H/2,p.y,k)});
- const casa={t:Math.max(fin,imp+520),c:'io'},a=Math.random();let K;
+ const casa={t:Math.max(fin,imp+520),c:'io'},a=azar6(o.k||'x',7),nc=GUION[o.k]?.cam??Math.floor(a*12);let K;
  if(clase==='estado'){const p=q.sobre?b:A;K=a<.5?[{t:360,z:1.22+al,...mi(p,.85),tz:.10,r:-1.2*D,c:'io'},{t:fin*.72,z:1.27+al,...mi(p,.85),tz:.14,r:-.4*D,c:'l'},casa]:[{t:420,z:1.16+al,...mi(p,.7),tx:-.10*D,c:'io'},{t:fin*.75,z:1.20+al,...mi(p,.75),tx:.08*D,c:'s'},casa]}
  else if(clase==='campo')K=[{t:600,z:1.10,y:H*.46,tz:.18,c:'io'},{t:fin*.8,z:1.12,y:H*.5,tz:.05,c:'s'},casa];
  else if(mu)K=[{t:Math.max(120,imp*.6),z:1.14+al,...mi(A,.55),r:-1*D,c:'io'},{t:imp,z:1.16+.08*f+al,...mi(b,.7),r:.8*D,c:'i'},{t:imp+380,z:1.2+.08*f+al,...mi(b,.7),c:'o'},casa];
- else if(a<.30)K=[{t:0,z:1.42+.22*f+al,...mi(A,1),tx:-.10*D,tz:.10,r:-1.5*D,c:'x'},{t:Math.max(150,imp-150),z:1.54+.22*f+al,...mi(A,1),tx:.02*D,tz:.16,r:-.5*D,c:'s'},{t:Math.max(151,imp-149),z:1.34+.18*f+al,...mi(b,1),tx:.12*D,r:1.4*D,c:'x'},{t:imp+430,z:1.44+.2*f+al,...mi(b,1),tx:.04*D,tz:.10,r:.6*D,c:'o'},casa];
- else if(a<.58)K=[{t:Math.max(130,imp*.62),z:1.24+.16*f+al,...mi(A,.8),tx:-.08*D,r:-1.1*D,c:'io'},{t:imp,z:1.30+.20*f+al,...mi(b,.95),tx:.08*D,r:1.2*D,c:'i'},{t:imp+360,z:1.36+.20*f+al,...mi(b,.95),tz:.08,r:.5*D,c:'o'},casa];
- else if(a<.80)K=[{t:Math.max(120,imp*.9),z:1.10+al,tx:-.16*D,ty:-.10,c:'io'},{t:imp+70,z:1.34+.20*f+al,...mi(b,.95),tx:.10*D,ty:-.06,tz:.12,r:1.6*D,c:'o'},{t:imp+430,z:1.38+.2*f+al,...mi(b,.95),tx:.05*D,r:.6*D,c:'l'},casa];
- else K=[{t:0,z:1.12+al,tx:-.24*D,tz:.05,c:'x'},{t:imp,z:1.2+al,...mi(b,.5),tx:.04*D,tz:.14,c:'s'},{t:imp+420,z:1.28+.2*f+al,...mi(b,.85),tx:.16*D,tz:.18,c:'o'},casa];
+ else K=[
+  ()=>[{t:0,z:1.42+.22*f+al,...mi(A,1),tx:-.10*D,tz:.10,r:-1.5*D,c:'x'},{t:Math.max(150,imp-150),z:1.54+.22*f+al,...mi(A,1),tx:.02*D,tz:.16,r:-.5*D,c:'s'},{t:Math.max(151,imp-149),z:1.34+.18*f+al,...mi(b,1),tx:.12*D,r:1.4*D,c:'x'},{t:imp+430,z:1.44+.2*f+al,...mi(b,1),tx:.04*D,tz:.10,r:.6*D,c:'o'}],
+  ()=>[{t:Math.max(130,imp*.62),z:1.24+.16*f+al,...mi(A,.8),tx:-.08*D,r:-1.1*D,c:'io'},{t:imp,z:1.30+.20*f+al,...mi(b,.95),tx:.08*D,r:1.2*D,c:'i'},{t:imp+360,z:1.36+.20*f+al,...mi(b,.95),tz:.08,r:.5*D,c:'o'}],
+  ()=>[{t:Math.max(120,imp*.9),z:1.10+al,tx:-.16*D,ty:-.10,c:'io'},{t:imp+70,z:1.34+.20*f+al,...mi(b,.95),tx:.10*D,ty:-.06,tz:.12,r:1.6*D,c:'o'},{t:imp+430,z:1.38+.2*f+al,...mi(b,.95),tx:.05*D,r:.6*D,c:'l'}],
+  ()=>[{t:0,z:1.12+al,tx:-.24*D,tz:.05,c:'x'},{t:imp,z:1.2+al,...mi(b,.5),tx:.04*D,tz:.14,c:'s'},{t:imp+420,z:1.28+.2*f+al,...mi(b,.85),tx:.16*D,tz:.18,c:'o'}],
+  // tres saltos de zoom sobre quien ataca y corte al rival
+  ()=>[{t:0,z:1.18+al,...mi(A,.8),c:'x'},{t:imp*.33,z:1.42+al,...mi(A,.95),r:-1*D,c:'x'},{t:imp*.64,z:1.70+al,...mi(A,1),r:-2*D,c:'x'},{t:Math.max(imp*.64+1,imp-70),z:1.36+.2*f+al,...mi(b,1),r:1.6*D,c:'x'},{t:imp+420,z:1.46+.2*f+al,...mi(b,1),tz:.08,r:.8*D,c:'o'}],
+  // desde arriba, cayendo sobre el rival
+  ()=>[{t:0,z:1.14+al,ty:.34,tz:-.10,c:'x'},{t:imp*.8,z:1.18+al,...mi(b,.5),ty:.22,c:'s'},{t:imp+60,z:1.42+.2*f+al,...mi(b,1),ty:-.04,tz:.14,r:-1.2*D,c:'i'},{t:imp+440,z:1.44+.2*f+al,...mi(b,1),tz:.12,c:'l'}],
+  // a ras de suelo, inclinada
+  ()=>[{t:0,z:1.22+al,...mi(A,.6),ty:-.20,r:-3*D,c:'x'},{t:imp*.85,z:1.26+al,...mi(A,.4),ty:-.16,tx:.08*D,r:-2*D,c:'s'},{t:imp+40,z:1.40+.2*f+al,...mi(b,1),ty:-.10,r:2.6*D,c:'i'},{t:imp+420,z:1.42+.2*f+al,...mi(b,1),r:1.2*D,c:'o'}],
+  // recorrido largo de lado, sin cortes
+  ()=>[{t:0,z:1.16+al,tx:.24*D,c:'x'},{t:Math.max(imp+420,fin*.7),z:1.26+.12*f+al,...mi(b,.7),tx:-.22*D,tz:.12,r:1*D,c:'s'}],
+  // quieta… y zoom de golpe
+  ()=>[{t:imp-1,z:1,c:'l'},{t:imp+55,z:1.52+.24*f+al,...mi(b,1),r:-2.4*D,c:'o'},{t:imp+400,z:1.48+.24*f+al,...mi(b,1),r:-1.4*D,c:'l'}],
+  // pegada al ataque
+  ()=>[{t:0,z:1.40+al,...mi(A,1),tz:.08,c:'x'},{t:imp*.55,z:1.36+al,...mi(A,.9),tx:-.06*D,r:-1.4*D,c:'l'},{t:imp,z:1.52+.2*f+al,...mi(b,1),tx:.10*D,r:2*D,c:'i'},{t:imp+300,z:1.40+.2*f+al,...mi(b,1),r:.4*D,c:'o'}],
+  // empieza en el rival y se abre
+  ()=>[{t:0,z:1.50+al,...mi(b,1),r:1.4*D,c:'x'},{t:imp*.7,z:1.40+al,...mi(b,.95),r:.6*D,c:'l'},{t:imp+30,z:1.24+al,...mi(b,.8),tz:-.08,c:'o'},{t:imp+460,z:1.16+al,...mi(b,.6),r:-.6*D,c:'s'}],
+  // al hombro, con nervio
+  ()=>[{t:imp*.3,z:1.20+al,...mi(A,.6),r:-.9*D,c:'io'},{t:imp*.6,z:1.23+al,...mi(A,.5),ty:-.05,r:.7*D,c:'io'},{t:imp,z:1.30+.18*f+al,...mi(b,.85),ty:.03,r:-1*D,c:'i'},{t:imp+170,z:1.36+.18*f+al,...mi(b,.95),r:1.2*D,c:'io'},{t:imp+400,z:1.34+.18*f+al,...mi(b,.9),ty:-.03,r:-.5*D,c:'io'}]
+ ][nc%12]().concat(casa);
  c.toma(K,v)};
 
 // ---- piezas de los ataques, en el mundo 3D. `m` es el material: {t:'agua'|'fuego'|'rayo', P:colores, …}
@@ -345,7 +368,7 @@ const key=m=>m.sp?.url?.startsWith('mon:')?m.sp.url.slice(4):null,mir=(A,B)=>B.P
 // caja de un Pokémon: centro, pie, radio y alto en el mundo
 const caj=(e,m,c)=>{let x,y,w,h,pie,no=0;if(!m.sp||!m.sp.w){[x,y]=e.spot({x:m.x,y:m.y,z:m.z});h=w=e.H*.2;pie=y+h/2;no=1}else{const p=e.pos({x:m.x,y:m.y,z:m.z},m.sp);x=p.left+p.width/2;y=p.top+p.height/2;w=p.width;h=p.height;pie=p.top+p.height}const d=c.hondo(pie),s=c.f/d,R=cl(Math.max(w,h)*.55,e.H*.10,e.H*.27)/s,F=c.mundo(x,pie,d);F[1]=0;return{x,y,pie,no,d,s,r:R,w:w/s,h:h/s,F,P:c.mundo(x,y,d)}};
 const tapado=(c,k)=>{const e=k&&c?.esc.get(k);return e&&e.sale==null&&e.t>300};
-const recul=(e,n,d,f=1,veces=1)=>{veces=Math.min(veces,5);const c=capa(e.stage);if(!n.sp?.w||tapado(c,key(n)))return;n.pic&&c?.destello(n.pic,d,()=>{const m=c.ultM;return m?m.t==='luz'||m.t==='fuego'?m.P[1]:m.P[2]:[1,1,1]},e.speed);n.delay(d);for(let i=0;i<veces;i++)n.anim({x:n.behindx?n.behindx(11*f):n.x,y:n.y+3*f,time:70},'decel').anim({x:n.behindx?n.behindx(-3*f):n.x,time:80}).anim({time:120})};
+const recul=(e,n,d,f=1,veces=1)=>{veces=Math.min(veces,5);const c=capa(e.stage);if(!n.sp?.w||tapado(c,key(n)))return;n.pic&&c?.destello(n.pic,d,()=>{const m=c.ultM;return m?m.t==='luz'||m.t==='fuego'?m.P[1]:m.P[2]:[1,1,1]},e.speed);n.delay(d);const RE=REACC[GES.r];if(RE){for(let i=1;i<veces;i++)n.anim({x:n.behindx?n.behindx(9*f):n.x,y:n.y+2*f,time:60}).anim({time:110});return RE(n,Math.min(1.5,f),e.speed)}for(let i=0;i<veces;i++)n.anim({x:n.behindx?n.behindx(11*f):n.x,y:n.y+3*f,time:70},'decel').anim({x:n.behindx?n.behindx(-3*f):n.x,time:80}).anim({time:120})};
 const temblor=(e,d,f=1)=>{const s=e.stage,c=capa(s);if(c&&!c.sinCam)return c.sacude(d,Math.min(9,3.4*f)*Math.min(1.4,c.W/420),420,e.speed);if(!s.animate)return;const a=4*f;s.animate([0,1,-.8,.6,-.4,.2,0].map((k,i)=>({translate:`${k*a}px ${(i%2?-1:1)*k*a*.6}px`})),{duration:300/e.speed,delay:d/e.speed})};
 // tubo alrededor de un camino, con su marco propio
 const tubo=(P,rad,seg=10,ext)=>{const n=P.length,F=[];let N=null,U=0;for(let i=0;i<n;i++){const t=U3(S3(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)]));if(!N)N=U3(X3(t,Math.abs(t[1])>.9?[1,0,0]:[0,1,0]));N=U3(S3(N,vp(t,D3(N,t))));const B=X3(t,N),u=i/(n-1);if(i)U+=lon(S3(P[i],P[i-1]));const r=[];for(let j=0;j<=seg;j++){const a=j/seg*TAU,R=rad(u,a),z=ext?.(u,a)||[0,1];r.push([P[i][0]+(N[0]*Math.cos(a)+B[0]*Math.sin(a))*R,P[i][1]+(N[1]*Math.cos(a)+B[1]*Math.sin(a))*R,P[i][2]+(N[2]*Math.cos(a)+B[2]*Math.sin(a))*R,U,j/seg,z[0],z[1]])}F.push(r)}return F};
@@ -426,14 +449,14 @@ const bola=(c,A,B,o={})=>{if(o.m?.t==='luz')return bolaL(c,A,B,o);{const m=o.m||
    c.luz(p,R*3.4,luzDe(m),m.t==='agua'?.3:1);c.foco(vs(p,[0,R,R*2]),luzDe(m),m.t==='agua'?.8:3);c.suelo([p[0],0,p[2]],R*4.5,R*4.2,0,{co:luzDe(m),op:m.t==='agua'?.25:.9});sombra(c,p,R*1.6,.35)}});
  const n=m.t==='fuego'?22:12;for(let i=0;i<n;i++){const u=i/n,p=en(u**1.15);if(m.t==='fuego')c.par({d:d+carga+u*vi,v,p:vm(p,dirz(),r*.3),vel:vp(dirz(),r*1.2),vida:ax(260,520),r:r*ax(.5,.9),tipo:3,co:[m.l,ax(0,9),0],cre:[1,.7]});else salta(c,p,2,r*1.6,m,{d:d+carga+u*vi,v,vel:3,dd:30})}return d+carga+vi};
 const burbujas=(c,A,B,o={})=>{const{d=0,n=26,m=AG,v=1,dur=700,g=1}=o;for(let i=0;i<n;i++){const t0=d+ax(0,dur*.7),vi=ax(420,600),e=vm(B.P,dirz(),B.r*ax(.2,.9)),r=B.r*ax(.07,.21)*g;c.par({d:t0,v,p:A.p,vel:vp(S3(e,A.p),1000/vi),dr:0,osc:7,vida:vi,fin:.95,r,tipo:1,co:m.P[2],cre:[.4,1]});salta(c,e,4,r*2.6,m,{d:t0+vi-15,v,vel:5,burb:0,dd:20});c.mas({d:t0+vi-20,v,dur:180,f:q=>c.luz(e,r*2.6,m.P[2],.6*(1-q))})}};
-const embiste=(e,t,n,ida=250,vu=1)=>{t.anim({x:n.x,y:n.y+(vu>1?8:0),z:n.behind(-22),time:ida},'accel');t.anim({x:t.x,y:t.y,z:t.z,time:330},vu>1?'ballistic2Back':'swing')};
+const embiste=(e,t,n,ida=250,vu=1)=>{const G=GESTO[GES.g];if(G)G(t,n,ida,GES.v||e.speed);else t.anim({x:n.x,y:n.y+(vu>1?8:0),z:n.behind(-22),time:ida},'accel');t.anim({x:t.x,y:t.y,z:t.z,time:330},vu>1?'ballistic2Back':'swing')};
 const pone=(e,t,ns)=>{const c=capa(e.stage);if(!c||!c.mide())return null;c.R=[c.W,c.H];c.escena();const A=caj(e,t,c),B=ns.map(n=>caj(e,n,c)),b=B[0]||A,D=mir(A,b),toA=U3(S3(A.P,b.P));const pt=(q,x,y,r)=>({p:[q.P[0]+x*q.w,q.P[1]+y*q.h,q.P[2]+.03],r:q.r*r});return{c,A,B,v:e.speed,D,bo:pt(A,D*.30,.10,.26),bl:q=>pt(q,-D*.05,0,.32),dir:q=>U3(vs(U3(S3(A.P,q.P)),[0,.25,.55]))}};
 // ---- familias de movimientos
 const F6={
  chorro:(m,o={})=>(e,[t,...ns],q)=>{const{c,B,v,bo,bl,dir}=q;t.anim({x:t.behindx?.(9)??t.x,time:220}).anim({x:t.behindx?.(-7)??t.x,time:90}).anim({x:t.behindx?.(5)??t.x,time:500}).anim({time:180});B.forEach((b,i)=>{const T=chorro(c,bo,bl(b),{v,m,...o,carga:!i&&(o.carga??1)}),im=T+(m.t==='rayo'?60:130),R=b.r*(o.imp||1);if(ns[i].isMissedPokemon)return;golpe(c,b.P,R,m,{d:im,v,cz:b.d,dir:dir(b),F:b.F,n:22});golpe(c,vm(b.P,dirz(),b.r*.15),R*1.05,m,{d:im+240,v,cz:b.d,dir:dir(b),F:b.F,n:18,onda:false});if(m.t==='agua'&&!m.emi)charco(c,b,{d:im+90,v,m});recul(e,ns[i],im,(o.g||1)*1.05,m.t==='rayo'?3:2);if((o.g||1)>1.2)temblor(e,im,o.g*.8)});o.luego?.(e,t,ns,q);e.wait(o.fin||1380)},
  tajos:(L,m,o={})=>(e,[t,...ns],q)=>{const{c,A,B,v,D,dir}=q,b=B[0],n=ns[0],ida=o.lejos?120:210;if(!o.lejos){embiste(e,t,n,ida);estela(c,A,b,{ida,m,v,g:.7})}else t.anim({x:t.behindx?.(-12)??t.x,time:110}).anim({time:260});L.forEach((z,i)=>{const d=ida-50+(z.d??i*170);tajo(c,b,{m,v,...z,R:b.r*(z.r||1.45),rot:(z.rot||0)*D+(D<0?Math.PI:0),a0:D<0?-(z.a0??-2.5):z.a0,a1:D<0?-(z.a1??2):z.a1,d});if(!n.isMissedPokemon)golpe(c,b.P,b.r*(z.im||.75),m,{d:d+90,v,cz:b.d,dir:dir(b),F:b.F,n:14,onda:i===L.length-1})});recul(e,n,ida+30,1.1,L.length);if(m.t==='agua'&&!m.emi)charco(c,b,{d:ida+80,v,m});o.luego?.(e,t,ns,q,ida+120+(L.length-1)*170);e.wait(ida+(L.length-1)*170+780)},
- columna:(m,o={})=>(e,[t,...ns],q)=>{const{c,B,v,dir}=q;t.anim({y:t.y+9,time:160}).anim({time:180});const d0=m.t==='rayo'?230:160;B.forEach((b,i)=>{const N=o.varias||1;for(let j=0;j<N;j++){const s=j?(j%2?1:-1)*Math.ceil(j/2):0;columna(c,b,{m,v,F:[b.F[0]+s*b.r*1.35,0,b.F[2]+(j?(j%2?-.5:.6)*b.r:0)],r:b.r*(o.r||.86)*(j?.58:1),d:d0+i*60+j*(m.t==='rayo'?170:130),dur:(o.dur||1050)*(j?.8:1),gr:o.gr||1,cor:!j,cz:b.d-(j&&!(j%2)?b.r*.7:0)+(j%2?b.r*.4:0)})}const n=ns[i];if(m.t==='rayo'){if(!n.isMissedPokemon){golpe(c,b.P,b.r,m,{d:d0+40+i*60,v,cz:b.d,dir:dir(b),F:b.F,n:20});recul(e,n,d0+30+i*60,.8,4)}temblor(e,d0+30,1.3)}else if(!n.isMissedPokemon&&n.sp?.w&&!tapado(c,key(n)))n.delay(210+i*60).anim({y:n.y+26,time:150},'decel').anim({y:n.y+20,time:280}).anim({time:300},'accel')});if(m.t!=='rayo')temblor(e,200,.8);o.luego?.(e,t,ns,q);e.wait(o.fin||1350)},
- remolino:(m,o={})=>(e,[t,...ns],q)=>{const{c,B,v}=q;t.anim({x:t.behindx?.(-8)??t.x,time:150}).anim({time:200});B.forEach((b,i)=>{remolino(c,b,{m,v,r:b.r*(o.r||1),d:120,dur:o.dur||1500,H:Math.min(1.15+b.h*.3,(b.h*1.05+b.r*.8)*(o.al||1))});const n=ns[i];if(!n.isMissedPokemon&&n.sp?.w&&!tapado(c,key(n))){n.delay(260);for(let j=0;j<5;j++)n.anim({x:n.x+(j%2?-9:9),y:n.y+6+j*2,time:150});n.anim({time:220})}});o.luego?.(e,t,ns,q);e.wait((o.dur||1500)+200)},
+ columna:(m,o={})=>(e,[t,...ns],q)=>{const{c,B,v,dir}=q;t.anim({y:t.y+9,time:160}).anim({time:180});const d0=m.t==='rayo'?230:160;B.forEach((b,i)=>{const N=o.varias||1;for(let j=0;j<N;j++){const s=j?(j%2?1:-1)*Math.ceil(j/2):0;columna(c,b,{m,v,F:[b.F[0]+s*b.r*1.35,0,b.F[2]+(j?(j%2?-.5:.6)*b.r:0)],r:b.r*(o.r||.86)*(j?.58:1),d:d0+i*60+j*(m.t==='rayo'?170:130),dur:(o.dur||1050)*(j?.8:1),gr:o.gr||1,cor:!j,cz:b.d-(j&&!(j%2)?b.r*.7:0)+(j%2?b.r*.4:0)})}const n=ns[i];if(m.t==='rayo'){if(!n.isMissedPokemon){golpe(c,b.P,b.r,m,{d:d0+40+i*60,v,cz:b.d,dir:dir(b),F:b.F,n:20});recul(e,n,d0+30+i*60,.8,4)}temblor(e,d0+30,1.3)}else if(!n.isMissedPokemon)c.marca(d0+50+i*60,b.P,b.r,m);if(m.t!=='rayo'&&!n.isMissedPokemon&&n.sp?.w&&!tapado(c,key(n)))n.delay(210+i*60).anim({y:n.y+26,time:150},'decel').anim({y:n.y+20,time:280}).anim({time:300},'accel')});if(m.t!=='rayo')temblor(e,200,.8);o.luego?.(e,t,ns,q);e.wait(o.fin||1350)},
+ remolino:(m,o={})=>(e,[t,...ns],q)=>{const{c,B,v}=q;t.anim({x:t.behindx?.(-8)??t.x,time:150}).anim({time:200});B.forEach((b,i)=>{remolino(c,b,{m,v,r:b.r*(o.r||1),d:120,dur:o.dur||1500,H:Math.min(1.15+b.h*.3,(b.h*1.05+b.r*.8)*(o.al||1))});const n=ns[i];if(!n.isMissedPokemon)for(let j=0;j<3;j++)c.marca(300+j*((o.dur||1500)-500)/3,b.P,b.r,m);if(!n.isMissedPokemon&&n.sp?.w&&!tapado(c,key(n))){n.delay(260);for(let j=0;j<5;j++)n.anim({x:n.x+(j%2?-9:9),y:n.y+6+j*2,time:150});n.anim({time:220})}});o.luego?.(e,t,ns,q);e.wait((o.dur||1500)+200)},
  ola:(m,o={})=>(e,[t,...ns],q)=>{const{c,A,B,v,dir}=q,k=B.length||1,M=B.length?{...B[0],F:B.reduce((s,b)=>vm(s,b.F,1/k),[0,0,0]),P:B.reduce((s,b)=>vm(s,b.P,1/k),[0,0,0]),d:B.reduce((s,b)=>s+b.d/k,0)}:A;t.anim({y:t.y+14,time:260},'decel').anim({y:t.y+17,time:260}).anim({time:300});ola(c,A,M,{d:40,m,v,alt:o.alt||1,burb:o.burb,dur:1250});B.forEach((b,i)=>{const n=ns[i];if(n.isMissedPokemon)return;golpe(c,b.P,b.r*1.05,m,{d:780,v,cz:b.d,dir:dir(b),F:b.F,n:26});if(!m.emi&&m.t==='agua')charco(c,b,{d:820,v,m,r:1.2});recul(e,n,740,1.6,2)});temblor(e,760,1.2);o.luego?.(e,t,ns,q);e.wait(1550)},
  embiste:(m,o={})=>(e,[t,...ns],q)=>{const{c,A,B,v,dir}=q,b=B[0],n=ns[0],ida=o.ida||250,V=o.veces||1,en=o.entre||430,pre=o.pre||0;if(pre){t.delay(pre);aura(c,A,m,{v,dur:pre+120})}for(let i=0;i<V;i++){const d=pre+i*en;embiste(e,t,n,ida,o.salto?2:1);estela(c,A,b,{d,ida,m,v,g:o.g||1});if(!n.isMissedPokemon){golpe(c,b.P,b.r*(o.imp||1.05),m,{d:d+ida-10,v,cz:b.d,dir:dir(b),F:b.F,n:o.n||24});if(m.t==='agua')charco(c,b,{d:d+ida+40,v,m});if(!i)recul(e,n,pre+ida,1.4,1);else{n.delay(Math.max(0,en-270));recul(e,n,0,1.4,1)}}}if((o.imp||1)>1.2)temblor(e,pre+ida,o.imp);o.luego?.(e,t,ns,q,pre+ida+(V-1)*en);e.wait(pre+ida+(V-1)*en+(o.cola||740))},
  bolas:(m,o={})=>(e,[t,...ns],q)=>{const{c,B,v,bo,dir}=q;t.anim({x:t.behindx?.(9)??t.x,time:160}).anim({x:t.behindx?.(-9)??t.x,time:100}).anim({time:260});const N=o.n||1,ca=o.carga||0;B.forEach((b,i)=>{for(let j=0;j<N;j++){const B2={...b,P:N>1?vm(b.P,dirz(),b.r*.5):b.P},h=bola(c,bo,B2,{m,v,d:120+j*(o.cada||110),r:b.r*(o.r||.42),vi:o.vi||360,arco:o.arco??.12,carga:ca,cy:o.cy||0});if(!ns[i].isMissedPokemon){golpe(c,B2.P,b.r*(o.imp||1),m,{d:h-20,v,cz:b.d,dir:dir(b),F:b.F,n:o.np||(N>1?12:30),onda:N<2||j===N-1});if(!j)recul(e,ns[i],h,(o.imp||1),Math.min(3,N))}}});if((o.imp||1)>1.2)temblor(e,120+ca+(o.vi||360),o.imp);o.luego?.(e,t,ns,q,120+ca+(o.vi||360)+(N-1)*(o.cada||110));e.wait(120+ca+(o.vi||360)+(N-1)*(o.cada||110)+780)},
@@ -462,7 +485,7 @@ const MESTR=plano2(Array.from({length:10},(_,i)=>{const a=i/10*TAU+Math.PI/2,R=i
 const haciaG=u=>[Math.acos(cl(u[1],-1,1)),Math.atan2(u[0],u[2]),0];
 // ---- piezas de energía
 const haz=(m,o)=>({P:m.P,nuc:m.aire?.12:.8,bor:m.aire?.55:.5,vet:m.aire?1:.6,den:m.den??.4,vel:[2.4,.1],til:[1,1],dis:0,op:1,cerr:1,...o});
-const golpeL=(c,P,r,m,o={})=>{const os=m.orb===8,{d=0,v=1,cz,dir=[0,.3,1],n=24,F}=o,luz=(o.luz??1)*(os?.62:.85)*(m.luz??1),D=U3(dir),q=n/24,sm=az(),C=vm(P,D,r*.42);c.mas({d,v,dur:460,f:k=>{const z=(1-k);c.luz(C,r*2.4,m.P[1],(q>.8?.75:.42)*z**1.4*luz);c.luz(C,r*(os?1.3:1.7),m.P[os?2:3],(q>.8?1.05:.6)*(1-k*1.7)*luz*(k<.58),1,TODO,{rot:sm*3+k*.5});if(m.estr||o.estr)k<.62&&c.luz(C,r*(q>.8?1.6:1.15)*(.7+.5*sal(k*2.2)),m.P[2],.85*(1-sv(.30,.58,k)),2,TODO,{k:sv(.12,.62,k),sm,rot:sm*6});if(o.onda!==false&&q>.95)c.luz(C,r*2.5*(.6+.3*q),vl(m.P[1],m.P[2],os?.1:.45),.75*z,4,TODO,{k:sal(k),sm});c.luz(C,r*(2.6+1.6*q),m.P[2],.75*z**2.2*luz,6,TODO,{ry:r*.9});c.foco(vm(P,D,r*1.1),m.P[1],3*z);if(F)c.suelo(F,r*3.1,r*3.1,0,{co:m.P[1],op:(m.den>.7?.5:.55)*z*luz},cz)}});
+const golpeL=(c,P,r,m,o={})=>{const os=m.orb===8,{d=0,v=1,cz,dir=[0,.3,1],n=24,F}=o,luz=(o.luz??1)*(os?.62:.85)*(m.luz??1),D=U3(dir),q=n/24,sm=az(),C=vm(P,D,r*.42);c.mas({d,v,dur:460,f:k=>{const z=(1-k);c.luz(C,r*2.4,m.P[1],(q>.8?.75:.42)*z**1.4*luz);c.luz(C,r*(os?1.3:1.7),m.P[os?2:3],(q>.8?1.05:.6)*(1-k*1.7)*luz*(k<.58),1,TODO,{rot:sm*3+k*.5});if(m.estr||o.estr)k<.62&&c.luz(C,r*(q>.8?1.36:1)*(.7+.5*sal(k*2.2)),vl(m.P[1],m.P[2],.62),.80*(1-sv(.24,.50,k)),2,TODO,{k:sv(.12,.62,k),sm,rot:sm*6});if(o.onda!==false&&q>.95)c.luz(C,r*2.5*(.6+.3*q),vl(m.P[1],m.P[2],os?.1:.45),.75*z,4,TODO,{k:sal(k),sm});c.luz(C,r*(2.6+1.6*q),m.P[2],.75*z**2.2*luz,6,TODO,{ry:r*.9});c.foco(vm(P,D,r*1.1),m.P[1],3*z);if(F)c.suelo(F,r*3.1,r*3.1,0,{co:m.P[1],op:(m.den>.7?.5:.55)*z*luz},cz)}});
  chis(c,vm(P,D,r*.2),r,m,m.part,{d,v,n:q,dir:D,abre:1.5,ven:60});if(q>.7)chis(c,P,r,m,[m.part[0]],{d:d+70,v,n:.5*q,cz,fu:.8});if(m.polvo&&F)chis(c,vs(F,[0,r*.1,0]),r,{P:PAL.polvo},[7],{d:d+40,v,n:.9*q,cz,e:r*.5});if(m.vaho)vaho(c,vm(P,D,r*.1),Math.round(8*q),r*.95,{d:d+20,v,dd:120});if(m.hum)humo(c,P,Math.round(9*q),r*.9,{d,v,co:m.hum,op:.75,sube:1.2,cz});if(o.onda!==false&&F)c.mas({d,v,dur:540,f:k=>c.suelo(F,r*2.9,r*2.9,3,{co:vl(m.P[1],m.P[2],os?0:.5),k,op:.6,sm:.2},cz)})};
 const chorroL=(c,A,B,o={})=>{const{d=0,g=1,m,v=1,dur=760,carga=1,arco=0}=o,sm=az()*9,L=lon(S3(B.p,A.p)),T=U3(S3(B.p,A.p)),N=U3(X3(T,[0,1,0])),Q=X3(N,T),ra=u=>mz(A.r,B.r,u)*g,en=u=>{const p=vl(A.p,B.p,u);p[1]+=Math.sin(u*Math.PI)*arco*L;return p},os=m.orb===8;
  if(carga){c.mas({d,v,dur:300+dur*.45,f:(k,s)=>{const q=k<.4?sal(k/.4):1-sv(.80,1,k),R=ra(0)*1.35*q*(1+.08*Math.sin(s*50));if(R<.002)return;c.bola(A.p,R,m.orb||5,m.P[os?2:1],{s:sm+s*.3});c.luz(A.p,R*4,m.P[1],.95*q);c.luz(A.p,R*2.6,m.P[3],.8*q*(k<.45),1,TODO,{rot:s*3});c.foco(vs(A.p,[0,0,R*2]),m.P[1],2.6*q)}});c.emi({d,v,P:m.P,forma:m.part[0]===7?2:m.part[0],p:A.p,e:ra(0)*6,n:90,at:A.p,ven:180,vida:[220,340],r:[ra(0)*.05,ra(0)*.14],en:.2,fin:.8})}
@@ -604,6 +627,198 @@ MOV.gmaxsteelsurge=(e,m,q)=>{F6.tajos([{rot:-.5,a0:-1.8,a1:1.8,r:1.6}],AC,{lejos
 MOV.ceaselessedge=(e,m,q)=>{F6.tajos([{rot:-.65,a0:-2.2,a1:2,r:1.7,ancho:.5}],SO)(e,m,q);pre(q,m[1],'spikes',330,q.B[0].P)};
 MOV.stoneaxe=(e,m,q)=>{F6.tajos([{rot:-.2,a0:-2.7,a1:1.4,r:1.7,ancho:.6}],RO)(e,m,q);pre(q,m[1],'stealthrock',330,q.B[0].P)};
 
+// ---- compás: cada ataque tiene sus propios tiempos (en milésimas de verdad), y todo el 3D, la cámara y los Pokémon los siguen
+const deB=(K,b)=>{for(let i=1;i<K.length;i++)if(b<=K[i][0])return K[i-1][1]+(K[i][1]-K[i-1][1])*(b-K[i-1][0])/(K[i][0]-K[i-1][0]);const u=K[K.length-1];return u[1]+b-u[0]},deR=(K,r)=>{for(let i=1;i<K.length;i++)if(r<=K[i][1])return K[i-1][0]+(K[i][0]-K[i-1][0])*(r-K[i-1][1])/(K[i][1]-K[i-1][1]);const u=K[K.length-1];return u[0]+r-u[1]};
+Object.assign(Capa.prototype,{compas(L,v){const K=[[0,0]];for(const[b,r]of L){const u=K[K.length-1];if(b>u[0]+.5)K.push([b,Math.max(r,u[1]+1)])}if(K.length<2)return;this.cps={K,t:0,b:0,v,fin:K[K.length-1][1]};this.ritmo=K[1][0]/K[1][1];this.arranca()}});
+export const dura6=(st,b)=>{const c=CAPAS.get(st);return c?.cps?Math.round(deB(c.cps.K,b)):b};
+// golpes juntos cuentan como uno
+const latidos=M=>{const L=[];for(const d of M.map(x=>x.d).sort((a,b)=>a-b))if(!L.length||d-L[L.length-1]>38)L.push(d);return L.length?L:[420]};
+// de los tiempos de la coreografía a los del ataque. b0 y r0: dónde empieza este tramo
+const tramo=(L,M,fin,R,b0=0,r0=0,a=R.a)=>{const m=M[0],vi=Math.min((m-b0)*.45,150),rv=Math.min(R.v??cl(vi*.9,60,150),a*.7);L.push([m-vi,r0+a-rv],[m,r0+a]);let r=r0+a;const S=[];for(let i=1;i<M.length;i++)S.push(R.g[i-1]??(R.g.length?Math.min(M[i]-M[i-1],R.g[R.g.length-1]*.62**(i-R.g.length)):M[i]-M[i-1]));const su=S.reduce((x,y)=>x+y,0),es=su>1150?1150/su:1;for(let i=1;i<M.length;i++){r+=Math.max(24,S[i-1]*es);L.push([M[i],r])}const u=M[M.length-1];r+=40;L.push([u+40,r]);r+=R.p;L.push([u+45,r]);r+=Math.min(R.c,Math.max(560,4300-r));L.push([Math.max(fin,u+120),r]);return r};
+// ---- gestos de quien ataca y reacciones de quien recibe
+let GES={};
+const rota=(t,d,dur,f,v)=>{const x=t.pic,c=t.el&&capa(t.el.closest('.stage'));x&&c&&c.dom(x,(t.length||0)+d,dur,k=>{x.style.rotate=f(k).toFixed(1)+'deg'},()=>{x.style.rotate=''},v)};
+const lado6=t=>t.behindx?(t.behindx(10)>t.x?-1:1):1;
+const GESTO={
+ retro:(t,n,i)=>t.anim({x:t.behindx?.(20)??t.x,time:i*.6},'decel').anim({x:n.x,y:n.y,z:n.behind(-22),time:i*.4},'accel'),
+ zigzag:(t,n,i)=>{const p=(u,y,z)=>({x:mz(t.x,n.x,u),y:mz(t.y,n.y,u)+y,z:mz(t.z,n.z,u)+z});t.anim({...p(.25,22,0),time:i*.28}).anim({...p(.5,-16,0),time:i*.24}).anim({...p(.75,18,0),time:i*.24}).anim({x:n.x,y:n.y,z:n.behind(-22),time:i*.24},'accel')},
+ salto:(t,n,i)=>t.anim({x:mz(t.x,n.x,.5),y:Math.max(t.y,n.y)+46,z:mz(t.z,n.z,.5),time:i*.55},'decel').anim({x:n.x,y:n.y+4,z:n.behind(-22),time:i*.45},'accel'),
+ picado:(t,n,i)=>{const u={x:n.x,y:n.y+130,z:n.behind(-20),opacity:.3};t.anim({y:t.y+130,opacity:.3,time:i*.42},'accel').anim({...u,time:1}).anim({...u,time:i*.2}).anim({x:n.x,y:n.y+4,z:n.behind(-20),time:i*.38},'accel')},
+ sombra:(t,n,i)=>{const u={x:n.behindx?.(-26)??n.x,y:n.y,z:n.behind(-24)};t.anim({opacity:0,scale:.9,time:i*.4}).anim({...u,opacity:0,time:1}).anim({...u,opacity:0,time:i*.25}).anim({...u,time:i*.18}).anim({x:n.x,y:n.y,z:n.behind(-22),time:i*.17},'accel')},
+ rodea:(t,n,i)=>t.anim({x:mz(t.x,n.x,.6),y:t.y+16,z:n.behind(-40),time:i*.45},'accel').anim({x:n.behindx?.(46)??n.x,y:n.y+8,z:n.behind(20),time:i*.3}).anim({x:n.x,y:n.y,z:n.behind(4),time:i*.25},'accel'),
+ baja:(t,n,i)=>t.anim({y:t.y-8,yscale:.78,xscale:1.08,time:i*.35},'decel').anim({x:n.x,y:n.y-10,z:n.behind(-22),time:i*.65},'accel'),
+ rodar:(t,n,i,v)=>{rota(t,0,i+330,k=>lado6(t)*1080*k,v);t.anim({x:n.x,y:n.y-4,z:n.behind(-22),time:i},'accel')},
+ gira:(t,n,i,v)=>{rota(t,i*.35,i*.65+120,k=>lado6(t)*360*sal(k),v);t.anim({y:t.y+10,time:i*.35},'decel').anim({x:n.x,y:n.y,z:n.behind(-22),time:i*.65},'accel')},
+ gancho:(t,n,i,v)=>{rota(t,0,i+260,k=>-lado6(t)*24*Math.sin(Math.PI*k),v);t.anim({x:mz(t.x,n.x,.8),y:n.y-18,z:n.behind(-22),time:i*.75},'accel').anim({x:n.x,y:n.y+16,z:n.behind(-22),time:i*.25})},
+ cabeza:(t,n,i,v)=>{rota(t,0,i+200,k=>lado6(t)*(k<.5?-14*sal(k*2):-14+44*sal((k-.5)*2.4))*(1-sv(.8,1,k)),v);t.anim({x:t.behindx?.(12)??t.x,time:i*.4},'decel').anim({x:n.x,y:n.y,z:n.behind(-22),time:i*.6},'accel')},
+ temblon:(t,n,i)=>{for(let j=0;j<3;j++)t.anim({x:t.x+(j%2?-4:4),time:i*.15});t.anim({x:n.x,y:n.y,z:n.behind(-22),time:i*.55},'accel')},
+ rayo:(t,n,i)=>t.anim({time:i*.7,xscale:1.04,yscale:.96}).anim({x:n.x,y:n.y,z:n.behind(-22),xscale:1.25,yscale:.86,opacity:.55,time:i*.3}),
+ martillo:(t,n,i,v)=>{rota(t,0,i+280,k=>lado6(t)*(k<.6?-34*sal(k/.6):-34+80*sal((k-.6)/.18))*(1-sv(.82,1,k)),v);t.anim({x:mz(t.x,n.x,.7),y:n.y+34,z:n.behind(-22),time:i*.7},'decel').anim({x:n.x,y:n.y+2,z:n.behind(-22),time:i*.3},'accel')}};
+// quien ataca de lejos también se mueve a su manera
+const DISPARO={cule:(t)=>t.anim({x:t.behindx?.(6)??t.x,time:180}).anim({time:60}).anim({x:t.behindx?.(26)??t.x,y:t.y+4,time:70}).anim({time:420}),alza:t=>t.anim({y:t.y+22,time:260},'decel').anim({y:t.y+25,time:300}).anim({time:260},'accel'),planta:t=>t.anim({y:t.y-5,yscale:.88,xscale:1.06,time:220}).anim({y:t.y,yscale:1.08,xscale:.97,time:90}).anim({time:420}),vibra:t=>{for(let j=0;j<6;j++)t.anim({x:t.x+(j%2?-3:3),time:48});t.anim({time:260})},voltea:(t,v)=>{rota(t,60,420,k=>lado6(t)*360*sal(k),v);t.anim({y:t.y+14,time:200},'decel').anim({time:240},'accel')},latiga:(t,v)=>{rota(t,0,460,k=>lado6(t)*18*Math.sin(TAU*k),v);t.anim({x:t.behindx?.(8)??t.x,time:180}).anim({x:t.behindx?.(-14)??t.x,time:90}).anim({time:240})},infla:t=>t.anim({scale:1.14,time:320},'decel').anim({scale:.95,time:80}).anim({time:260}),quieto:t=>t.anim({time:500})};
+const REACC={
+ vuela:(n,f,v)=>{rota(n,0,560,k=>-lado6(n)*30*Math.sin(Math.PI*k),v);n.anim({x:n.behindx?.(16*f)??n.x,y:n.y+44*f,time:190},'decel').anim({x:n.behindx?.(10*f)??n.x,y:n.y,time:230},'accel').anim({y:n.y+7,time:70}).anim({time:110})},
+ aplas:(n,f)=>n.anim({y:n.y-9*f,yscale:.60,xscale:1.22,time:60}).anim({time:160}).anim({yscale:1.10,xscale:.94,y:n.y+4,time:110}).anim({time:150}),
+ trompo:(n,f,v)=>{rota(n,0,520,k=>-lado6(n)*360*sal(k),v);n.anim({x:n.behindx?.(18*f)??n.x,y:n.y+12,time:200},'decel').anim({time:320})},
+ sacude:(n,f)=>{for(let i=0;i<8;i++)n.anim({x:n.x+(i%2?-1:1)*9*f*(1-i/9),time:42});n.anim({time:80})},
+ lejos:(n,f)=>n.anim({x:n.behindx?.(40*f)??n.x,y:n.y+6,time:130},'decel').anim({x:n.behindx?.(36*f)??n.x,y:n.y,time:260}).anim({time:300},'swing'),
+ hunde:(n,f)=>n.anim({y:n.y-16*f,yscale:.86,time:90}).anim({y:n.y-14*f,time:240}).anim({time:260}),
+ hiela:(n,f)=>{n.anim({time:260});for(let i=0;i<5;i++)n.anim({x:n.x+(i%2?-3:3),time:40});n.anim({time:120})},
+ dobla:(n,f,v)=>{rota(n,0,430,k=>lado6(n)*22*Math.sin(Math.PI*k**.6),v);n.anim({x:n.behindx?.(9*f)??n.x,yscale:.9,time:110}).anim({time:300})},
+ cae:(n,f,v)=>{rota(n,0,760,k=>-lado6(n)*46*sv(0,.2,k)*(1-sv(.72,1,k)),v);n.anim({x:n.behindx?.(14*f)??n.x,y:n.y-8,time:150},'accel').anim({x:n.behindx?.(14*f)??n.x,y:n.y-8,time:330}).anim({time:260})},
+ eleva:(n,f)=>n.anim({y:n.y+30*f,time:260},'decel').anim({y:n.y+34*f,x:n.x+3,time:120}).anim({y:n.y+31*f,x:n.x-3,time:120}).anim({x:n.x,y:n.y,time:150},'accel').anim({y:n.y-3,time:60}).anim({time:90})};
+// ---- sellos: detalles que distinguen un ataque de otro. Antes (en quien ataca), en el golpe (en quien recibe) y después
+const anilloT=(c,C,R,g,N,Q,m,o,cz)=>c.malla(m.t==='fuego'?'lla':'haz',tubo(Array.from({length:37},(_,i)=>{const a=i/36*TAU;return vm(vm(C,N,Math.cos(a)*R),Q,Math.sin(a)*R)}),()=>g,6),m.t==='fuego'?{cerr:1,P:m.P,vel:[1.4,0],til:[1.2,1],op:o.op??1,cal:.45}:haz(m,{nuc:1.3,vet:.3,...o}),cz);
+const ejes=T=>{const N=U3(X3(T,Math.abs(T[1])>.9?[1,0,0]:[0,1,0]));return[N,X3(N,T)]},pt6=m=>m.part||(m.t==='agua'?m.emi?[1]:[18,2]:m.t==='fuego'?[1,0]:[0,6]);
+const emi6=(c,id,m,o)=>c.emi({forma:id,P:m.P,r:FORMA[id].r.map(x=>x*(o.R||1)*(o.g||1)),gira:FORMA[id].gira,vida:FORMA[id].vida,...o});
+const S6={
+ // antes, sobre quien ataca (d = momento del golpe)
+ abs:(c,m,A,d,v,z)=>{for(const id of pt6(m).slice(0,1))emi6(c,id===7||id===17?2:id,m,{v,p:A.P,e:A.r*3.2*z,n:170*z,at:A.P,ven:d*.7,vida:[Math.min(300,d*.5),Math.min(520,d*.8)],R:A.r,en:.2,fin:.85});c.mas({v,dur:d,f:k=>c.luz(A.P,A.r*(.6+1.6*k*k)*z,m.P[1],.7*k,0,A.d)})},
+ aro:(c,m,A,d,v,z)=>c.mas({v,dur:Math.max(260,d),f:k=>{const R=A.r*(2.6-1.9*ent(k))*z;c.suelo(A.F,R,R,3,{co:m.P[2],k:.85,op:.9*sv(0,.2,k),sm:.2},A.d);c.suelo(A.F,A.r*1.6,A.r*1.6,0,{co:m.P[1],op:.8*k},A.d)}}),
+ aur:(c,m,A,d,v,z)=>aura(c,A,m,{v,dur:d+140,fuerte:z>=1}),
+ orb:(c,m,A,d,v,z)=>c.mas({v,dur:d,f:(k,s)=>{for(let i=0;i<5;i++){const a=i/5*TAU+s*9*(1+k),R=A.r*(1.5-.9*ent(k))*z,p=[A.P[0]+Math.cos(a)*R,A.P[1]+Math.sin(a*1.5+i)*A.r*.35,A.P[2]+Math.sin(a)*R*.8];c.bola(p,A.r*.11*z*(1+k),m.orb===8?8:5,m.P[1],{s:i*.2+s*.3});c.luz(p,A.r*.55*z,m.P[1],.8)}}}),
+ dest:(c,m,A,d,v,z)=>c.mas({d:Math.max(0,d-210),v,dur:240,f:k=>{const p=vs(A.P,[0,A.h*.22,A.r*.5]),q=Math.sin(Math.PI*k);c.luz(p,A.r*2.2*q*z,m.P[2],1.1*q,6,TODO,{ry:A.r*.4});c.luz(p,A.r*.9*q*z,m.P[3],1.3*q,1,TODO,{rot:k*2})}}),
+ polv:(c,m,A,d,v,z)=>{const D=c.q6?.D||1;for(let i=0;i<9*z;i++)c.par({d:d*.35+ax(0,120),v,p:vs(A.F,[ax(-.3,.3)*A.r,.03,ax(-.2,.3)*A.r]),vel:[-D*A.r*ax(1,4),A.r*ax(.4,1.6),ax(-.5,.5)*A.r],dr:2.4,vida:ax(380,720),r:A.r*ax(.16,.34),tipo:4,cre:[.4,1.4],co:[.80,.72,.60],op:.55,en:.1,fin:.35});emi6(c,17,TE,{v,d:d*.35,p:A.F,e:A.r*.3,n:26,dir:[-D,.5,0],abre:.5,vel:[A.r*2,A.r*7],g:A.r*10,ven:90,R:A.r*.6,suelo:1})},
+ col:(c,m,A,d,v,z)=>columna(c,A,{m,v,d:0,r:A.r*.62*z,dur:Math.max(420,d+120),H:1.2,cor:0}),
+ run:(c,m,A,d,v,z)=>runa(c,A,{v,m,dur:d+260,r:1.8*z}),
+ som:(c,m,A,d,v,z)=>{c.mas({v,dur:d+200,f:k=>c.suelo(A.F,A.r*2.6*sal(k*2)*z,A.r*2.2*sal(k*2)*z,1,{co:vp(m.P[0],.5),op:.85*(1-sv(.8,1,k))},A.d)});emi6(c,1,m,{v,p:vs(A.F,[0,.02,0]),e:[A.r,.01,A.r*.8],n:70,sube:A.h*1.3,ven:d*.8,R:A.r,cz:A.d})},
+ vap:(c,m,A,d,v,z)=>{for(const s of[-1,1])vaho(c,vs(A.P,[s*A.r*.6,A.h*.1,0]),7*z,A.r*.7,{v,dd:d*.7,sube:2.4,cz:A.d})},
+ gir:(c,m,A,d,v,z)=>emi6(c,pt6(m)[0],m,{v,p:vs(A.F,[0,.02,0]),p1:vs(A.F,[0,A.h,0]),n:150*z,gi:{w:11,r:A.r*1.3*z,e:-.3},vel:[0,0],sube:A.r,ven:d*.8,vida:[300,560],R:A.r,est:1}),
+ arc:(c,m,A,d,v,z)=>c.mas({v,dur:d+80,f:(k,s)=>{const q=Math.floor(s*20);for(let i=0;i<4;i++){const r=dado(q+i*7.1),a=r()*TAU,b=a+1.2+r()*1.6,R=A.r*1.05*z;c.rayo([A.F[0]+Math.cos(a)*R,r()*A.h,A.F[2]+Math.sin(a)*R],[A.F[0]+Math.cos(b)*R,r()*A.h,A.F[2]+Math.sin(b)*R],{w:A.r*.035,s:q+i,rug:.22,ram:1,n:4,op:.4+.6*k,P:m.P,cz:A.d})}}}),
+ sat:(c,m,A,d,v,z)=>gira6(c,A,{v,dur:d+120,malla:MROCA[1],mat:m.t==='luz'&&(m===RC||m===TE)?1:3,co:m.P[1],n:5,s:.24*z,R:1.35,gi:1}),
+ cam:(c,m,A,d,v,z)=>{const b=c.q6?.B?.[0];if(!b||b.no)return;for(let i=0;i<7;i++){const u=(i+1)/8,F=vl(A.F,b.F,u),t=d*(.25+.7*u);c.mas({d:t,v,dur:420,f:k=>{c.suelo(F,b.r*1.1*z,b.r*.9*z,3,{co:m.P[2],k,op:.8,sm:u});c.luz(vs(F,[0,b.r*.2,0]),b.r*.9*z,m.P[1],.7*(1-k))}});emi6(c,pt6(m)[0],m,{d:t,v,p:F,e:b.r*.2,n:22,dir:[0,1,0],abre:.4,vel:[b.r*2,b.r*6],g:b.r*8,ven:60,R:b.r*.8})}},
+ lin:(c,m,A,d,v,z)=>{const b=c.q6?.B?.[0];b&&!b.no&&rafaga(c,{p:A.P,r:A.r},b,{v,m,n:110*z,dur:d+120,g:1.2})},
+ mira:(c,m,A,d,v,z)=>{const b=c.q6?.B?.[0];b&&!b.no&&c.mas({v,dur:d,f:(k,s)=>{const q=1-ent(k),R=b.r*(1+1.4*q)*z,p=vs(b.P,[0,0,b.r*.6]);c.luz(p,R*1.5,m.P[1],.8,4,TODO,{k:.8,sm:.2});for(let i=0;i<4;i++){const a=i/4*TAU+q*2+.785;c.tira([vs(p,[Math.cos(a)*R*1.35,Math.sin(a)*R*1.35,0]),vs(p,[Math.cos(a)*R*.75,Math.sin(a)*R*.75,0])],b.r*.035,.9,m.P,i,TODO,1.2,0)}}})},
+ // en el golpe, sobre quien recibe (d = momento del golpe)
+ cruz:(c,m,b,d,v,z)=>{for(const s of[-1,1])tajo(c,b,{m,v,d:d-60,rot:s*.8,a0:-1.5*s,a1:1.5*s,R:b.r*1.5*z,ancho:.26,gota:6})},
+ raja:(c,m,b,d,v,z)=>tajo(c,b,{m,v,d:d-70,rot:c.q6?.D*-.25,a0:-2.2,a1:1.6,R:b.r*1.5*z,ancho:.3,gota:6}),
+ aro2:(c,m,b,d,v,z)=>{const T=c.q6?.dir(b)||[0,0,1],[N,Q]=ejes(T);for(let i=0;i<2;i++)c.mas({d:d+i*90,v,dur:430,f:k=>anilloT(c,vm(b.P,T,b.r*(.2-.9*k*i)),b.r*(.5+2*sal(k))*z,b.r*.085*(1-k),i?N:vs(vp(N,.8),vp(T,.6)),Q,m,{op:1-k,sm:i})})},
+ cono:(c,m,b,d,v,z)=>{const T=vp(c.q6?.dir(b)||[0,0,1],-1);T[1]=.1;for(const id of pt6(m))emi6(c,id,m,{d,v,p:b.P,e:b.r*.4,n:FORMA[id].n*1.3*z,dir:U3(T),abre:.42,vel:[b.r*5,b.r*15],dr:2.6,g:(FORMA[id].g||0)*b.r*.3,ven:60,R:b.r*1.1,est:id===0?1:0});emi6(c,14,m,{d,v,p:b.P,e:b.r*.6,n:60*z,dir:U3(T),abre:.3,vel:[b.r*9,b.r*22],dr:3,ven:50,R:b.r*1.4,est:1})},
+ implo:(c,m,b,d,v,z)=>{emi6(c,0,m,{d:Math.max(0,d-230),v,p:b.P,e:b.r*3*z,n:170,at:b.P,ven:110,vida:[110,190],R:b.r,en:.2,fin:.95,est:1.4});c.mas({d:Math.max(0,d-200),v,dur:200,f:k=>{c.luz(b.P,b.r*(3.2-2.8*k)*z,m.P[1],.9*k,4,TODO,{k:.9});c.bola(b.P,b.r*.35*(1-k)*z,8,m.P[1],{s:k})}});c.mas({d,v,dur:460,f:k=>c.luz(b.P,b.r*3.6*sal(k)*z,m.P[2],.9*(1-k),4,TODO,{k:sal(k),sm:.4})})},
+ pilar:(c,m,b,d,v,z)=>columna(c,b,{m,v,d,r:b.r*.75*z,dur:720,H:1.9,cor:0}),
+ cielo:(c,m,b,d,v,z)=>c.mas({d:Math.max(0,d-110),v,dur:430,f:k=>{const y=2.6,p=sal(k*3.4),op=1-sv(.55,1,k),P=[[b.F[0],y,b.F[2]],[b.F[0],mz(y,0,p*.5),b.F[2]],[b.F[0],mz(y,.0,p),b.F[2]]];c.malla('haz',tubo(P,()=>b.r*.52*z*op,12),haz(m.t==='luz'?m:{...NO,P:m.P},{vel:[-3,.1],nuc:1,op}),b.d);c.luz([b.F[0],.9,b.F[2]],b.r*1.3*z,m.P[1],.6*op,0,TODO,{ry:1.6});c.suelo(b.F,b.r*3*z,b.r*3*z,0,{co:m.P[1],op},b.d)}}),
+ griet:(c,m,b,d,v,z)=>seismo(c,b,{d,v,m:TE,n:5,r:.85*z,dur:900,emi:m.t==='fuego'||m===DR?1:0}),
+ puas:(c,m,b,d,v,z)=>brota(c,b,{d,v,m:m.t==='luz'?m:TE,malla:[MCONO],mat:m===IC||m===NI?2:m===AE?0:m===TE||m===RC||m===LU?1:3,co:m===TE||m===RC||m===LU?[.56,.44,.32]:vl(m.P[1],m.P[2],.4),n:9,alto:.7*z,R:1.25,dur:640,centro:0}),
+ espir:(c,m,b,d,v,z)=>{for(const w of[13,-13])emi6(c,pt6(m)[0],m,{d,v,p:vs(b.F,[0,.04,0]),n:90*z,gi:{w,r:b.r*.5*z,e:2.4},vel:[0,0],sube:b.r*3.4,ven:150,vida:[380,760],R:b.r,est:1})},
+ lluev:(c,m,b,d,v,z)=>{const id=pt6(m)[0];emi6(c,id===7?17:id,m,{d,v,p:vs(b.F,[0,b.h+1,0]),e:[b.r*1.5,.15,b.r],n:80*z,dir:[0,-1,0],abre:.05,vel:[1.2,2.6],g:2,ven:380,vida:[380,640],R:b.r,suelo:1,est:id<2?1:0})},
+ flor:(c,m,b,d,v,z)=>c.mas({d,v,dur:620,f:(k,s)=>{const p=vs(b.P,[0,0,b.r*.5]),R=b.r*(.4+1.7*sal(k))*z,P=[];for(let i=0;i<=80;i++){const a=i/80*TAU,q=R*(.55+.45*Math.abs(Math.cos(a*2.5)));P.push([p[0]+Math.cos(a+k)*q,p[1]+Math.sin(a+k)*q,p[2]])}c.malla('haz',tubo(P,()=>b.r*.05*(1-k*.7),5),haz(m.t==='luz'?m:{...HA,P:m.P},{nuc:1.4,vet:.2,op:1-sv(.5,1,k)}))}}),
+ onda3:(c,m,b,d,v,z)=>{for(let i=0;i<3;i++)c.mas({d:d+i*110,v,dur:520,f:k=>c.suelo(b.F,b.r*(3+i*.7)*z,b.r*(3+i*.7)*z,3,{co:m.P[2],k,op:.9-.2*i,sm:i*.3},b.d)})},
+ estr:(c,m,b,d,v,z)=>c.mas({d,v,dur:420,f:(k,s)=>c.sola(MESTR,vs(b.P,[0,b.r*.2,b.r*.7]),b.r*1.9*sal(k*2.4)*z,[0,0,.3+k*2],m.P[2],3,.3,1-sv(.45,1,k))}),
+ jaula:(c,m,b,d,v,z)=>c.mas({d,v,dur:760,f:(k,s)=>{const op=1-sv(.75,1,k),h=b.h*1.3*sal(k*4);for(let i=0;i<9;i++){const a=i/9*TAU+s,x=b.F[0]+Math.cos(a)*b.r*1.2*z,y=b.F[2]+Math.sin(a)*b.r*1.2*z;c.malla('haz',tubo([[x,0,y],[x,h*.5,y],[x,h,y]],()=>b.r*.045,5),haz(m.t==='luz'?m:{...NO,P:m.P},{sm:i*.1,nuc:1.4,vet:.2,op}),b.d)}anilloT(c,[b.F[0],h,b.F[2]],b.r*1.2*z,b.r*.05,[1,0,0],[0,0,1],m,{op},b.d)}}),
+ burb:(c,m,b,d,v,z)=>emi6(c,10,m,{d,v,p:b.P,e:b.r,n:46*z,vel:[b.r*.4,b.r*1.8],g:-b.r*1.6,dr:1.4,ven:240,R:b.r,turb:b.r*.1}),
+ humo:(c,m,b,d,v,z)=>humo(c,b.P,14*z,b.r*1.15,{d,v,dd:180,co:m.hum||[.24,.22,.24],op:.7,sube:1.5}),
+ chis:(c,m,b,d,v,z)=>{emi6(c,0,m,{d,v,p:b.P,e:b.r*.2,n:170*z,vel:[b.r*5,b.r*14],dr:2.4,g:b.r*6,ven:40,vida:[260,620],R:b.r,est:1.2})},
+ gel:(c,m,b,d,v,z)=>c.mas({d,v,dur:620,f:k=>{const op=1-sv(.7,.8,k);if(k<.8)for(const[x,y,s]of[[0,0,1.5],[-.5,.1,1.05],[.5,.05,1.1],[.15,0,1.25]])c.sola(MCRI,vs(b.F,[x*b.r,-.02,y*b.r+.02]),b.r*s*z*sal(k*4)*1.15,[.1*x,0,.18*x],[.62,.88,1],2,x+.5,op)},fin:()=>0})||chis(c,b.P,b.r,IC,[3],{d:d+470,v,n:1.4}),
+ zig:(c,m,b,d,v,z)=>c.mas({d,v,dur:520,f:(k,s)=>{const q=Math.floor(s*22);for(let i=0;i<5;i++){const r=dado(q+i*3.7),a=r()*TAU,l=b.r*(1+1.3*r())*z;c.rayo(b.P,vs(b.P,[Math.cos(a)*l,Math.sin(a)*l*.8,r()*b.r*.5]),{w:b.r*.04,s:q+i,rug:.2,ram:1,n:4,op:1-sv(.5,1,k),P:m.t==='rayo'?m.P:PAL.rayo})}}}),
+ hex:(c,m,b,d,v,z)=>c.mas({d,v,dur:480,f:k=>{const p=vs(b.P,[0,0,b.r*.7]);for(let i=0;i<7;i++){const a=i?i/6*TAU+.52:0,R=i?b.r*.72*z:0,C=vs(p,[Math.cos(a)*R,Math.sin(a)*R,0]),r=b.r*.38*z*sal(cl(k*3-i*.12)),P=Array.from({length:7},(_,j)=>{const w=j/6*TAU+.52;return vs(C,[Math.cos(w)*r,Math.sin(w)*r,0])});c.tira(P,b.r*.03,1-sv(.5,1,k),m.P,i,TODO,1.1,0)}}}),
+ pix:(c,m,b,d,v,z)=>{for(let i=0;i<16*z;i++){const u=dirz(),s=b.r*ax(.12,.28),V=vp(u,b.r*ax(2,6)),g=ax(0,9),C=vl(m.P[1],m.P[2],az());c.mas({d,v,dur:ax(420,760),f:(k,t)=>c.sola(MOCT,vs(b.P,[V[0]*t,V[1]*t-b.r*3*t*t,V[2]*t]),s*(1-k),[g+t*8,g+t*6,0],C,3,g%1)})}},
+ nova:(c,m,b,d,v,z)=>c.mas({d,v,dur:520,f:(k,s)=>{const R=b.r*(.4+2.1*sal(k))*z;c.malla('haz',giro(x=>{const h=(x-.5)*Math.PI;return{x:b.P[0],y:Math.max(.005,b.P[1]+Math.sin(h)*R),z:b.P[2],r:Math.max(.0004,Math.cos(h)*R),v:x*2,g:s*.4}},10,26,3),haz(m.t==='luz'?m:{...NO,P:m.P},{nuc:.03,bor:1,vet:.8,dis:k*.7,op:1-k,den:.3}))}}),
+ vort:(c,m,b,d,v,z)=>portal(c,vs(b.P,[0,0,b.r*.4]),b.r*.9*z,{d:d-60,v,m,dur:620}),
+ runb:(c,m,b,d,v,z)=>runa(c,b,{d:Math.max(0,d-160),v,m,dur:820,r:1.7*z}),
+ estal:(c,m,b,d,v,z)=>explota(c,b.P,b.r*.95*z,{d:d+30,v,m,F:b.F,cz:b.d,n:.7}),
+ orla:(c,m,b,d,v,z)=>corona(c,b.F,b.r*1.15*z,m.t==='agua'||m.t==='fuego'?m:MA(m.P,{dens:.9}),{d,v,cz:b.d,alto:.8}),
+ // después: lo que queda en el aire o en el suelo
+ arde:(c,m,b,d,v,z)=>{const M=m.t==='fuego'?m:FU;for(let i=0;i<4;i++)llamas(c,vs(b.F,[ax(-.9,.9)*b.r,.03,ax(-.5,.5)*b.r]),6*z,b.r*.55,M,{d:d+90+i*110,dd:260,v,sube:2.2,cz:i%2?b.d:TODO});emi6(c,1,M,{d:d+80,v,p:b.F,e:[b.r,.02,b.r*.7],n:60,sube:b.r*2.6,ven:520,R:b.r*.8})},
+ escar:(c,m,b,d,v,z)=>{c.mas({d,v,dur:1000,f:k=>c.suelo(b.F,b.r*2.4*z,b.r*2.4*z,5,{co:PAL.frio[2],k:sal(k*2),op:.9*(1-sv(.6,1,k)),sm:.3},b.d)});vaho(c,vs(b.F,[0,.05,0]),9*z,b.r*1.2,{d:d+60,dd:260,v,sube:.4});emi6(c,5,IC,{d:d+60,v,p:vs(b.P,[0,b.h*.7,0]),e:[b.r*1.3,b.r*.3,b.r],n:44*z,g:b.r*1.1,ven:360,R:b.r,turb:b.r*.1})},
+ moja:(c,m,b,d,v,z)=>{charco(c,b,{d,v,r:1.15*z,m:m.t==='agua'&&!m.emi?m:AG});emi6(c,18,m.t==='agua'&&!m.emi?m:AG,{d,v,p:vs(b.F,[0,.02,0]),e:[b.r*1.2,.01,b.r*.8],n:50*z,dir:[0,1,0],abre:.25,vel:[b.r*2,b.r*5],g:b.r*11,ven:420,R:b.r})},
+ brasa:(c,m,b,d,v,z)=>emi6(c,1,m.t==='fuego'?m:{P:m.P},{d:d+60,v,p:vs(b.F,[0,.05,0]),e:[b.r*1.2,b.r*.2,b.r*.8],n:80*z,sube:b.r*2.4,turb:b.r*.25,ven:460,vida:[700,1400],R:b.r}),
+ polvo:(c,m,b,d,v,z)=>humo(c,vs(b.F,[0,.04,0]),11*z,b.r*1.3,{d,v,dd:260,co:[.72,.62,.48],op:.55,sube:.6,cz:b.d}),
+ cae4:(c,m,b,d,v,z)=>emi6(c,4,HI,{d:d+40,v,p:vs(b.P,[0,b.h*.8,0]),e:[b.r*1.5,b.r*.3,b.r],n:34*z,g:b.r*1.0,dr:2,ven:380,vida:[800,1400],R:b.r*.8,turb:b.r*.3}),
+ cae8:(c,m,b,d,v,z)=>emi6(c,8,{P:PAL.nieve},{d:d+40,v,p:vs(b.P,[0,b.h*.8,0]),e:[b.r*1.3,b.r*.3,b.r],n:20*z,g:b.r*.8,dr:2,ven:380,vida:[900,1500],R:b.r,turb:b.r*.35}),
+ cae9:(c,m,b,d,v,z)=>emi6(c,9,{P:PAL.hada},{d:d+40,v,p:vs(b.P,[0,b.h*.8,0]),e:[b.r*1.5,b.r*.3,b.r],n:44*z,g:b.r*.9,dr:2,ven:420,vida:[800,1400],R:b.r,turb:b.r*.35}),
+ chsp:(c,m,b,d,v,z)=>{for(let i=0;i<4;i++)c.mas({d:d+140+i*130,v,dur:110,f:(k,s)=>{const r=dado(i*9.7+Math.floor(s*30)),a=r()*TAU;c.rayo(vs(b.F,[Math.cos(a)*b.r,.02,Math.sin(a)*b.r*.6]),vs(b.P,[Math.cos(a+2)*b.r*.8,r()*b.r*.6,b.r*.3]),{w:b.r*.03,s:i,rug:.25,ram:1,n:4,op:1,P:m.t==='rayo'?m.P:PAL.rayo})}});emi6(c,0,{P:PAL.rayo},{d:d+100,v,p:b.P,e:b.r,n:50*z,vel:[b.r,b.r*3],ven:420,R:b.r*.8})},
+ pomp:(c,m,b,d,v,z)=>emi6(c,10,{P:m.P},{d:d+80,v,p:vs(b.F,[0,.04,0]),e:[b.r*1.1,.02,b.r*.7],n:40*z,g:-b.r*1.3,ven:520,vida:[600,1200],R:b.r*.9,turb:b.r*.12}),
+ vapor:(c,m,b,d,v,z)=>vaho(c,b.P,16*z,b.r*1.1,{d,dd:420,v,sube:2.2}),
+ gota:(c,m,b,d,v,z)=>emi6(c,18,{P:m.P},{d:d+60,v,p:vs(b.P,[0,b.r*.4,0]),e:b.r*.8,n:54*z,g:b.r*6,ven:460,vida:[380,760],R:b.r,suelo:1}),
+ brill:(c,m,b,d,v,z)=>emi6(c,6,{P:m.P},{d:d+50,v,p:vs(b.P,[0,b.h*.3,0]),e:[b.r*1.3,b.r*.7,b.r],n:48*z,g:b.r*.8,ven:460,vida:[380,900],R:b.r*.9}),
+ negro:(c,m,b,d,v,z)=>{humo(c,b.P,9*z,b.r,{d:d+60,dd:360,v,co:m.hum||[.10,.05,.13],op:.8,sube:1.1});emi6(c,1,{P:m.P},{d:d+60,v,p:b.P,e:b.r,n:50*z,sube:b.r*1.4,ven:420,R:b.r,turb:b.r*.2})},
+ nieve:(c,m,b,d,v,z)=>emi6(c,5,NI,{d:d-100,v,p:vs(b.F,[0,1.7,0]),e:[1.5,.2,.8],n:120*z,dir:[0,-1,0],abre:.1,vel:[.4,1.1],ven:700,vida:[800,1500],R:b.r*.8,turb:b.r*.2}),
+ rebot:(c,m,b,d,v,z)=>{const A=c.q6.A;chis(c,A.P,A.r*.8,m,pt6(m),{d:d+260,v,n:.6*z});c.mas({d:d+260,v,dur:320,f:k=>c.luz(A.P,A.r*2*z,m.P[2],.8*(1-k),4,A.d,{k:sal(k)})})},
+ curaA:(c,m,b,d,v,z)=>cura(c,c.q6.A,{d:d+240,v,dur:760}),
+ subeA:(c,m,b,d,v,z)=>cambio(c,c.q6.A,{d:d+240,v,m,n:3,dur:700}),
+ bajaB:(c,m,b,d,v,z)=>cambio(c,b,{d:d+200,v,m,sube:0,n:3,dur:700}),
+ notas:(c,m,b,d,v,z)=>emi6(c,15,m,{d:d-80,v,p:b.P,e:b.r,n:16*z,vel:[b.r*.5,b.r*2],g:-b.r*.7,ven:300,R:b.r,turb:b.r*.15}),
+ coraz:(c,m,b,d,v,z)=>emi6(c,11,COR,{d,v,p:b.P,e:b.r*.6,n:22*z,vel:[b.r*.8,b.r*3],g:-b.r*1.1,ven:220,R:b.r}),
+ mone:(c,m,b,d,v,z)=>emi6(c,16,DOR,{d,v,p:b.P,e:b.r*.3,n:34*z,dir:[0,1,0],abre:1,vel:[b.r*2,b.r*6],g:b.r*9,ven:140,R:b.r,suelo:1}),
+ bicho:(c,m,b,d,v,z)=>emi6(c,13,m,{d:d-60,v,p:b.P,e:b.r*1.2,n:46*z,gi:{w:5,r:b.r*.9,e:.3},vel:[0,b.r],ven:460,R:b.r,turb:b.r*.4}),
+ nebla:(c,m,b,d,v,z)=>nube(c,b.P,b.r*1.05*z,{d,v,m,n:12,dur:560,op:.45,cz:b.d,forma:2}),
+ temb:(c,m,b,d,v,z)=>{for(let i=0;i<4;i++)c.sacude(d+i*150,4*z*(1-i*.18),300,v)},
+ oscu:(c,m,b,d,v,z)=>negro(0,Math.max(700,d+700),.42*z)({stage:c.st},0,{c,v}),
+ flech:(c,m,b,d,v,z)=>flecha6(c,m,b,Math.max(0,d-200),v,1,z),flecb:(c,m,b,d,v,z)=>flecha6(c,m,b,Math.max(0,d-200),v,-1,z)};
+// una pieza que gira encima de alguien y avisa de qué va el movimiento
+const flecha6=(c,m,b,d,v,s,z)=>{for(let i=0;i<3;i++)c.mas({d:d+i*150,v,dur:620,f:k=>{const y=b.h*(s>0?.2+.95*k:1.15-.95*k),p=[b.F[0],y,b.F[2]+b.r*.9],w=b.r*.46*z,op=Math.sin(Math.PI*k)**.7;for(const q of[0,1])c.tira([vs(p,[-w,-s*w*.55-s*q*w*.5,0]),vs(p,[0,-s*q*w*.5,0]),vs(p,[w,-s*w*.55-s*q*w*.5,0])],b.r*.07,op*(q?.5:1),m.P,i,TODO,1.3,0);c.luz(p,w*1.8,m.P[1],.4*op)}})};
+const icono=(M,mat,co,gi)=>(c,m,b,d,v,z)=>{const C=co||(m.P&&vl(m.P[1],m.P[2],.5));c.mas({d:Math.max(0,d-260),v,dur:1000,f:(k,s)=>{const q=sal(cl(k*4))*(1-sv(.82,1,k)),p=[b.F[0],b.h*1.12+Math.sin(s*4)*b.r*.06,b.F[2]+b.r*.25];c.sola(M,p,b.r*.85*z*q,gi?[0,s*4,0]:[0,s*3.2,.0],C,mat,.3);c.luz(p,b.r*1.5*q,m.P[1],.55);c.luz(p,b.r*1.1*q,m.P[3],.5,1,TODO,{rot:s})}})};
+Object.assign(S6,{esp:icono(MCUCHI,0,[.84,.90,1]),eng:icono(MENGR,0,[.78,.84,.94]),est:icono(MESTR,3),gem:icono(MGEMA,3),hoj:icono(MHOJA,4,[.34,.70,.20]),die:icono(MDIE,5,[.97,.95,.88]),mon:icono(MCILI,0,[1,.82,.28],1),oct:icono(MOCT,3),cri:icono(MCRI,2,[.62,.88,1]),roc:icono(MROCA[0],1,[.60,.50,.40]),
+ duo:(c,m,b,d,v,z)=>{const A=c.q6.A;if(A===b)return;for(const s of[1,-1])c.mas({d:Math.max(0,d-260)+(s<0?90:0),v,dur:620,f:(k,t)=>{const u=k*k*(3-2*k),p=vl(s>0?A.P:b.P,s>0?b.P:A.P,u);p[1]+=s*Math.sin(Math.PI*u)*b.r*1.1;c.bola(p,b.r*.24*z*Math.sin(Math.PI*cl(k*1.05))**.4,5,m.P[s>0?1:2],{s:t*.3+s});c.luz(p,b.r*1.1*z,m.P[1],.8)}})},
+ ojo:(c,m,b,d,v,z)=>c.mas({d:Math.max(0,d-240),v,dur:760,f:k=>{const p=[b.F[0],b.h*1.15,b.F[2]+b.r*.3],q=Math.sin(Math.PI*k)**.6,w=b.r*.62*z,P=[-1,1].flatMap(s=>Array.from({length:13},(_,i)=>{const u=i/12*2-1;return vs(p,[s*u*w,s*(1-u*u)*w*.52*q,0])}));c.tira(P,b.r*.045,q,m.P,1,TODO,1.2,0);c.luz(p,w*.62*q,m.P[2],1.1);c.luz(p,w*1.5*q,m.P[3],.9,1,TODO,{rot:.4})}}),
+ reloj:(c,m,b,d,v,z)=>c.mas({d:Math.max(0,d-260),v,dur:1000,f:(k,s)=>{const p=vs(b.P,[0,b.h*.1,b.r*.8]),q=sal(cl(k*4))*(1-sv(.82,1,k)),R=b.r*1.1*z*q;c.luz(p,R*1.1,m.P[1],.9,4,TODO,{k:.9,sm:.2});for(let i=0;i<12;i++){const a=i/12*TAU;c.tira([vs(p,[Math.cos(a)*R*.80,Math.sin(a)*R*.80,0]),vs(p,[Math.cos(a)*R*.95,Math.sin(a)*R*.95,0])],b.r*.03,q,m.P,i,TODO,1.1,0)}for(const[l,w]of[[.72,-9],[.46,-1.4]])c.tira([p,vs(p,[Math.sin(-s*w)*R*l,Math.cos(-s*w)*R*l,0])],b.r*.045,q,m.P,3,TODO,1.2,0)}}),
+ eco6:(c,m,b,d,v,z)=>eco(Math.round(5*z))({},[],{c,v,A:b})});
+for(const k of['abs','aur','esp','eng','est','gem','hoj','die','mon','oct','cri','roc','flech','flecb','ojo','reloj','brill','nova','flor','pomp','notas','coraz','espir','eco6','runb','gel','onda3','vapor','cae4','cae8','cae9','nieve','negro','chis','estr','burb','nebla','hex','gota','pix','vort'])S6[k+'A']??=S6[k];
+const ANTES=new Set('abs aro aur orb dest polv col run som vap gir arc sat cam lin mira'.split(' ').concat('esp eng est gem hoj die mon oct cri roc flech flecb ojo reloj brill nova flor pomp notas coraz espir eco6 runb gel onda3 vapor cae4 cae8 cae9 nieve negro chis estr burb nebla hex gota pix vort dest'.split(' ').map(x=>x+'A')));
+const MATS={NO,LU,VO,TE,RC,BI,AE,HI,PS,IC,DR,SI,ESP,HA,VN,LN,VI,SG,OL,NI,AQ,AG,FU,RY,LA,AZ,FA,RS,OR,RA,RV,RR,VE,AI,MI,SIF,DRF,HAF,PSF,VNF,ICF,ESF,HIF,LO,CA,PR,AB,JA,TI,AC};
+// tabla de guiones: «id gestos y sellos | llegada golpes pausa cola | cámara»
+const GUION={};
+const lee6=s=>{for(const l of s.split('\n')){const m=/^\s*([a-z0-9]+)\s+([^|]*)\|\s*([^|]*?)\s*(?:\|\s*(\d+))?\s*$/.exec(l);if(!m)continue;const G=GUION[m[1]]={s:[],r:null,cam:m[4]?+m[4]:null};for(const t of m[2].trim().split(/\s+/)){if(!t)continue;const q=/^([a-z0-9]+[AB]?)(?:@([A-Z]+))?(?:\*([\d.]+))?$/.exec(t);if(!q)throw Error('Guion '+m[1]+' '+t);const[,n,M,z]=q;if(GESTO[n]&&!G.g&&!S6[n])G.g=n;else if(DISPARO[n])G.g=n;else if(REACC[n])G.re=n;else if(S6[n])G.s.push([n,M?MATS[M]:null,+(z||1)]);else throw Error('Guion '+m[1]+' '+t);if(M&&!MATS[M])throw Error('Color '+m[1]+' '+t)}const[a,g,p,c]=m[3].split(/\s+/);if(a)G.r={a:+a,g:g==='.'||!g?[]:g.split(',').map(Number),p:+(p||60),c:+(c||620)}}};
+const huella6=s=>{let h=2166136261;for(const x of s)h=Math.imul(h^x.charCodeAt(0),16777619)>>>0;return h},azar6=(k,i)=>((huella6(k+'·'+i)>>>7)%1000)/1000;
+// si un ataque no trae tiempos escritos, salen de lo que es: fuerza, prioridad, alcance… con su propio matiz
+const tiempos6=(k,I)=>{const G=GUION[k]?.r;if(G)return G;const u=azar6(k,1),w=azar6(k,2),x=azar6(k,3),f=cl(I.b/150);if(I.c==='s')return{a:Math.round(240+260*u),g:[],p:0,c:Math.round(640+420*w)};return{a:Math.round((I.c==='f'?250:380)+(I.c==='f'?260:420)*f+150*u),g:[],p:Math.round(30+110*f+30*w),c:Math.round(430+380*f+190*x)}};
+// pone el gesto, lanza la coreografía y añade los sellos
+const sella=(k,n)=>(e,m,q)=>{const G=GUION[k],c=q.c;c.q6=q;GES={g:G?.g,r:G?.re,v:q.v};try{n(e,m,q)}finally{GES={}}if(!G||!G.s.length)return;const L=latidos(c.marcas),d0=L[0],d1=L[L.length-1],M=c.marcas[0]?.m||TIPOM[INFO[k]?.t]||NO,yo=!q.B.length||q.B[0].no;for(const[s,mm,z]of G.s){const w=mm||M;if(ANTES.has(s))S6[s](c,w,q.A,d0,q.v,z);else for(const b of yo?[q.A]:q.B)b.no&&!yo||S6[s](c,w,b,d1,q.v,z)}};
+
+// ---- variantes de rayos, columnas y proyectiles, para que dos ataques parecidos no se vean igual
+// un tubo con el material que toque
+const tub6=(c,m,P,rad,o={})=>{const{op=1,sm=0,seg=10,vel=3,cz,dis=0,nuc=1.1}=o,ext=o.pun?(u=>{const q=sv(.60,1,u);return[-1.15*q*q,1-.5*q]}):undefined;if(o.pun){const r0=rad;rad=u=>r0(u)*(u<.78?1:Math.sqrt(Math.max(.02,1-((u-.78)/.22)**2*.96)))}if(m.t==='agua')c.malla('liq',tubo(P,(u,a)=>rad(u)*(1+.22*bul(a,u*16-(o.s||0)*14,o.s||0)),seg),liq(m,{cerr:1,sm,vel:[vel*.6,0],til:[1.3,1],dis:Math.max(dis,(1-op)*1.05)}),cz);else if(m.t==='fuego')c.malla('lla',tubo(P,(u,a)=>rad(u)*1.35*(1+.3*bul(a,u*14-(o.s||0)*14,o.s||0)),seg,ext),{cerr:1,P:m.P,sm,vel:[vel*.8,0],til:[1.4,1],op:op*(1-dis),cal:.4},cz);else if(m.t==='rayo'){const n=P.length-1,w=rad(.5);for(let i=0;i<2;i++)c.tira(P.map((p,j)=>j&&j<n?vs(p,vp(dirz(),w*(.5+.6*i))):p),Math.max(.004,w*(i?.16:.30)),op,m.P,sm+i+Math.floor((o.s||0)*22),cz??TODO,1.5,0);c.malla('haz',tubo(P,u=>rad(u)*.8,seg),haz({...NO,P:m.P},{sm,vel:[vel*1.4,.1],nuc:.5,bor:.3,vet:1,dis:Math.max(.25,dis),op:op*.7}),cz)}else c.malla('haz',tubo(P,rad,seg,ext),haz(m.t==='luz'?m:{...NO,P:m.P},{sm,vel:[vel,.1],nuc,dis,op,...(o.x||{})}),cz)};
+const linea=(f,n=26)=>Array.from({length:n+1},(_,i)=>f(i/n));
+const suelta=(c,m,p,o)=>{for(const id of pt6(m))emi6(c,id,m,{p,n:FORMA[id].n,...o})};
+const orbe6=(c,m,p,R,s,sm=0)=>{if(R<.002)return;const os=m.orb===8;if(m.t==='agua')c.bola(p,R*1.15,0,m.P[1],{s:sm+s*.2});else if(m.t==='fuego')for(let i=0;i<4;i++)c.bola(vs(p,vp([Math.cos(i*1.6+s*9),Math.sin(i*2.3+s*7),0],R*.32)),R*1.15,3,[m.l,i*2.1+s*3,.2+.15*i],{s:sm+i*.3+s*.8});else if(m.orb===6)c.bola(p,R*1.2,6,vl(m.P[1],m.P[2],.3),{s:sm+s*.06,k:1});else c.bola(p,R*1.15,m.t==='rayo'?5:m.orb||5,m.P[m.orb===9?2:1],{s:sm+s*.12});c.luz(p,R*3.2,m.P[1],os?.5:.75);c.foco(vs(p,[0,R,R*2]),m.P[1],2);c.suelo([p[0],0,p[2]],R*4,R*3.6,0,{co:m.P[1],op:.6});sombra(c,p,R*1.5,.3)};
+// golpe en el punto y momento dados, con reacción del rival
+const da=(e,n,q,b,m,d,o={})=>{golpe(q.c,o.P||b.P,b.r*(o.imp||1),m,{d,v:q.v,cz:b.d,dir:o.dir||q.dir(b),F:b.F,n:o.n||22,onda:o.onda,luz:o.luz});if(o.re!==0&&!n.isMissedPokemon)recul(e,n,d,o.fu||1.1,o.ve||1)};
+const RAYO={
+ // chorro abierto, como un aliento
+ aliento:(c,A,b,m,q,o)=>{const T=U3(S3(b.P,A.p)),L=lon(S3(b.P,A.p)),D=o.dur||720,d=o.d||170;c.mas({d,v:q.v,dur:D,f:(k,s)=>{const ca=sal(k/.22),fi=sv(.72,1,k);for(let i=0;i<3;i++)tub6(c,m,linea(u=>vm(A.p,T,L*1.08*u*ca)),u=>mz(A.r*.22,b.r*(.62+.24*i),u**1.15)*(o.g||1),{pun:1,op:(1-fi)*[.8,.5,.3][i],sm:i*2,s,seg:14,vel:3.6,nuc:.25,x:{vet:1,bor:.5}});c.luz(vm(A.p,T,L*.6),L*.3,m.P[1],.35*(1-fi));c.suelo([mz(A.p[0],b.P[0],.6),0,mz(A.p[2],b.P[2],.6)],L*.8,b.r*2.4,0,{co:m.P[1],op:.6*(1-fi)})}});for(const id of pt6(m))emi6(c,id,m,{d,v:q.v,p:A.p,e:A.r*.3,n:FORMA[id].n*2.6,dir:T,abre:.30,vel:[L*1.6,L*3.2],dr:.7,g:0,ven:D*.75,vida:[320,620],R:b.r*.9,turb:b.r*.2});if(m.t==='fuego')for(let i=0;i<34;i++)c.par({d:d+i*D*.02,v:q.v,p:A.p,vel:vp(U3(vs(T,vp(dirz(),.20))),L*ax(1.9,2.7)),dr:.5,vida:ax(380,560),r:b.r*ax(.22,.36),cre:[.35,1.7],tipo:3,co:[m.l,ax(0,9),0]});else if(m.vaho||m.hum)humo(c,vm(A.p,T,L*.7),16,b.r,{d:d+140,dd:D*.6,v:q.v,co:m.hum||[.92,.97,1],op:.4,tipo:m.hum?4:7,sube:.6});return[d+190,d+190+D*.28,d+190+D*.55]},
+ // aguja de luz: casi instantánea y muy fina
+ laser:(c,A,b,m,q,o)=>{const d=o.d||260,D=o.dur||460;c.mas({d:d-200,v:q.v,dur:200,f:k=>{c.luz(A.p,A.r*3.2*k,m.P[2],1.2*k,6,TODO,{ry:A.r*.5});c.luz(A.p,A.r*1.6*(1-k*.6),m.P[3],k,1,TODO,{rot:k*2})}});c.mas({d,v:q.v,dur:D,f:(k,s)=>{const ca=cl(k*9),w=(1-sv(.55,1,k))*(1+.15*Math.sin(s*90))*(o.g||1),P=linea(u=>vl(A.p,b.P,u*ca),8);tub6(c,m.t==='luz'?m:{...NO,P:m.P},P,()=>b.r*.17*w,{op:.9,s,nuc:.6,x:{bor:1}});tub6(c,m.t==='luz'?m:{...NO,P:m.P},P,()=>b.r*.07*w,{op:1,s,nuc:2.4,x:{vet:0}});c.luz(vl(A.p,b.P,.5*ca),lon(S3(b.P,A.p))*.55,m.P[1],.5*w,0,TODO,{ry:b.r*.8});if(ca>=1){c.luz(b.P,b.r*2.2*w,m.P[3],1,1,TODO,{rot:s*5});c.luz(b.P,b.r*3.4*w,m.P[2],1,6,TODO,{ry:b.r*.6})}c.foco(b.P,m.P[1],3*w)}});emi6(c,0,m,{d:d+40,v:q.v,p:b.P,e:b.r*.1,n:190,dir:q.dir(b),abre:1.1,vel:[b.r*4,b.r*12],dr:2,g:b.r*5,ven:D*.6,vida:[200,480],R:b.r,est:1});return[d+50]},
+ // ráfaga de cápsulas
+ pulsos:(c,A,b,m,q,o)=>{const N=o.n||4,ca=o.cada||120,d=o.d||150,vi=o.vi||230,L=[];for(let i=0;i<N;i++){const E=vs(b.P,vp(dirz(),b.r*.35));c.mas({d:d+i*ca,v:q.v,dur:vi+60,f:(k,s)=>{const u=cl(k*(vi+60)/vi)*1.02,a=Math.max(0,u-.24);tub6(c,m,linea(x=>vl(A.p,E,mz(a,u,x)),8),x=>b.r*.24*(o.g||1)*Math.sin(Math.PI*cl(x*.9+.07))**.6,{s,sm:i,seg:9,nuc:1.4});c.luz(vl(A.p,E,u),b.r*1.1,m.P[1],.8)}});suelta(c,m,A.p,{d:d+i*ca,v:q.v,e:A.r*.3,n:22,dir:U3(S3(b.P,A.p)),abre:.6,vel:[A.r*2,A.r*7],g:0,R:A.r*1.4,ven:40});L.push([d+i*ca+vi,E])}return L},
+ // hebras trenzadas que se cierran sobre el rival
+ trenza:(c,A,b,m,q,o)=>{const T=U3(S3(b.P,A.p)),[N,Q]=ejes(T),D=o.dur||780,d=o.d||220,n=o.n||3,W=o.ancho||1;c.mas({d,v:q.v,dur:D,f:(k,s)=>{const ca=sal(k/.24),q0=ent(cl((k-.7)/.3)),fi=sv(.8,1,k);for(let i=0;i<n;i++)tub6(c,o.ms?.[i]||m,linea(u=>{const x=mz(q0*.9,ca,u),a=x*(o.vueltas||9)-s*13+i/n*TAU,R=b.r*W*(.95*Math.sin(Math.PI*cl(x*.94+.03))+.05);return vm(vm(vl(A.p,b.P,x),N,Math.cos(a)*R),Q,Math.sin(a)*R)},34),u=>b.r*(o.gr||.13)*(.5+.5*Math.sin(Math.PI*u)),{s,sm:i,op:1-fi,seg:7,nuc:1.5});c.luz(vl(A.p,b.P,.5),lon(S3(b.P,A.p))*.36,m.P[1],.25*(1-fi))}});return[d+D*.24,d+D*.5]},
+ // el haz barre al rival de lado a lado
+ barrido:(c,A,b,m,q,o)=>{const D=o.dur||820,d=o.d||230,ob=k=>vs(b.P,[mz(-1.5,1.5,k)*b.r*q.D,Math.sin(k*Math.PI)*b.r*.3-b.r*.35,b.r*.2]);c.mas({d:d-190,v:q.v,dur:190+D,f:(k,s)=>{const R=A.r*1.1*(k<.2?sal(k*5):1-sv(.85,1,k));c.luz(A.p,R*3,m.P[1],.8);if(R>.003)orbe6(c,m,A.p,R*.8,s)}});c.mas({d,v:q.v,dur:D,f:(k,s)=>{const F=ob(k),fi=sv(.88,1,k);tub6(c,m,linea(u=>vl(A.p,F,u),12),u=>mz(A.r*.3,b.r*.42,u)*(o.g||1),{pun:1,s,op:.9*(1-fi),nuc:.7});tub6(c,m,linea(u=>vl(A.p,F,u),12),u=>mz(A.r*.14,b.r*.2,u)*(o.g||1),{s,sm:2,op:1-fi,nuc:1.9});c.luz(F,b.r*1.8,m.P[2],.9*(1-fi));c.suelo([F[0],0,F[2]],b.r*2,b.r*1.6,0,{co:m.P[1],op:.9});c.foco(F,m.P[1],3)}});for(let i=0;i<9;i++)chis(c,ob(i/8),b.r*.7,m,pt6(m),{d:d+D*i/9,v:q.v,n:.35,dir:[0,1,.4],abre:.8});return[d+D*.24,d+D*.5,d+D*.76].map((x,i)=>[x,ob([.24,.5,.76][i])])},
+ // cortinas de luz que ondean
+ aurora:(c,A,b,m,q,o)=>{const D=o.dur||900,d=o.d||200,T=U3(S3(b.P,A.p));c.mas({d,v:q.v,dur:D,f:(k,s)=>{const ca=sal(k/.35),q0=ent(cl((k-.6)/.4)),op=1-sv(.8,1,k);for(let i=0;i<(o.n||3);i++){const M2=o.ms?.[i]||m,F=[];for(let x=0;x<=24;x++){const u=mz(q0,ca,x/24),p=vl(A.p,b.P,u),h=b.r*(.5+.9*Math.sin(Math.PI*cl(u)))*(1+.2*i),w=Math.sin(u*9-s*7+i*2)*b.r*.4,r=[];for(let y=0;y<=5;y++)r.push([p[0],p[1]+w*.5+(y/5-.5)*h*2,p[2]+w+(i-1)*b.r*.25,u*3,y/5,.05,Math.sin(Math.PI*y/5)**.8*cl(x*.4)*cl((24-x)*.4)]);F.push(r)}c.malla('haz',F,haz(M2.t==='luz'?M2:{...NO,P:M2.P},{sm:i,vel:[1.4,.3],til:[.7,.8],nuc:.5,bor:.3,vet:.8,op:op*.75}))}c.luz(vl(A.p,b.P,.6),b.r*3,m.P[1],.3*op)}});suelta(c,m,A.p,{d,v:q.v,p1:b.P,e:b.r*.8,n:80,dir:T,abre:.5,vel:[b.r,b.r*4],g:0,ven:D*.6,R:b.r});return[d+D*.35,d+D*.6]},
+ // varios focos que se juntan en uno
+ converge:(c,A,b,m,q,o)=>{const n=o.n||4,d=o.d||120,T=U3(S3(b.P,A.p)),[N,Q]=ejes(T),X=vm(A.p,T,lon(S3(b.P,A.p))*.24),D=o.dur||820,t1=d+(o.carga||420);c.mas({d,v:q.v,dur:t1-d+D*.8,f:(k,s)=>{const t=s*1000,z=sal(cl(t/260)),fi=sv(.82,1,k);for(let i=0;i<n;i++){const a=i/n*TAU+s*3,M2=o.ms?.[i]||m,p=vm(vm(A.p,N,Math.cos(a)*A.r*3.6*z),Q,Math.sin(a)*A.r*3.0*z);orbe6(c,M2,p,A.r*.55*z*(1-fi),s,i);if(t>260)tub6(c,M2,linea(u=>vl(p,X,u*cl((t-260)/120)),8),()=>A.r*.16*(1-fi),{s,sm:i,nuc:1.8,op:1-fi})}c.luz(X,A.r*3*cl((t-300)/200),m.P[2],.9*(1-fi))}});c.mas({d:t1,v:q.v,dur:D,f:(k,s)=>{const ca=sal(k/.14),fi=sv(.8,1,k),q0=ent(cl((k-.75)/.25));const P=linea(u=>vl(X,b.P,mz(q0,ca,u)*1.04),18);tub6(c,m,P,u=>b.r*.62*(o.g||1)*(1-fi*.6)*Math.min(1,.3+u*8),{pun:1,s,op:.8*(1-fi),seg:14,nuc:.4,x:{bor:.8}});tub6(c,m,P,u=>b.r*.30*(o.g||1)*(1-fi*.6),{pun:1,s,sm:3,op:1-fi,nuc:1.7});c.luz(vl(X,b.P,.6),b.r*3.4,m.P[1],.3*(1-fi))}});return[t1+110,t1+110+D*.36]},
+ // punta giratoria que perfora
+ taladro:(c,A,b,m,q,o)=>{const T=U3(S3(b.P,A.p)),[N,Q]=ejes(T),L=lon(S3(b.P,A.p)),d=o.d||230,D=o.dur||760;c.mas({d,v:q.v,dur:D,f:(k,s)=>{const u=k<.4?ent(k/.4):1,fi=sv(.78,1,k),H=vl(A.p,b.P,u*.96);for(let i=0;i<4;i++)tub6(c,m,linea(x=>{const R=b.r*.95*(1-x)**.8*(o.g||1),a=x*8+i/4*TAU-s*26;return vm(vm(vm(H,T,-L*.34*(1-x)*Math.min(1,u*2)),N,Math.cos(a)*R),Q,Math.sin(a)*R)},22),x=>b.r*.11*Math.sin(Math.PI*cl(x*.9+.06))**.5,{s,sm:i,op:1-fi,seg:7,nuc:1.5});tub6(c,m,linea(x=>vm(H,T,-L*.34*(1-x)*Math.min(1,u*2)),8),x=>b.r*.42*(1-x),{s,op:.7*(1-fi),nuc:.8});c.luz(H,b.r*1.6,m.P[2],.8*(1-fi))}});suelta(c,m,b.P,{d:d+D*.4,v:q.v,e:b.r*.2,n:110,dir:q.dir(b),abre:.9,vel:[b.r*3,b.r*10],ven:D*.35,R:b.r});return[d+D*.4,d+D*.52,d+D*.64]},
+ // onda que serpentea
+ ondula:(c,A,b,m,q,o)=>{const T=U3(S3(b.P,A.p)),[N]=ejes(T),d=o.d||180,D=o.dur||760,am=o.am||.55;c.mas({d,v:q.v,dur:D,f:(k,s)=>{const ca=sal(k/.26),q0=ent(cl((k-.65)/.35)),fi=sv(.82,1,k);for(const z of o.dos===0?[1]:[1,-1])tub6(c,o.ms?.[z>0?0:1]||m,linea(u=>{const x=mz(q0,ca,u);return vm(vl(A.p,b.P,x),N,z*Math.sin(x*(o.on||14)-s*18)*b.r*am*Math.sin(Math.PI*cl(x*.9+.06)))},40),()=>b.r*(o.gr||.12),{s,sm:z,op:1-fi,seg:7,nuc:1.5});for(let j=0;j<5;j++){const x=(s*1.6+j/5)%1;if(x>ca||x<q0)continue;c.luz(vl(A.p,b.P,x),b.r*.9,m.P[2],.8*(1-fi),4,TODO,{k:.7,sm:j*.2})}}});return[d+D*.26,d+D*.52]},
+ doble:(c,A,b,m,q,o)=>{const d=o.d||170,D=o.dur||560,L=[];for(const i of[0,1]){const t=d+i*(o.cada||200),P=vs(b.P,[0,(i?1:-1)*b.r*.28,0]),O=vs(A.p,[0,(i?1:-1)*A.r*.6,0]);c.mas({d:t,v:q.v,dur:D,f:(k,s)=>{const ca=cl(k*7),fi=sv(.6,1,k);tub6(c,m,linea(u=>vl(O,P,u*ca),10),()=>b.r*.15*(o.g||1)*(1-fi*.7),{s,sm:i,op:1-fi,nuc:1.5});c.luz(O,A.r*1.8*(1-k),m.P[2],1,1,TODO,{rot:k})}});L.push([t+80,P])}return L}};
+const COL={
+ // baja del cielo
+ cielo:(c,A,b,m,q,o)=>{const d=o.d||220,D=o.dur||780,R=b.r*(o.r||.7);c.mas({d:d-180,v:q.v,dur:200,f:k=>{c.suelo(b.F,b.r*2.6*(1.6-.6*k),b.r*2.6*(1.6-.6*k),4,{co:m.P[1],k,op:k},b.d);c.luz([b.F[0],1.5,b.F[2]],b.r*2*k,m.P[2],.9*k,1,TODO,{rot:k})}});c.mas({d,v:q.v,dur:D,f:(k,s)=>{const ba=cl(k*8),fi=sv(.62,1,k),P=linea(u=>[b.F[0],mz(2.7,0,u*ba),b.F[2]],10);tub6(c,m,P,()=>R*(1-fi*.8),{s,op:.75*(1-fi),seg:16,vel:4,nuc:.5,x:{bor:.8},cz:b.d});tub6(c,m,P,()=>R*.45*(1-fi*.8),{s,sm:2,op:1-fi,seg:10,vel:5,nuc:1.7,cz:b.d});c.suelo(b.F,R*4.6,R*4.6,0,{co:m.P[1],op:1-fi},b.d);c.luz([b.F[0],.8,b.F[2]],R*1.8,m.P[1],.4*(1-fi),0,TODO,{ry:1.4});if(ba>=1)c.suelo(b.F,R*5,R*5,3,{co:m.P[2],k:(s*2.6)%1,op:.8*(1-fi)},b.d)}});suelta(c,m,vs(b.F,[0,.04,0]),{d:d+90,v:q.v,e:b.r*.4,n:130,dir:[0,.6,.2],abre:1.6,vel:[b.r*3,b.r*9],ven:D*.45,R:b.r});return[d+90,d+90+D*.3]},
+ // estallidos que caminan por el suelo hasta el rival
+ camino:(c,A,b,m,q,o)=>{const n=o.n||5,d=o.d||150,ca=o.cada||85,L=[];for(let i=0;i<n;i++){const u=(i+1)/n,F=vl(A.F,b.F,u),fi=i===n-1;columna(c,{...b,F},{m,v:q.v,F,d:d+i*ca,r:b.r*(fi?o.r||.9:.34+.2*u),dur:fi?o.dur||900:460,H:fi?o.H:.7+.5*u,cor:fi?1:0,cz:fi?b.d:TODO})}c.mas({d,v:q.v,dur:n*ca+300,f:k=>{const u=cl(k*1.3),F=vl(A.F,b.F,u);c.suelo(F,b.r*2,b.r*1.6,0,{co:m.P[1],op:1-k})}});return[d+(n-1)*ca+60]},
+ // seis chorros en corro que se cierran
+ corro:(c,A,b,m,q,o)=>{const n=o.n||6,d=o.d||170;for(let i=0;i<n;i++){const a=i/n*TAU,R=b.r*1.5;columna(c,b,{m,v:q.v,F:[b.F[0]+Math.cos(a)*R,0,b.F[2]+Math.sin(a)*R*.7],d:d+i*(o.cada||70),r:b.r*.3,dur:620,H:1.3,cor:0,cz:Math.sin(a)>0?TODO:b.d})}const t=d+n*(o.cada||70)+80;columna(c,b,{m,v:q.v,d:t,r:b.r*(o.r||1),dur:o.dur||800});return[d+40,t+40]},
+ // dos hebras que suben girando
+ helice:(c,A,b,m,q,o)=>{const d=o.d||180,D=o.dur||980,n=o.n||2;c.mas({d,v:q.v,dur:D,f:(k,s)=>{const up=sal(k/.4),q0=ent(cl((k-.6)/.4)),op=1-sv(.8,1,k);for(let i=0;i<n;i++)tub6(c,o.ms?.[i]||m,linea(u=>{const x=mz(q0,up,u),a=x*11-s*8+i/n*TAU,R=b.r*(1.25-.35*x);return[b.F[0]+Math.cos(a)*R,x*b.h*1.7,b.F[2]+Math.sin(a)*R]},44),u=>b.r*(o.gr||.15)*Math.sin(Math.PI*cl(u*.95+.03))**.6,{s,sm:i,op,seg:8,nuc:1.4,cz:b.d});c.suelo(b.F,b.r*2.6,b.r*2.6,0,{co:m.P[1],op},b.d);c.foco(vs(b.P,[0,b.r,b.r]),m.P[1],2*op)}});suelta(c,m,vs(b.F,[0,.02,0]),{d,v:q.v,n:110,gi:{w:8,r:b.r*1.2,e:-.3},vel:[0,0],sube:b.r*3,g:0,ven:D*.6,R:b.r,cz:b.d});return[d+170,d+D*.42]}};
+// recorrido de un proyectil
+const RUTA={
+ recta:(A,b,L)=>u=>vs(vl(A.p,b.P,u),[0,Math.sin(u*Math.PI)*L*.08,0]),
+ espiral:(A,b,L,N,Q,i)=>u=>{const a=u*13+i*2,R=b.r*.9*Math.sin(Math.PI*u);return vm(vm(vl(A.p,b.P,u),N,Math.cos(a)*R),Q,Math.sin(a)*R)},
+ zigzag:(A,b,L,N,Q,i)=>u=>{const z=u*5,f=z-Math.floor(z),s=(Math.floor(z)%2?-1:1)*(1-Math.abs(f*2-1));return vm(vl(A.p,b.P,u),N,s*b.r*.75*(u<1?1:0))},
+ sube:(A,b,L)=>u=>u<.5?vs(vl(A.p,b.P,u*.5),[0,sal(u*2)*1.25,0]):vs(vl(vl(A.p,b.P,.25),b.P,ent(u*2-1)),[0,1.25*(1-ent(u*2-1)**.7),0]),
+ rodea:(A,b,L,N,Q,i)=>u=>{if(u<.45)return vl(A.p,vs(b.P,[-b.r*1.7*Math.sign(b.P[0]-A.p[0]),0,b.r*.3]),u/.45);const w=(u-.45)/.55,a=w*TAU*1.15,R=b.r*1.7*(1-w**3),s=-Math.sign(b.P[0]-A.p[0]);return[b.P[0]+s*Math.cos(a)*R,b.P[1]+Math.sin(a*.5)*b.r*.4,b.P[2]+Math.sin(a)*R+b.r*.3*(1-w)]},
+ rueda:(A,b,L)=>u=>{const p=vl([A.p[0],b.r*.42,A.F?.[2]??A.p[2]],[b.P[0],b.r*.42,b.F[2]+.02],u);return p},
+ bota:(A,b,L)=>u=>{const p=vl(A.p,b.P,u);p[1]=mz(A.p[1],b.P[1],u)*(u>.98?1:.35)+Math.abs(Math.sin(u*Math.PI*3))*b.r*1.3*(1-u*.4);return p},
+ curva:(A,b,L,N,Q,i)=>u=>vm(vm(vl(A.p,b.P,u),Q,Math.sin(Math.PI*u)*b.r*2.2*(i%2?-1:1)),N,Math.sin(Math.PI*u)*b.r*.6*((i%3)-1)),
+ abre:(A,b,L,N,Q,i,n)=>u=>{const a=i/Math.max(1,n)*TAU,R=Math.sin(Math.PI*u)*b.r*2.1;return vm(vm(vl(A.p,b.P,u),N,Math.cos(a)*R),Q,Math.sin(a)*R)},
+ bumer:(A,b,L,N,Q)=>u=>u<.5?vm(vl(A.p,b.P,u*2),Q,Math.sin(u*TAU)*b.r*1.6):vm(vl(b.P,A.p,(u-.5)*2),Q,-Math.sin((u-.5)*TAU)*b.r*1.6)};
+const F7={
+ rayo:(f,m,o={})=>(e,[t,...ns],q)=>{const G=DISPARO[GES.g];G?G(t,q.v):t.anim({x:t.behindx?.(9)??t.x,time:200}).anim({x:t.behindx?.(-7)??t.x,time:90}).anim({x:t.behindx?.(4)??t.x,time:480}).anim({time:180});let fin=0;q.B.forEach((b,i)=>{const L=RAYO[f](q.c,q.bo,b,m,q,o).map(x=>Array.isArray(x)?x:[x,b.P]);fin=Math.max(fin,L[L.length-1][0]);if(ns[i].isMissedPokemon)return;L.forEach(([d,P],j)=>golpe(q.c,P,b.r*(o.imp||1)*(j&&!o.igual?.8:1),m,{d,v:q.v,cz:b.d,dir:q.dir(b),F:b.F,n:j?14:24,onda:!j}));recul(e,ns[i],L[0][0],o.fu||1.1,Math.min(4,L.length))});if((o.imp||1)>1.3)temblor(e,fin,o.imp*.8);o.luego?.(e,t,ns,q,fin);e.wait(fin+(o.cola||760))},
+ col:(f,m,o={})=>(e,[t,...ns],q)=>{const G=DISPARO[GES.g];G?G(t,q.v):t.anim({y:t.y+9,time:160}).anim({time:180});let fin=0;q.B.forEach((b,i)=>{const L=COL[f](q.c,q.A,b,m,q,{...o,d:(o.d||180)+i*70});fin=Math.max(fin,L[L.length-1]);if(ns[i].isMissedPokemon)return;L.forEach((d,j)=>golpe(q.c,vs(b.F,[0,b.r*.6,0]),b.r*(o.imp||1)*(j?.85:1),m,{d,v:q.v,cz:b.d,F:b.F,n:j?16:26,dir:[0,.7,.6],onda:!j}));recul(e,ns[i],L[0],o.fu||1.1,Math.min(3,L.length))});temblor(e,fin,o.imp||1);o.luego?.(e,t,ns,q,fin);e.wait(fin+(o.cola||(o.dur||850)))},
+ bola:(ruta,m,o={})=>(e,[t,...ns],q)=>{const{c,v,bo}=q,G=DISPARO[GES.g],n=o.n||1,vi=o.vi||420,ca=o.cada??120,cg=o.carga||0,d0=o.d||140;G?G(t,v):t.anim({x:t.behindx?.(9)??t.x,time:150+cg*.5}).anim({x:t.behindx?.(-10)??t.x,time:100}).anim({time:280});let fin=0;q.B.forEach((b,i)=>{const T=U3(S3(b.P,bo.p)),[N,Q]=ejes(T),Le=lon(S3(b.P,bo.p));for(let j=0;j<n;j++){const E=n>1&&!o.junto?{...b,P:vs(b.P,vp(dirz(),b.r*.45))}:b,f=RUTA[ruta]({...bo,F:q.A.F},E,Le,N,Q,j,n),d=d0+j*ca,r=b.r*(o.r||.5),M2=o.ms?.[j%o.ms.length]||m,ll=ruta==='bumer'?.5:1;c.mas({d,v,dur:cg+vi,f:(k,s)=>{const x=s*1000,z=cg?sal(cl(x/cg)):1,u=cl((x-cg)/vi),p=f(u),cr=o.crece?mz(.35,1,u):1;orbe6(c,M2,p,r*z*cr,s,j)}});if(cg)suelta(c,M2,bo.p,{d,v,e:bo.r*5,n:90,at:bo.p,ven:cg*.7,vida:[200,340],g:0,R:bo.r*1.6,vel:[0,0]});const K=8;for(let h=0;h<K;h++)for(const id of pt6(M2))emi6(c,id,M2,{d:d+cg+h*vi/K,v,p:f(h/K),p1:f((h+1)/K),via:[1,0],ven:vi/K,n:id===7?3:Math.ceil(90/K/Math.sqrt(n)),e:r*.5,vel:[0,r*1.6],g:0,vida:[260,620],R:r*1.8,turb:r*.3});const hit=d+cg+vi*ll;fin=Math.max(fin,hit);if(!ns[i].isMissedPokemon){golpe(c,E.P,b.r*(o.imp||1),M2,{d:hit-12,v,cz:b.d,dir:q.dir(b),F:b.F,n:n>1?13:30,onda:n<2||j===n-1});if(ruta==='bumer')golpe(c,b.P,b.r*.7,M2,{d:hit+130,v,cz:b.d,dir:q.dir(b),F:b.F,n:12,onda:false})}if(!j)recul(e,ns[i],hit,o.fu||(o.imp||1),Math.min(4,n))}});if((o.imp||1)>1.25)temblor(e,fin,o.imp);o.luego?.(e,t,ns,q,fin);e.wait(fin+(o.cola||760))}};
+
 // ---- planos: primero se ve de cerca a quien ataca y después a quien lo recibe
 const cajaP=(c,x,pie,w,h)=>{const d=c.hondo(pie),s=c.f/d,R=cl(Math.max(w,h)*.48,c.H*.16,c.H*.27)/s,F=c.mundo(x,pie,d);F[1]=0;return{x,y:pie-h/2,pie,no:0,d,s,r:R,w:w/s,h:h/s,F,P:c.mundo(x,pie-h/2,d)}};
 const reparto=(c,A,B,D,v)=>{const toA=b=>U3(S3(A.P,b.P)),pt=(q,x,y,r)=>({p:[q.P[0]+x*q.w,q.P[1]+y*q.h,q.P[2]+.03],r:q.r*r});return{c,A,B,v,D,bo:pt(A,D*.30,.10,.26),bl:q=>pt(q,-D*.05,0,.32),dir:q=>U3(vs(toA(q),[0,.25,.55]))}};
@@ -614,32 +829,32 @@ const nuevo=(t,cl2,pa)=>{const x=document.createElement(t);x.className=cl2;x.set
 // monta el plano: el mismo escenario visto de cerca, desenfocado, con el clima que haga
 const decorado=(c,x,co)=>{const st=c.st;c.cierra();const el=nuevo('div','plano6'),fondo=nuevo('canvas','fondo6',el),W=512,H=Math.round(512*c.H/c.W);fondo.width=W;fondo.height=H;const g=fondo.getContext('2d'),k=.56,sx=cl(x/c.W-k/2,0,1-k),sy=.10;let ok=0;try{const cl6=st.cl6,cv=cl6?.cs?.[0];if(cv?.width){cl6.paso(0);g.drawImage(cv,sx*cv.width,sy*cv.height,k*cv.width,k*cv.height,0,0,W,H);ok=g.getImageData(W>>1,H>>1,1,1).data[3]>0}}catch(e){}if(!ok&&!c.fbase){const q=st.querySelector('.back');if(q)fondo.style.cssText=`background:${getComputedStyle(q).backgroundImage} ${(sx/(1-k)*100).toFixed()}% 30%/${(100/k).toFixed()}%`}if(!ok&&c.fbase)g.drawImage(c.fbase,sx*c.fbase.width,sy*c.fbase.height,k*c.fbase.width,k*c.fbase.height,0,0,W,H);
  const luz=nuevo('i','tinte6',el);luz.style.background=`radial-gradient(ellipse at 50% 62%,rgb(${co.map(q=>Math.round(q*255)).join()}) -30%,#0000 62%)`;const a=nuevo('div','atras6',el),fs=nuevo('div','figs6',el),b=nuevo('div','delante6',el),fl=nuevo('i','fogonazo6',el);nuevo('i','banda6 a',el);nuevo('i','banda6 b',el);a.append(c.at);b.append(c.cv);st.querySelectorAll(':scope>.capa6')[1]?.classList.add('frente6');st.insertBefore(el,c.b);st.classList.add('en-plano');c.sueltaDOM();c.pl={el,fondo,figs:[],fs,fl};c.sube(fondo);return c.pl};
-const figura=(c,s,b,D,cls='')=>{const p=c.pl,f=nuevo('div','fig6 '+cls,p.fs),w=b.w*b.s,h=b.h*b.s;f.style.cssText=`left:${b.x-w/2}px;top:${b.pie-h}px;width:${w}px;height:${h}px`;nuevo('i','',f);const g=nuevo('span','',f),i=new Image;i.src=s.src;i.alt='';g.append(i);if(D>0)i.style.scale='-1 1';f.hondo=b.d;f.g=g;f.img=i;p.figs.push(f);c.sueltaDOM();return f};
+const figura=(c,s,b,D,cls='')=>{const p=c.pl,f=nuevo('div','fig6 '+cls+(s.est?' e6-'+s.est:''),p.fs),w=b.w*b.s,h=b.h*b.s;f.style.cssText=`left:${b.x-w/2}px;top:${b.pie-h}px;width:${w}px;height:${h}px`;nuevo('i','',f);const g=nuevo('span','',f),i=new Image;i.src=s.src;i.alt='';g.append(i);if(D>0)i.style.scale='-1 1';f.hondo=b.d;f.g=g;f.img=i;p.figs.push(f);c.sueltaDOM();return f};
 const fogon=(c,d,op,v)=>{const p=c.pl;c.mas({d,v,dur:170,f:k=>{if(p)p.fl.style.opacity=op*(1-k)**1.6},fin:()=>{if(p)p.fl.style.opacity=0}})};
 const ims=M=>M.length?[Math.min(...M.map(x=>x.d)),Math.max(...M.map(x=>x.d))]:[420,420];
 // quien ataca
-const planoA=(c,run,o)=>{const{s,D,v,toca,co,T}=o,W=c.W,H=c.H,p=decorado(c,o.x,co),A=cajaP(c,W*(.5-.14*D),o.pie,...o.tam(s)),B=cajaP(c,A.x+D*W*1.02,o.pie-H*.03,W*.3,H*.4);c.limpia();c.marcas=[];const f=figura(c,s,A,D);const m=muneco();run([m,muneco()],reparto(c,A,[B],D,v));const[i0]=ims(c.marcas),sale=toca?cl(i0-230,260,620):Math.max(180,i0-160),t1=T??(toca?sale+215:cl(i0+190,560,1050));
- c.mas({v,dur:t1+200,f:(k,q)=>{const t=q*1000,e=sal(t/200),a=sv(sale-260,sale-40,t)*(1-sv(sale-40,sale+70,t)),z=sv(sale-40,sale+90,t);let x=-D*(1-e)*W*.10-D*a*W*.030+D*z*W*.035,y=a*H*.012-z*H*.012,es=.94+.06*e-.02*a+.05*z;if(toca&&t>sale){const u=ent((t-sale)/210);x+=D*u*W*1.1;es+=u*.35;y-=u*H*.05}f.g.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${es.toFixed(3)},${(es*(1-.03*a)).toFixed(3)})`}});
+const planoA=(c,run,o)=>{const{s,D,v,toca,co,T}=o,W=c.W,H=c.H,p=decorado(c,o.x,co),A=cajaP(c,W*(.5-.14*D),o.pie,...o.tam(s)),B=cajaP(c,A.x+D*W*1.02,o.pie-H*.03,W*.3,H*.4);c.limpia();c.marcas=[];const f=figura(c,s,A,D);if(c.plK)p.mal={[c.plK[0]]:{...A,fg:f.g}};const m=muneco();run([m,muneco()],reparto(c,A,[B],D,v));const[i0]=ims(c.marcas),sale=toca?cl(i0-230,260,620):Math.max(180,i0-160),t1=T??(toca?sale+215:cl(i0+190,560,1050));c.sale6=sale;const gi=o.g;
+ c.mas({v,dur:t1+200,f:(k,q)=>{const t=q*1000,e=sal(t/200),a=sv(sale-260,sale-40,t)*(1-sv(sale-40,sale+70,t)),z=sv(sale-40,sale+90,t);let x=-D*(1-e)*W*.10-D*a*W*.030+D*z*W*.035,y=a*H*.012-z*H*.012,es=.94+.06*e-.02*a+.05*z;if(toca&&t>sale){const u=ent((t-sale)/210);if(gi==='picado'||gi==='salto'){y-=u*H*1.1;x+=D*u*W*.3}else if(gi==='sombra'){f.g.style.opacity=1-cl(u*2);x+=D*u*W*.2}else{x+=D*u*W*1.1;y-=u*H*.05}es+=u*.35;if(gi==='rodar'||gi==='gira')f.img.style.rotate=`${(D*u*540).toFixed(0)}deg`}else if(gi==='martillo'||gi==='gancho'||gi==='cabeza'||gi==='latiga')f.img.style.rotate=`${(-D*a*14+D*z*12).toFixed(1)}deg`;else if(gi==='temblon'||gi==='vibra')x+=Math.sin(t*.09)*W*.006*sv(80,sale,t);else if(gi==='infla')es+=.10*sv(0,sale,t)*(1-z);else if(gi==='alza')y-=H*.05*sv(0,sale,t);else if(gi==='voltea')f.img.style.rotate=`${(D*360*sal(cl((t-60)/420))).toFixed(0)}deg`;f.g.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${es.toFixed(3)},${(es*(1-.03*a)).toFixed(3)})`}});
  c.toma([{t:0,z:1.10,x:A.x+D*W*.02,y:H*.52,tx:-.10*D,r:-1.6*D,c:'x'},{t:sale,z:1.20,x:A.x+D*W*.04,y:H*.50,tx:.02*D,tz:.10,r:-.8*D,c:'s'},{t:sale+110,z:1.10,x:A.x+D*W*.12,y:H*.52,tx:.10*D,tz:.02,r:1.2*D,c:'o'},{t:t1+400,z:1.13,x:A.x+D*W*.16,y:H*.52,tx:.14*D,r:1.4*D,c:'l'}],v);fogon(c,0,.5,v);c.sacude(sale,2.4*Math.min(1.5,W/420),260,v);
  c.emi({v,forma:14,P:o.P,p:[0,1,-1.6],e:[1.6,.55,.5],n:60,dir:[D,0,0],abre:.03,vel:[2.4,5],dr:.1,ven:t1,vida:[260,480],r:[.002,.006],est:1.6,op:.55});return t1};
 // quien lo recibe: el golpe llega a los 240 ms
-const planoB=(c,run,o)=>{const{s,sa,D,v,toca,co,fu}=o,W=c.W,H=c.H,p=decorado(c,o.x,co),B=cajaP(c,W*(.5+.12*D),o.pie,...o.tam(s)),A=cajaP(c,B.x-D*W*1.02,o.pie-H*.05,W*.3,H*.4);c.limpia();c.marcas=[];const f=figura(c,s,B,-D),g=toca&&sa?figura(c,sa,cajaP(c,B.x-D*B.w*B.s*.80,o.pie+H*.012,...o.tam(sa).map(z=>z*1.12)),D,'pasa6'):null;run([muneco(),muneco()],reparto(c,A,[B],D,v));const[i0,i1]=ims(c.marcas),L=240;c.adelanta(i0-L);const otros=[...new Set(c.marcas.map(x=>Math.round((x.d-i0)/60)*60))].filter(x=>x<900).slice(0,6);
- c.mas({v,dur:4000,f:(k,q)=>{const t=q*1000-L;let x=0,y=0,r=0,es=1;for(const d of otros){const s2=(t-d)/1000;if(s2<0)continue;const w=Math.exp(-s2*6.5)*(d?.6:1)*fu;x+=D*W*.050*w+Math.sin(s2*62)*W*.012*w;y-=H*.018*w*Math.abs(Math.sin(s2*14));r+=D*5*w;es-=.05*Math.exp(-s2*16)}f.g.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${es.toFixed(3)},${(2-es).toFixed(3)})`;if(g){const u=t<0?1-cl(-t/230):0,b=t<0?0:sal(t/420);const X=t<0?-D*W*.95*(1-ent(u)):-D*W*.95*ent(cl((t-90)/330)),Y=t<0?-H*.05*(1-u):-Math.sin(cl((t-90)/330)*Math.PI*.5)*H*.16;g.g.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) rotate(${(t<0?D*7*u:-D*6*b).toFixed(1)}deg)`;g.g.style.opacity=t<-235||t>430?0:1}}});
- for(const d of otros){c.destello(f.img,L+d,()=>luzDe(c.ultM||NO),v,d?.42:.9);c.sacude(L+d,(d?3:6.5)*fu*Math.min(1.7,W/420),d?240:460,v)}c.para(L+50,65+55*fu,.06,v);c.luego(L,()=>fogon(c,0,.24*fu,v),v);
+const planoB=(c,run,o)=>{const{s,sa,D,v,toca,co,fu}=o,W=c.W,H=c.H,p=decorado(c,o.x,co),B=cajaP(c,W*(.5+.12*D),o.pie,...o.tam(s)),A=cajaP(c,B.x-D*W*1.02,o.pie-H*.05,W*.3,H*.4);c.limpia();c.marcas=[];const f=figura(c,s,B,-D);if(c.plK)p.mal={[c.plK[1]]:{...B,fg:f.g}};const g=toca&&sa?figura(c,sa,cajaP(c,B.x-D*B.w*B.s*.80,o.pie+H*.012,...o.tam(sa).map(z=>z*1.12)),D,'pasa6'):null;run([muneco(),muneco()],reparto(c,A,[B],D,v));const[i0,i1]=ims(c.marcas),L=240;c.adelanta(i0-L);const otros=[...new Set(c.marcas.map(x=>Math.round((x.d-i0)/60)*60))].filter(x=>x<900).slice(0,6);
+ c.mas({v,dur:4000,f:(k,q)=>{const t=q*1000-L;let x=0,y=0,r=0,es=1;for(const d of otros){const s2=(t-d)/1000;if(s2<0)continue;const w=Math.exp(-s2*6.5)*(d?.6:1)*fu;x+=D*W*.050*w+Math.sin(s2*62)*W*.012*w;y-=H*.018*w*Math.abs(Math.sin(s2*14));r+=D*5*w;es-=.05*Math.exp(-s2*16);if(d===otros[otros.length-1]&&o.re){const k=cl(s2/.62),h=Math.sin(Math.PI*k);if(o.re==='vuela'||o.re==='eleva'){y-=H*.20*h;r+=D*14*h}else if(o.re==='trompo')r+=D*360*sal(k);else if(o.re==='lejos')x+=D*W*.13*sal(cl(s2/.16))*(1-sv(.6,1,k));else if(o.re==='aplas'||o.re==='hunde')es+=.16*Math.exp(-s2*7);else if(o.re==='cae')r+=D*34*sv(0,.25,k)*(1-sv(.8,1,k));else if(o.re==='sacude')x+=Math.sin(s2*95)*W*.022*(1-k);else if(o.re==='dobla')r-=D*16*h}}f.g.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${es.toFixed(3)},${(2-es).toFixed(3)})`;if(g){const u=t<0?1-cl(-t/230):0,b=t<0?0:sal(t/420);const X=t<0?-D*W*.95*(1-ent(u)):-D*W*.95*ent(cl((t-90)/330)),Y=t<0?-H*.05*(1-u):-Math.sin(cl((t-90)/330)*Math.PI*.5)*H*.16;g.g.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) rotate(${(t<0?D*7*u:-D*6*b).toFixed(1)}deg)`;g.g.style.opacity=t<-235||t>430?0:1}}});
+ for(const d of otros){c.destello(f.img,L+d,()=>luzDe(c.ultM||NO),v,d?.42:.9);c.sacude(L+d,(d?3:6.5)*fu*Math.min(1.7,W/420),d?240:460,v)}c.cps||c.para(L+50,65+55*fu,.06,v);c.luego(L,()=>fogon(c,0,.24*fu,v),v);
  const T=L+540+Math.min(760,i1-i0)+(fu>1?170:0);c.toma([{t:0,z:1.08,x:B.x-D*W*.05,y:H*.52,tx:-.12*D,r:1.4*D,c:'x'},{t:L-10,z:1.11,x:B.x-D*W*.03,y:H*.52,tx:-.06*D,r:1.0*D,c:'l'},{t:L+90,z:1.26,x:B.x,y:H*.52,tx:.05*D,tz:.16,r:-1.8*D,c:'o'},{t:T+300,z:1.18,x:B.x+D*W*.02,y:H*.52,tx:.09*D,tz:.08,r:-.6*D,c:'io'}],v);return T};
 // ¿se filma este ataque de cerca? los más fuertes siempre; los demás, de vez en cuando
 const quiere=(c,I,q,ns)=>{if(c.sinCam||c.plNo||I.c==='s'||!q.B.length||q.B[0].no)return'';const z=c.forz;if(z!==undefined)return z;const gr=I.z||I.b>=110,p=gr?1:c.ulPl?0:.36;if(Math.random()>p){c.ulPl=0;return''}c.ulPl=1;if(q.B.length>1)return I.z?'':'previo';const a=Math.random();return I.z?(a<.6?'doble':'golpe'):gr?(a<.62?'doble':a<.84?'golpe':'previo'):a<.4?'doble':a<.8?'golpe':'previo'};
 // lo que dura un ataque es lo que dure su parte más larga
 const corre6=(e,m,q,n)=>{let mx=0;e.wait=ms=>{mx=Math.max(mx,ms)};try{n(e,m,q)}finally{delete e.wait}e.timeOffset+=mx};
-const rueda=(e,m,n,q,I)=>{const{c}=q,st=e.stage,[t,...ns]=m,ka=key(t),kb=key(ns[0]),v=q.v,D=q.D;let tipo=quiere(c,I,q,ns);if(!tipo)return false;if(tapado(c,kb)||st.querySelector(`[data-mon="${kb}"]`)?.parentElement?.querySelector('.doll')||[ka,kb].some(k=>!k||c.st.querySelector(`[data-mon="${k}"] .gone`)))return false;const a=st.fr6?.(ka),b=st.fr6?.(kb);if((tipo!=='golpe'&&!a)||(tipo!=='previo'&&!b))return false;
- const to=st.querySelector('.say')?.offsetTop??c.H*.88,pie=Math.min(c.H*.90,to-c.H*.02),tam=s=>{const al=Math.min(c.H*.60,c.W*.50*s.h/s.w,pie*.76)*(s.gr||1);return[al*s.w/s.h,al]},M=TIPOM[I.t]||NO,co=M.P[1],fu=I.b>=100||I.z?1.25:I.b>=60?1:.8,toca=I.f.includes('c'),ef={stage:st,speed:v,H:c.H,W:c.W,wait(){},spot:()=>[c.W/2,c.H/2]},run=(x,y)=>n(ef,x,y),base={D,v,toca,co,fu,pie,tam,P:M.P};
+const rueda=(e,m,n,q,I,k6,R)=>{const{c}=q,st=e.stage,[t,...ns]=m,ka=key(t),kb=key(ns[0]),v=q.v,D=q.D;let tipo=quiere(c,I,q,ns);if(!tipo)return false;if(tapado(c,kb)||st.querySelector(`[data-mon="${kb}"]`)?.parentElement?.querySelector('.doll')||[ka,kb].some(k=>!k||c.st.querySelector(`[data-mon="${k}"] .gone`)))return false;const a=st.fr6?.(ka),b=st.fr6?.(kb);if((tipo!=='golpe'&&!a)||(tipo!=='previo'&&!b))return false;c.plK=[ka,kb];
+ const to=st.querySelector('.say')?.offsetTop??c.H*.88,pie=Math.min(c.H*.90,to-c.H*.02),tam=s=>{const al=Math.min(c.H*.60,c.W*.50*s.h/s.w,pie*.76)*(s.gr||1);return[al*s.w/s.h,al]},M=TIPOM[I.t]||NO,co=M.P[1],fu=I.b>=100||I.z?1.25:I.b>=60?1:.8,toca=I.f.includes('c'),ef={stage:st,speed:v,H:c.H,W:c.W,wait(){},spot:()=>[c.W/2,c.H/2]},run=(x,y)=>n(ef,x,y),G6x=GUION[k6]||{},base={D,v,toca,co,fu,pie,tam,P:M.P,g:G6x.g,re:G6x.re},dT2=L=>780+Math.min(760,L[L.length-1]-L[0])+(fu>1?170:0),R2={...R,c:cl(R.c,420,900)};
  const vuelve=(T,golpea)=>c.luego(T,()=>{const M2=c.ultM||M;c.limpia();c.cierra();if(golpea)q.B.forEach(b=>b.no||golpe(c,b.P,b.r*.72,M2,{v,cz:b.d,F:b.F,n:12,luz:.6}));c.toma([{t:0,z:1.26,x:q.B[0].x,y:q.B[0].y,r:1*D,c:'x'},{t:240,z:1.24,x:q.B[0].x,y:q.B[0].y,r:.6*D,c:'l'},{t:760,c:'io'}],v)},v);
- if(tipo==='previo'){const G=[c.el,c.pa,c.hitos];c.el=[];c.pa=[];c.hitos=[];c.marcas=[];for(const x of m)x.delay(0);const T=560;for(const x of m)x.isMissedPokemon||x.delay(T);corre6(e,m,q,n);const W=[c.el,c.pa,c.hitos,c.marcas];[c.el,c.pa,c.hitos]=G;const fin=e.timeOffset;planoA(c,(x,y)=>aura(c,y.A,M,{v,dur:T+200,fuerte:1}),{...base,s:a,x:q.A.x,T,toca:0});c.luego(T,()=>{c.limpia();c.cierra();c.el=W[0];c.pa=W[1];c.hitos.push(...W[2]);filma(c,q,{imp:ims(W[3])[0],fin,f:cl((I.b-40)/110),v})},v);e.timeOffset+=T;return true}
- if(tipo==='golpe'){c.marcas=[];corre6(e,m,q,n);const[i0]=ims(c.marcas),fin=e.timeOffset;c.toma([{t:Math.max(140,i0*.6),z:1.16,x:mz(c.W/2,q.A.x,.7),y:mz(c.H/2,q.A.y,.7),r:-1*D,c:'io'},{t:i0-20,z:1.5,x:q.B[0].x,y:q.B[0].y,r:1.5*D,c:'i'},{t:i0+400,z:1.55,x:q.B[0].x,y:q.B[0].y,r:1.5*D,c:'l'}],v);let T2=900;c.luego(Math.max(60,i0-70),()=>{T2=planoB(c,run,{...base,s:b,sa:a,x:q.B[0].x});vuelve(T2,1)},v);e.timeOffset=Math.max(fin,i0+1500+(fu>1?170:0));return true}
- const T1=planoA(c,run,{...base,s:a,x:q.A.x});c.luego(T1,()=>{vuelve(planoB(c,run,{...base,s:b,sa:a,x:q.B[0].x}),1)},v);for(const x of m)x.isMissedPokemon||x.anim({time:T1+1000});recul(e,ns[0],0,.9,1);e.timeOffset=T1+1720;return true};
+ if(tipo==='previo'){const G=[c.el,c.pa,c.hitos];c.el=[];c.pa=[];c.hitos=[];c.marcas=[];for(const x of m)x.delay(0);const T=560;for(const x of m)x.isMissedPokemon||x.delay(T);corre6(e,m,q,n);const W=[c.el,c.pa,c.hitos,c.marcas];[c.el,c.pa,c.hitos]=G;const fin=e.timeOffset;planoA(c,(x,y)=>aura(c,y.A,M,{v,dur:T+200,fuerte:1}),{...base,s:a,x:q.A.x,T,toca:0});c.luego(T,()=>{c.limpia();c.cierra();c.el=W[0];c.pa=W[1];c.hitos.push(...W[2]);filma(c,q,{k:k6,imp:ims(W[3])[0],fin,f:cl((I.b-40)/110),v})},v);const K=[],Tr=cl(R.a*.5,330,820);K.push([T,Tr]);tramo(K,latidos(W[3]).map(x=>x+T),T+fin,R,T,Tr,Math.max(230,R.a*.62));c.compas(K,v);e.timeOffset+=T;return true}
+ if(tipo==='golpe'){c.marcas=[];corre6(e,m,q,n);const[i0]=ims(c.marcas),fin=e.timeOffset;c.toma([{t:Math.max(140,i0*.6),z:1.16,x:mz(c.W/2,q.A.x,.7),y:mz(c.H/2,q.A.y,.7),r:-1*D,c:'io'},{t:i0-20,z:1.5,x:q.B[0].x,y:q.B[0].y,r:1.5*D,c:'i'},{t:i0+400,z:1.55,x:q.B[0].x,y:q.B[0].y,r:1.5*D,c:'l'}],v);let T2=900;c.luego(Math.max(60,i0-70),()=>{T2=planoB(c,run,{...base,s:b,sa:a,x:q.B[0].x});vuelve(T2,1)},v);const M1=latidos(c.marcas),Tc=Math.max(60,i0-70),Tb=dT2(M1),K=[[Math.max(20,Tc-120),Math.max(50,R.a-190)],[Tc,Math.max(70,R.a-60)]],rr=tramo(K,M1.map(x=>Tc+240+x-M1[0]).filter(x=>x-Tc<1100),Tc+Tb,R2,Tc,Math.max(70,R.a-60),190);K.push([Tc+Tb+740,rr+600]);c.compas(K,v);e.timeOffset=Tc+Tb+740;return true}
+ const T1=planoA(c,run,{...base,s:a,x:q.A.x}),M1=latidos(c.marcas),Tb=dT2(M1),sa=c.sale6,ra=cl(R.a,280,1500),K=[[Math.max(20,sa-90),Math.max(60,ra-110)],[sa,ra],[T1,ra+170]],rr=tramo(K,M1.map(x=>T1+240+x-M1[0]).filter(x=>x-T1<1100),T1+Tb,R2,T1,ra+170,215);K.push([T1+Tb+740,rr+600]);c.luego(T1,()=>{vuelve(planoB(c,run,{...base,s:b,sa:a,x:q.B[0].x}),1)},v);for(const x of m)x.isMissedPokemon||x.anim({time:T1+1000});recul(e,ns[0],0,.9,1);e.timeOffset=T1+Tb+740;c.compas(K,v);return true};
 
 // ---- familias nuevas y reparto de efectos para el resto de los tipos
-const mueve=(e,t,k='tira')=>{const x=n=>t.behindx?.(n)??t.x;if(k==='tira')t.anim({x:x(9),time:170}).anim({x:x(-10),time:90}).anim({x:x(3),time:240}).anim({time:160});else if(k==='sube')t.anim({y:t.y+10,time:180},'decel').anim({time:240},'accel');else if(k==='carga')t.anim({scale:1.06,time:260}).anim({scale:.97,time:90}).anim({time:220});else if(k==='tiembla')for(let i=0;i<4;i++)t.anim({x:t.x+(i%2?-3:3),scale:1.03,time:70}).anim({time:60});else if(k==='salta')t.anim({y:t.y+26,time:200},'decel').anim({time:150},'accel')};
+const mueve=(e,t,k='tira')=>{const G=DISPARO[GES.g];if(G)return G(t,GES.v||e.speed);const x=n=>t.behindx?.(n)??t.x;if(k==='tira')t.anim({x:x(9),time:170}).anim({x:x(-10),time:90}).anim({x:x(3),time:240}).anim({time:160});else if(k==='sube')t.anim({y:t.y+10,time:180},'decel').anim({time:240},'accel');else if(k==='carga')t.anim({scale:1.06,time:260}).anim({scale:.97,time:90}).anim({time:220});else if(k==='tiembla')for(let i=0;i<4;i++)t.anim({x:t.x+(i%2?-3:3),scale:1.03,time:70}).anim({time:60});else if(k==='salta')t.anim({y:t.y+26,time:200},'decel').anim({time:150},'accel')};
 const pega=(e,ns,q,d,fu=1,n=1)=>{for(const[i,x]of ns.entries())if(!x.isMissedPokemon)recul(e,x,d+i*20,fu,n)};
 const sigue2=(o,e,t,ns,q,d)=>o.luego?.(e,t,ns,q,d);
 const G6={
@@ -693,7 +908,7 @@ const MOV2={
  stoneedge:G6.brota(RC,piedra({malla:[MCONO,MCRI2],n:13,alto:1.6,dur:1150,imp:1.5,fu:1.6})),rockslide:G6.tiro(RC,piedra({n:10,s:.62,de:'cielo',cada:75,vi:300,imp:.75,fu:1.5,mov:'carga'})),rocktomb:G6.tiro(RC,piedra({n:6,s:.85,de:'cielo',cada:70,vi:280,imp:.8,fu:1.3,mov:'carga',cola:900})),rockthrow:G6.tiro(RC,piedra({n:3,s:.55,arco:.24,imp:.75})),smackdown:G6.tiro(RC,piedra({n:1,s:.8,arco:.05,vi:240,imp:1.1})),accelerock:F6.embiste(RC,{ida:150,g:.9,imp:1}),saltcure:mas(G6.tiro(ML(PAL.nieve,'aire',[3,7]),{malla:[MOCT,MGEMA],mat:3,co:[.94,.95,1],n:7,s:.34,imp:.55}),(e,m,q)=>q.B.forEach(b=>nube(q.c,b.P,b.r,{d:560,v:q.v,m:NI,forma:3,op:.4,cz:b.d}))),rollout:G6.aplasta(RC,{ida:280,imp:1.1,suelo:0}),rockblast:G6.tiro(RC,piedra({n:5,s:.5,cada:130,vi:220,arco:.03,imp:.7})),headsmash:F6.embiste(RC,{ida:230,g:1.5,pre:320,imp:2,n:46}),rockwrecker:G6.tiro(RC,piedra({n:1,s:1.9,vi:420,arco:.12,imp:2,fu:2.2})),diamondstorm:G6.tiro(ML(PAL.hada,'hada',[6,3]),{malla:[MGEMA,MOCT],mat:3,co:i=>[[1,.72,.92],[.72,.92,1],[1,1,1]][i%3],n:16,s:.42,de:'cielo',cada:45,vi:260,imp:.55,fu:1.4}),mightycleave:F6.tajos([{rot:-.3,a0:-2.7,a1:1.5,r:1.8,ancho:.55,im:1.25}],RC),meteorbeam:F6.chorro(ML(pal('#5a2b9c','#c48aff','#ffe0a8','#ffffff'),'dragon',[6,17]),{g:1.8,imp:1.7,dur:950}),paleowave:F6.ola(TE,{alt:.9}),powergem:G6.tiro(ML(PAL.rosa,'rosa',[6,3]),{malla:[MGEMA],mat:3,co:i=>[[1,.45,.55],[.5,.8,1],[1,.85,.4]][i%3],n:7,s:.44,de:'alrededor',vi:200,cada:25,imp:.6}),ancientpower:G6.tiro(RC,piedra({n:7,s:.5,de:'alrededor',vi:230,cada:30,imp:.6,mov:'carga'})),hiddenpowerrock:F6.bolas(RC,{n:6,r:.2,imp:.5,cada:80}),splinteredstormshards:mas(G6.tiro(RC,piedra({n:18,s:.6,de:'alrededor',vi:260,cada:22,imp:.5,fu:1.8})),(e,m,q)=>q.B.forEach(b=>brota(q.c,b,{d:300,v:q.v,m:RC,...piedra({malla:[MCONO,MCRI2],n:16,alto:1.7,R:1.4,dur:1200})}))),continentalcrush:G6.tiro(RC,piedra({n:1,s:3.1,de:'cielo',vi:620,imp:2.4,fu:2.8,mov:'carga',cola:1100,luego:cada6((c,b,d,q)=>seismo(c,b,{d:d-30,v:q.v,r:1.6,n:18}))})),maxrockfall:G6.tiro(RC,piedra({n:3,s:1.7,de:'cielo',cada:160,vi:420,imp:1.6,fu:2.2,mov:'carga'})),gmaxvolcalith:mas(G6.tiro(RC,piedra({n:10,s:.8,de:'cielo',cada:80,vi:340,imp:.9,fu:1.8})),(e,m,q)=>q.B.forEach(b=>columna(q.c,b,{m:LA,v:q.v,d:560,dur:1000}))),
  rockpolish:G6.cambio(ML(PAL.roca,'polvo',[6,0]),{aura:1}),sandstorm:G6.campo(TE,{part:[7,17]}),tarshot:F6.bolas(MA(pal('#0c0a0a','#2a2422','#6b5d55','#cfc6bd'),{dens:1}),{r:.6,imp:1.15,arco:.2}),
  // volador
- airslash:G6.hoces(VO,{n:2,g:1.35,imp:1}),aircutter:G6.hoces(VO,{n:5,g:.9,imp:.6}),gust:F6.remolino(VO,{r:.85,al:.8,dur:1050}),hurricane:F6.remolino(VO,{r:1.7,al:1.25,dur:1900,luego:(e,t,ns,q)=>{q.B.forEach(b=>rafaga(q.c,q.bo,b,{v:q.v,n:220,dur:1500,g:2}));temblor(e,500,1.4)}}),bleakwindstorm:F6.remolino(NI,{r:1.5,al:1.2,dur:1700}),aeroblast:F6.chorro(VO,{g:1.9,imp:1.7,dur:950}),oblivionwing:mas(F6.chorro(ML(PAL.sangre,'rosa',[1,0],{den:.6}),{g:1.3,imp:1.3}),(e,m,q)=>drena(q.c,q.B[0],q.A,{d:760,v:q.v,m:SG})),chatter:G6.ondas(VO,{n:5,luego:notas(VO)}),hiddenpowerflying:F6.bolas(VO,{n:6,r:.2,imp:.5,cada:80}),skyattack:F6.embiste(ML(PAL.oro,'oro',[6,8],{estr:1}),{ida:240,g:1.6,pre:300,imp:1.9,n:44}),bravebird:F6.embiste(ML(PAL.azul,'azul',[1,8]),{ida:240,g:1.5,pre:240,imp:1.75,n:40}),dragonascent:F6.embiste(ML(pal('#0d5a34','#2fd67a','#ffe27a','#ffffff'),'hierba',[1,8]),{ida:280,salto:1,g:1.7,pre:260,imp:2,n:46}),beakblast:F6.embiste(ML(PAL.fuego,'fuego',[1,8]),{ida:210,g:1.2,imp:1.4}),floatyfall:G6.aplasta(VO,{imp:1.3}),fly:F6.embiste(VO,{ida:300,salto:1,g:1.2,imp:1.4,n:34}),bounce:G6.aplasta(VO,{imp:1.25,suelo:0}),drillpeck:mas(F6.embiste(VO,{ida:200,g:1,imp:1.15}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VO,v:q.v,d:150,dur:620,r:q.B[0].r*.6})),aerialace:F6.tajos(cort(.6),VO),pluck:G6.pugno(VO,{imp:.8}),skydrop:G6.aplasta(VO,{imp:1.3}),wingattack:F6.tajos([{rot:-.4,a0:-2.4,a1:1.8,r:1.6,ancho:.5}],VO),acrobatics:F6.embiste(VO,{veces:2,ida:150,entre:360,g:.8}),dualwingbeat:F6.tajos(cort(.9),VO),peck:G6.pugno(VO,{imp:.7,n:16}),maxairstream:F6.remolino(VO,{r:1.8,al:1.3,dur:1700}),gmaxwindrage:mas(F6.remolino(VO,{r:1.7,al:1.3,dur:1700}),(e,m,q)=>q.B.forEach(b=>hoces(q.c,q.bo,b,{d:200,v:q.v,n:9,g:1.3,imp:.5}))),supersonicskystrike:F6.embiste(VO,{ida:300,salto:1,g:2,pre:520,imp:2.4,n:54,luego:cada6((c,b,d,q)=>seismo(c,b,{d,v:q.v,r:1.3}))}),
+ airslash:G6.hoces(VO,{n:2,g:1.35,imp:1}),aircutter:G6.hoces(VO,{n:5,g:.9,imp:.6}),gust:F6.remolino(VO,{r:.85,al:.8,dur:1050}),hurricane:F6.remolino(VO,{r:1.7,al:1.25,dur:1900,luego:(e,t,ns,q)=>{q.B.forEach(b=>rafaga(q.c,q.bo,b,{v:q.v,n:220,dur:1500,g:2}));temblor(e,500,1.4)}}),bleakwindstorm:F6.remolino(NI,{r:1.5,al:1.2,dur:1700}),aeroblast:F6.chorro(VO,{g:1.9,imp:1.7,dur:950}),oblivionwing:mas(F6.chorro(ML(PAL.sangre,'rosa',[1,0],{den:.6}),{g:1.3,imp:1.3}),(e,m,q)=>drena(q.c,q.B[0],q.A,{d:760,v:q.v,m:SG})),chatter:G6.ondas(VO,{n:5,luego:notas(VO)}),hiddenpowerflying:F6.bolas(VO,{n:6,r:.2,imp:.5,cada:80}),skyattack:F6.embiste(ML(PAL.oro,'oro',[6,8],{estr:1}),{ida:240,g:1.6,pre:300,imp:1.9,n:44}),bravebird:F6.embiste(ML(PAL.azul,'azul',[1,8]),{ida:240,g:1.5,pre:240,imp:1.75,n:40}),dragonascent:F6.embiste(ML(pal('#0d5a34','#2fd67a','#ffe27a','#ffffff'),'hierba',[1,8]),{ida:280,salto:1,g:1.7,pre:260,imp:2,n:46}),beakblast:F6.embiste(ML(PAL.fuego,'fuego',[1,8]),{ida:210,g:1.2,imp:1.4}),floatyfall:G6.aplasta(VO,{imp:1.3}),fly:F6.embiste(VO,{ida:300,salto:1,g:1.2,imp:1.4,n:34}),bounce:G6.aplasta(VO,{imp:1.25,suelo:0}),drillpeck:mas(F6.embiste(VO,{ida:200,g:1,imp:1.15}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VO,v:q.v,d:150,dur:620,r:q.B[0].r*.6})),aerialace:F6.tajos(cort(.6),VO),pluck:G6.pugno(VO,{imp:.8}),skydrop:G6.aplasta(VO,{imp:1.3}),wingattack:F6.tajos([{rot:-.4,a0:-2.4,a1:1.8,r:1.6,ancho:.5}],VO),acrobatics:F6.embiste(VO,{veces:2,ida:150,entre:360,g:.8}),dualwingbeat:F6.tajos(cort(.9),VO),peck:G6.pugno(VO,{imp:.7,n:16}),maxairstream:F6.remolino(VO,{r:1.8,al:1.3,dur:1700}),gmaxwindrage:mas(F6.remolino(VO,{r:1.7,al:1.3,dur:1700}),(e,m,q)=>q.B.forEach(b=>hoces(q.c,q.bo,b,{d:200,v:q.v,n:9,g:1.3,imp:.5}))),supersonicskystrike:F6.embiste(VO,{ida:300,salto:1,g:1.5,pre:520,imp:1.7,n:54,luego:cada6((c,b,d,q)=>seismo(c,b,{d,v:q.v,r:1.3}))}),
  defog:mas(G6.nube(VO,{forma:14,op:.35}),(e,m,q)=>q.B.forEach(b=>rafaga(q.c,q.bo,b,{v:q.v,n:200,dur:900,g:2}))),featherdance:G6.nube(ML(PAL.nieve,'aire',[8]),{op:.2,n:6}),mirrormove:G6.marca(AE),roost:G6.cura(ML(PAL.nieve,'aire',[8,12])),tailwind:(e,m,q)=>{q.campo=1;mueve(e,m[0],'carga');const L=q.A;for(let i=0;i<3;i++)q.c.emi({d:i*160,v:q.v,forma:14,P:PAL.aire,p:[-3*q.D,L.h*(.3+.4*i),L.F[2]-.4*i],e:[.4,.35,.8],n:110,dir:[q.D,.02,0],abre:.03,vel:[4,8],dr:.1,ven:800,vida:[420,760],r:[.003,.008],est:1.6});q.c.emi({d:100,v:q.v,forma:4,P:PAL.hierba,p:[-2.4*q.D,.4,L.F[2]],e:[.4,.4,.8],n:40,dir:[q.D,.05,0],abre:.1,vel:[2.4,4.6],dr:.2,ven:800,vida:[700,1200],r:[.012,.03],turb:.12});aura(q.c,L,VO,{d:300,v:q.v,dur:900,fuerte:1});e.wait(1450)}};
 
 const LAN=(o={})=>({malla:[MESTR],mat:3,co:[1,.88,.35],gira:10,...o}),ABU=ML(PAL.miel,'oro',[2,18]);
@@ -730,7 +945,7 @@ const combo=(...L)=>(e,m,q)=>{for(const x of L)x(e,m,q)},gesto=(k)=>(e,m,q)=>mue
 const eco=n=>(e,[t],q)=>{for(let i=0;i<n;i++)q.c.mas({d:60+i*110,v:q.v,dur:360,f:k=>{const p=q.A,x=(i%2?1:-1)*p.r*(1.2+.3*i);q.c.luz(vs(p.P,[x*sal(k),0,-.05]),p.r*1.2,PAL.aire[1],.5*(1-k),0,p.d)}})};
 Object.assign(MOV2,{
  // normal: golpes
- explosion:F6.estalla(FU,{r:3,pre:460}),selfdestruct:F6.estalla(FU,{r:2.6,pre:460}),pulverizingpancake:G6.aplasta(HER,{ida:620,imp:2.5,fu:2.8}),gigaimpact:F6.embiste(ML(pal('#5a2b8f','#b07bff','#ffd07a','#ffffff'),'dragon',[0,6],{estr:1}),{ida:220,pre:380,g:1.7,imp:2,n:50}),lastresort:F6.embiste(HER,{ida:200,pre:280,g:1.3,imp:1.8,n:44}),skullbash:F6.embiste(HER,{ida:200,g:1.2,imp:1.7,n:40}),doubleedge:F6.embiste(HER,{ida:200,g:1.3,imp:1.6,n:40}),headcharge:F6.embiste(TE,{ida:200,g:1.3,imp:1.6,n:40}),megakick:G6.pugno(HER,{pre:220,imp:1.8,n:46}),multiattack:G6.garra(ARC,{n:3,imp:1.4,veces:2}),thrash:G6.pugno(HER,{veces:5,entre:130,imp:1.15,n:18}),eggbomb:G6.tiro(HER,{malla:[MBOLA],mat:5,co:[.98,.95,.86],n:1,s:.8,arco:.45,vi:480,imp:.4,estela:0,luego:cada6((c,b,d,q)=>explota(c,b.P,b.r*1.1,{d:d-40,v:q.v,m:FU,F:b.F,cz:b.d}))}),hyperdrill:combo(F6.embiste(HER,{ida:190,g:1.1,imp:1.4}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VEL,v:q.v,d:140,dur:760,r:q.B[0].r*.7})),ragingbull:F6.embiste(HER,{ida:190,pre:240,g:1.2,imp:1.5}),rockclimb:F6.embiste(RC,{ida:230,imp:1.35}),takedown:F6.embiste(HER,{ida:200,imp:1.35}),bodyslam:G6.aplasta(HER,{imp:1.35}),extremespeed:F6.embiste(VEL,{ida:95,g:1.3,imp:1.25,n:36}),hyperfang:G6.muerde(HER,{g:1.15,imp:1.15}),megapunch:G6.pugno(HER,{pre:180,imp:1.55,n:40}),slam:F6.tajos([{rot:-.1,a0:-2.8,a1:1.3,r:1.7,ancho:.5}],HER),strength:G6.pugno(HER,{pre:200,imp:1.4}),crushclaw:G6.garra(HER,{n:3,ancho:.17,imp:1.05}),chipaway:G6.pugno(HER,{veces:2,imp:.9}),dizzypunch:G6.pugno(ARC,{imp:1.05}),facade:F6.embiste(LU,{ida:200,imp:1.2}),headbutt:G6.pugno(HER,{imp:1.15}),retaliate:G6.pugno(HER,{pre:220,imp:1.3}),secretpower:F6.embiste(ARC,{ida:200,imp:1.1}),slash:G6.garra(HER,{n:4,sep:.28,imp:1}),smellingsalts:G6.pugno(HER,{imp:.95}),hornattack:G6.pugno(HER,{imp:1}),stomp:G6.aplasta(HER,{imp:1.1}),covet:G6.pugno(COR,{imp:.9}),visegrip:F6.tajos(fauces(1.2),HER),cut:F6.tajos([{rot:-.6,a0:-1.8,a1:1.8,r:1.5,ancho:.3}],HER),rapidspin:combo(F6.embiste(VEL,{ida:200,imp:1}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VEL,v:q.v,d:140,dur:560,r:q.B[0].r*.7})),struggle:G6.pugno(HER,{imp:.9}),fakeout:G6.pugno(HER,{ida:100,imp:1.05}),falseswipe:F6.tajos([{rot:-.5,a0:-1.9,a1:1.8,r:1.6,ancho:.32}],HER),holdback:G6.pugno(HER,{imp:.8}),payday:combo(G6.tiro(DOR,{malla:[MCILI],mat:0,co:[1,.80,.25],n:8,s:.34,cada:55,vi:300,arco:.16,gira:16,imp:.42})),pound:G6.pugno(HER,{imp:.85,n:18}),quickattack:F6.embiste(VEL,{ida:110,g:.9,imp:.95}),scratch:G6.garra(HER,{n:3,sep:.26,imp:.8}),tackle:G6.pugno(HER,{imp:.95,n:20}),doublehit:G6.pugno(HER,{veces:2,imp:.85}),feint:F6.embiste(VEL,{ida:120,imp:.8}),tailslap:F6.tajos([0,1,2,3].map(i=>({rot:i%2?.4:-.4,a0:i%2?1.8:-1.8,a1:i%2?-1.7:1.7,r:1.4,d:i*140})),HER),populationbomb:G6.tiro(HER,{malla:[MOCT],mat:3,co:[1,.9,.62],n:12,s:.2,de:'alrededor',vi:130,cada:75,imp:.5,estela:0}),rage:G6.pugno(LU,{imp:.8}),spikecannon:G6.tiro(HER,dientes({co:[.95,.92,.8],n:5,s:.42,cada:110,vi:200,arco:.03,imp:.55})),cometpunch:G6.pugno(HER,{veces:5,entre:110,imp:.7,n:14}),furyswipes:G6.garra(HER,{n:3,sep:.24,veces:4,entre:150,imp:.7}),barrage:G6.tiro(HER,{malla:[MBOLA],mat:1,co:[.75,.62,.48],n:5,s:.32,cada:110,vi:260,arco:.2,imp:.5}),bind:G6.lianas(HER,{n:4,alto:.9,co:[.62,.50,.34],esp:0,imp:.7}),wrap:G6.lianas(HER,{n:4,alto:.9,co:[.70,.56,.40],esp:0,imp:.7}),constrict:G6.lianas(HER,{n:3,alto:.8,co:[.55,.42,.52],esp:0,imp:.6}),doubleslap:G6.pugno(HER,{veces:3,entre:150,imp:.75}),furyattack:G6.pugno(HER,{veces:4,entre:130,imp:.7}),bide:F6.estalla(HER,{r:1.6}),crushgrip:G6.pugno(HER,{pre:260,imp:1.7}),endeavor:G6.pugno(HER,{pre:180,imp:1.3}),flail:G6.pugno(HER,{veces:3,entre:150,imp:.9}),frustration:G6.pugno(LU,{imp:1.35}),return:G6.pugno(COR,{imp:1.35}),guillotine:F6.tajos(fauces(1.8,{im:1.6}),HER),horndrill:combo(F6.embiste(HER,{ida:220,pre:260,imp:1.9}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VEL,v:q.v,d:420,dur:760,r:q.B[0].r*.8})),naturalgift:F6.bolas(HI,{r:.5,imp:1.1}),present:G6.tiro(ARC,{malla:[MOCT],mat:3,co:[1,.35,.4],n:1,s:.6,arco:.5,vi:460,imp:1.1}),superfang:G6.muerde(HER,{g:1.2,imp:1.2}),veeveevolley:G6.pugno(COR,{veces:4,entre:150,imp:1.3}),breakneckblitz:combo(negro(0,1700,.35),F6.embiste(HER,{ida:180,pre:560,g:2,imp:2.4,n:54})),maxstrike:G6.pugno(HER,{pre:380,imp:2.2,n:54}),gmaxgoldrush:G6.tiro(DOR,{malla:[MCILI],mat:0,co:[1,.80,.25],n:22,s:.5,de:'cielo',cada:42,vi:300,gira:14,imp:.45,fu:1.6}),gmaxcuddle:G6.pugno(COR,{pre:360,imp:2}),gmaxreplenish:combo(G6.pugno(HER,{pre:360,imp:2}),(e,m,q)=>cura(q.c,q.A,{d:760,v:q.v})),
+ explosion:F6.estalla(FU,{r:3,pre:460}),selfdestruct:F6.estalla(FU,{r:2.6,pre:460}),pulverizingpancake:G6.aplasta(HER,{ida:620,imp:2.5,fu:2.8}),gigaimpact:F6.embiste(ML(pal('#5a2b8f','#b07bff','#ffd07a','#ffffff'),'dragon',[0,6],{estr:1}),{ida:220,pre:380,g:1.4,imp:1.5,n:50}),lastresort:F6.embiste(HER,{ida:200,pre:280,g:1.3,imp:1.8,n:44}),skullbash:F6.embiste(HER,{ida:200,g:1.2,imp:1.7,n:40}),doubleedge:F6.embiste(HER,{ida:200,g:1.3,imp:1.6,n:40}),headcharge:F6.embiste(TE,{ida:200,g:1.3,imp:1.6,n:40}),megakick:G6.pugno(HER,{pre:220,imp:1.8,n:46}),multiattack:G6.garra(ARC,{n:3,imp:1.4,veces:2}),thrash:G6.pugno(HER,{veces:5,entre:130,imp:1.15,n:18}),eggbomb:G6.tiro(HER,{malla:[MBOLA],mat:5,co:[.98,.95,.86],n:1,s:.8,arco:.45,vi:480,imp:.4,estela:0,luego:cada6((c,b,d,q)=>explota(c,b.P,b.r*1.1,{d:d-40,v:q.v,m:FU,F:b.F,cz:b.d}))}),hyperdrill:combo(F6.embiste(HER,{ida:190,g:1.1,imp:1.4}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VEL,v:q.v,d:140,dur:760,r:q.B[0].r*.7})),ragingbull:F6.embiste(HER,{ida:190,pre:240,g:1.2,imp:1.5}),rockclimb:F6.embiste(RC,{ida:230,imp:1.35}),takedown:F6.embiste(HER,{ida:200,imp:1.35}),bodyslam:G6.aplasta(HER,{imp:1.35}),extremespeed:F6.embiste(VEL,{ida:95,g:1.3,imp:1.25,n:36}),hyperfang:G6.muerde(HER,{g:1.15,imp:1.15}),megapunch:G6.pugno(HER,{pre:180,imp:1.55,n:40}),slam:F6.tajos([{rot:-.1,a0:-2.8,a1:1.3,r:1.7,ancho:.5}],HER),strength:G6.pugno(HER,{pre:200,imp:1.4}),crushclaw:G6.garra(HER,{n:3,ancho:.17,imp:1.05}),chipaway:G6.pugno(HER,{veces:2,imp:.9}),dizzypunch:G6.pugno(ARC,{imp:1.05}),facade:F6.embiste(LU,{ida:200,imp:1.2}),headbutt:G6.pugno(HER,{imp:1.15}),retaliate:G6.pugno(HER,{pre:220,imp:1.3}),secretpower:F6.embiste(ARC,{ida:200,imp:1.1}),slash:G6.garra(HER,{n:4,sep:.28,imp:1}),smellingsalts:G6.pugno(HER,{imp:.95}),hornattack:G6.pugno(HER,{imp:1}),stomp:G6.aplasta(HER,{imp:1.1}),covet:G6.pugno(COR,{imp:.9}),visegrip:F6.tajos(fauces(1.2),HER),cut:F6.tajos([{rot:-.6,a0:-1.8,a1:1.8,r:1.5,ancho:.3}],HER),rapidspin:combo(F6.embiste(VEL,{ida:200,imp:1}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VEL,v:q.v,d:140,dur:560,r:q.B[0].r*.7})),struggle:G6.pugno(HER,{imp:.9}),fakeout:G6.pugno(HER,{ida:100,imp:1.05}),falseswipe:F6.tajos([{rot:-.5,a0:-1.9,a1:1.8,r:1.6,ancho:.32}],HER),holdback:G6.pugno(HER,{imp:.8}),payday:combo(G6.tiro(DOR,{malla:[MCILI],mat:0,co:[1,.80,.25],n:8,s:.34,cada:55,vi:300,arco:.16,gira:16,imp:.42})),pound:G6.pugno(HER,{imp:.85,n:18}),quickattack:F6.embiste(VEL,{ida:110,g:.9,imp:.95}),scratch:G6.garra(HER,{n:3,sep:.26,imp:.8}),tackle:G6.pugno(HER,{imp:.95,n:20}),doublehit:G6.pugno(HER,{veces:2,imp:.85}),feint:F6.embiste(VEL,{ida:120,imp:.8}),tailslap:F6.tajos([0,1,2,3].map(i=>({rot:i%2?.4:-.4,a0:i%2?1.8:-1.8,a1:i%2?-1.7:1.7,r:1.4,d:i*140})),HER),populationbomb:G6.tiro(HER,{malla:[MOCT],mat:3,co:[1,.9,.62],n:12,s:.2,de:'alrededor',vi:130,cada:75,imp:.5,estela:0}),rage:G6.pugno(LU,{imp:.8}),spikecannon:G6.tiro(HER,dientes({co:[.95,.92,.8],n:5,s:.42,cada:110,vi:200,arco:.03,imp:.55})),cometpunch:G6.pugno(HER,{veces:5,entre:110,imp:.7,n:14}),furyswipes:G6.garra(HER,{n:3,sep:.24,veces:4,entre:150,imp:.7}),barrage:G6.tiro(HER,{malla:[MBOLA],mat:1,co:[.75,.62,.48],n:5,s:.32,cada:110,vi:260,arco:.2,imp:.5}),bind:G6.lianas(HER,{n:4,alto:.9,co:[.62,.50,.34],esp:0,imp:.7}),wrap:G6.lianas(HER,{n:4,alto:.9,co:[.70,.56,.40],esp:0,imp:.7}),constrict:G6.lianas(HER,{n:3,alto:.8,co:[.55,.42,.52],esp:0,imp:.6}),doubleslap:G6.pugno(HER,{veces:3,entre:150,imp:.75}),furyattack:G6.pugno(HER,{veces:4,entre:130,imp:.7}),bide:F6.estalla(HER,{r:1.6}),crushgrip:G6.pugno(HER,{pre:260,imp:1.7}),endeavor:G6.pugno(HER,{pre:180,imp:1.3}),flail:G6.pugno(HER,{veces:3,entre:150,imp:.9}),frustration:G6.pugno(LU,{imp:1.35}),return:G6.pugno(COR,{imp:1.35}),guillotine:F6.tajos(fauces(1.8,{im:1.6}),HER),horndrill:combo(F6.embiste(HER,{ida:220,pre:260,imp:1.9}),(e,m,q)=>remolinoL(q.c,q.B[0],{m:VEL,v:q.v,d:420,dur:760,r:q.B[0].r*.8})),naturalgift:F6.bolas(HI,{r:.5,imp:1.1}),present:G6.tiro(ARC,{malla:[MOCT],mat:3,co:[1,.35,.4],n:1,s:.6,arco:.5,vi:460,imp:1.1}),superfang:G6.muerde(HER,{g:1.2,imp:1.2}),veeveevolley:G6.pugno(COR,{veces:4,entre:150,imp:1.3}),breakneckblitz:combo(negro(0,1700,.35),F6.embiste(HER,{ida:180,pre:560,g:2,imp:2.4,n:54})),maxstrike:G6.pugno(HER,{pre:380,imp:2.2,n:54}),gmaxgoldrush:G6.tiro(DOR,{malla:[MCILI],mat:0,co:[1,.80,.25],n:22,s:.5,de:'cielo',cada:42,vi:300,gira:14,imp:.45,fu:1.6}),gmaxcuddle:G6.pugno(COR,{pre:360,imp:2}),gmaxreplenish:combo(G6.pugno(HER,{pre:360,imp:2}),(e,m,q)=>cura(q.c,q.A,{d:760,v:q.v})),
  // normal: energía y sonido
  hyperbeam:F6.chorro(ML(pal('#8f3a0b','#ff9b3a','#ffe6a0','#ffffff'),'oro',[0,6]),{g:2,imp:1.9,dur:1000}),bloodmoon:combo(negro(0,1500,.5),(e,m,q)=>astro(q.c,vs(q.A.P,[0,q.A.r*2.0,-.2]),q.A.r*.8,{v:q.v,dur:1000,m:SG}),F6.chorro(SG,{g:1.8,imp:1.8,dur:950})),boomburst:G6.ondas(HER,{n:9,g:1.6,imp:1.8,fu:2,cada:75,grueso:.075}),hypervoice:G6.ondas(HER,{n:7,g:1.25,imp:1.25,fu:1.3}),uproar:G6.ondas(LU,{n:7,g:1.1,imp:1.1}),echoedvoice:combo(G6.ondas(PS,{n:4,imp:.8}),(e,m,q)=>notas(PS)(e,m[0],m.slice(1),q)),round:combo(G6.ondas(ARC,{n:4,imp:.9}),(e,m,q)=>notas(ARC)(e,m[0],m.slice(1),q)),relicsong:combo(G6.ondas(PSM,{n:6,imp:1.1}),(e,m,q)=>notas(PSM)(e,m[0],m.slice(1),q)),snore:G6.ondas(MIE,{n:4,imp:.8}),sonicboom:G6.hoces(HER,{n:2,g:1.1,vi:200,imp:.75}),technoblast:F6.chorro(ML(PAL.azul,'azul',[0,6]),{g:1.6,imp:1.6,dur:900}),terablast:F6.chorro(ARC,{g:1.3,imp:1.3}),terastarstorm:combo(negro(0,1600,.4),G6.lluvia(ARC,{n:12,r:.3,cada:70,vi:260,imp:.95,fu:1.8,abre:1.3})),judgment:combo(negro(0,1700,.35),G6.lluvia(OL,{n:11,r:.36,cada:80,vi:260,imp:1.05,fu:1.7,abre:1.2})),revelationdance:combo(orbita(OR,{n:3}),F6.chorro(ARC,{g:1.3,imp:1.3})),razorwind:G6.hoces(VO,{n:4,g:1.3,imp:.8}),triattack:(e,m,q)=>{mueve(e,m[0]);const{c,bo,B,v}=q;B.forEach((b,i)=>{TRI.forEach((x,j)=>{const a=j/3*TAU,h=bola(c,{p:vs(bo.p,[0,Math.sin(a)*b.r*.7,Math.cos(a)*b.r*.4])},b,{m:x,d:140+j*90,v,r:b.r*.34,vi:380,arco:.06});golpe(c,vm(b.P,[Math.cos(a),Math.sin(a),0],b.r*.3),b.r*.85,x,{d:h-10,v,cz:b.d,F:b.F,n:16,dir:q.dir(b),onda:j===2})});recul(e,m[1+i],520,1.1,3)});c.mas({d:140,v,dur:380,f:(k,s)=>{const u=k**1.15,P=[0,1,2,3].map(j=>{const a=j/3*TAU;return vs(vl(bo.p,B[0].P,u),[0,Math.sin(a)*B[0].r*.7*(1-u*.6),Math.cos(a)*B[0].r*.4])});for(let j=0;j<3;j++)c.tira(vl2(P[j],P[j+1]),B[0].r*.03,.9,PAL.oro,j,TODO,1.4,0)}});e.wait(1400)},hiddenpower:F6.bolas(ARC,{n:7,r:.22,imp:.55,cada:75}),swift:G6.tiro(ML(PAL.oro,'oro',[6]),LAN({n:9,s:.42,cada:50,vi:300,arco:.12,imp:.42})),terrainpulse:G6.ondas(HI,{n:5,imp:1}),weatherball:F6.bolas(HER,{r:.55,imp:1.15,arco:.3}),spitup:F6.chorro(VN,{g:.9,imp:1}),trumpcard:G6.tiro(ARC,{malla:[MCILI],mat:3,co:[1,.5,.6],n:4,s:.5,cada:80,vi:260,imp:.6}),wringout:G6.lianas(HER,{n:5,alto:.9,co:[.5,.46,.7],esp:0,imp:1}),
  // normal: estado
@@ -754,18 +969,1149 @@ Object.assign(MOV,MOV2);
 // lo que no tenga coreografía propia (movimientos raros o futuros) sale de su tipo, su clase y sus marcas
 const auto6=(id,I)=>{const m=TIPOM[I.t]||NO,f=I.f,g=cl(.6+I.b/90,.7,2),i=cl(.65+I.b/140,.7,2);if(I.c==='s')return f.includes('h')?G6.cura(VI):I.g==='u'?G6.cambio(m,{aura:1}):I.g==='t'?G6.campo(m):f.includes('w')?G6.nube(m):G6.marca(m,{runa:1});if(I.c==='f')return f.includes('b')?G6.muerde(m,{imp:i}):f.includes('k')?F6.tajos(cort(.65),m):f.includes('p')?G6.pugno(m,{imp:i}):f.includes('c')?F6.embiste(m,{imp:i,g:.8+I.b/200}):G6.tiro(m,{...piedra(),n:6,s:.4,imp:i*.7});return f.includes('s')?G6.ondas(m,{imp:i}):f.includes('u')||f.includes('o')?F6.bolas(m,{r:.3+I.b/300,imp:i}):f.includes('v')?F6.remolino(m,{r:i}):I.g==='m'?F6.estalla(m,{r:i*1.2}):F6.chorro(m,{g,imp:i})};
 
+// ---- formas propias para los ataques que antes compartían rayo, columna o proyectil
+const P6x=pal,CIA=ML(PAL.agua,'frio',[18,0]),MET=ML(pal('#5a2b9c','#c48aff','#ffe0a8','#ffffff'),'dragon',[6,17]),VDE=ML(pal('#0b3a2a','#23d67a','#eaff9a','#ffffff'),'hierba',[0,6]),ROJ=ML(pal('#7a0f3a','#ff3b6b','#ffb0c8','#ffffff'),'rosa',[0,1]),AUR=[ML(pal('#2a8fd6','#6fffc9','#ffffff','#ffffff'),'frio',[2,6]),ML(pal('#8f3ac9','#ff8ae8','#ffe0fb','#ffffff'),'hada',[2,6]),ML(pal('#1d6ad0','#7ac8ff','#e8fbff','#ffffff'),'frio',[2,6])],SEN=[ML(pal('#8f1450','#ff4f9e','#ffc0dd','#ffffff'),'rosa',[2,0]),ML(pal('#1f7a14','#6fe04a','#e4ffb0','#ffffff'),'hierba',[2,0])],SOL=ML(PAL.oro,'oro',[6,0]);
+const hiela6=(n,al)=>cada6((c,b,d,q)=>brota(c,b,{d,v:q.v,n,alto:al,dur:700,...hielo()}));
+const HP=(r,m,o)=>F7.bola(r,m,{n:6,r:.2,imp:.55,cada:80,...o});
+Object.assign(MOV,{
+ // agua
+ hydrocannon:F7.rayo('converge',CIA,{g:1.7,imp:1.6,n:4,dur:950}),snipeshot:F7.rayo('laser',CIA,{g:1.1,imp:1}),chillingwater:F7.rayo('ondula',AG,{dos:0,gr:.2,imp:.8,on:10,am:.4}),scald:F7.rayo('aliento',CA,{g:.9,imp:1}),octazooka:F7.bola('recta',TI,{r:.5,vi:330,imp:1.2,crece:1}),waterpledge:F7.col('corro',AG,{n:5}),gmaxhydrosnipe:F7.rayo('laser',CIA,{g:2.4,imp:1.8,dur:760,d:420}),maxgeyser:F7.col('camino',AG,{r:1.2,dur:1200,n:5,imp:1.6}),gmaxcannonade:F7.col('corro',AG,{n:8,r:1.2,imp:1.5}),watergun:F7.rayo('pulsos',AG,{n:3,cada:70,g:.75,imp:.55}),soak:F7.col('cielo',AG,{r:.8,imp:.6}),
+ // fuego
+ flamethrower:F7.rayo('aliento',FU,{g:.95,imp:1.05,dur:860}),ember:F7.bola('curva',FU,{n:4,r:.17,imp:.5,cada:70,vi:380}),blueflare:F7.rayo('converge',AZ,{n:3,g:1.6,imp:1.7,dur:900}),mysticalfire:F7.rayo('trenza',FA,{n:3,imp:1}),torchsong:mas(anillos(FU),F7.rayo('ondula',FU,{imp:1.1,on:12})),armorcannon:F7.rayo('doble',FU,{g:2.2,cada:140,imp:1.4,igual:1}),incinerate:F7.bola('bota',FU,{r:.42,vi:560,imp:1.15}),willowisp:F7.bola('abre',FA,{n:5,r:.2,vi:720,cada:40,imp:.5}),pyroball:F7.bola('rueda',FU,{r:.8,vi:460,imp:1.7,cola:900}),firepledge:F7.col('corro',FU,{n:5}),burningjealousy:F7.col('helice',RS,{imp:1}),gmaxwildfire:F7.col('camino',FU,{n:7,cada:70,r:1.3,imp:1.6,dur:1200}),maxflare:F7.col('cielo',FU,{r:1.2,imp:1.8,dur:1000}),polarflare:F7.rayo('aurora',ICF,{ms:[AUR[0],ML(PAL.fuego,'fuego',[1]),AUR[2]],imp:1.2}),fusionflare:F7.bola('sube',FU,{r:1.1,vi:760,imp:2,carga:420,crece:1}),sacredfire:mas(F7.rayo('trenza',OR,{n:4,imp:1.3}),(e,m,q)=>q.B[0].no||columna(q.c,q.B[0],{m:OR,v:q.v,d:620,r:q.B[0].r*.8,dur:800})),
+ // eléctrico
+ shockwave:F7.rayo('ondula',RA,{imp:.95,gr:.16,on:16}),chargebeam:F7.rayo('laser',RY,{g:1.2,imp:.9}),electroshot:F7.rayo('taladro',RA,{g:1.3,imp:1.6,dur:900}),buzzybuzz:F7.col('helice',RY,{n:3,imp:1}),thunderclap:F7.col('cielo',RY,{r:.6,d:150,dur:560,imp:1.2}),electroball:F7.bola('espiral',RY,{r:.55,imp:1.25,vi:460}),voltswitch:F7.bola('bumer',RY,{r:.45,vi:820,imp:1}),maxlightning:F7.col('cielo',RY,{r:1.3,imp:1.8,dur:1000}),gmaxvoltcrash:F7.col('corro',RY,{n:7,r:1.3,imp:1.6}),gmaxstunshock:F7.col('camino',RV,{n:6,r:1.2,imp:1.5}),pikapapow:mas(F7.bola('abre',RY,{n:6,r:.3,vi:560,cada:60,imp:.9}),(e,m,q)=>estr6(q.c,q.A.P,q.A.r*1.2,OL,0,q.v)),
+ // planta
+ solarbeam:mas((e,m,q)=>q.c.emi({v:q.v,forma:6,P:PAL.oro,p:vs(q.A.P,[0,1.5,0]),e:[.9,.3,.6],n:150,at:q.bo.p,ven:420,vida:[260,460],r:[.01,.03],en:.2,fin:.9}),F7.rayo('converge',SOL,{n:3,g:1.8,imp:1.7,dur:950,carga:560})),chloroblast:F7.rayo('aliento',HI,{g:1.5,imp:1.8,dur:950}),energyball:F7.bola('recta',HI,{r:.7,imp:1.4,crece:1,vi:400}),grasspledge:F7.col('corro',HI,{n:5}),syrupbomb:F7.bola('sube',MI,{r:.55,vi:700,imp:1.25}),matchagotcha:F7.rayo('aliento',TEC,{g:1,imp:1.1}),gmaxsweetness:mas(F7.col('corro',PET,{n:7}),(e,m,q)=>cura(q.c,q.A,{d:700,v:q.v})),gmaxtartness:G6.tiro(AI,{malla:[MBOLA],mat:5,co:[.66,.86,.12],n:7,s:.6,de:'cielo',cada:85,vi:300,imp:1,fu:1.5}),
+ // hielo
+ icebeam:F7.rayo('laser',IC,{g:1.6,imp:1.2,dur:640,luego:hiela6(8,.6)}),aurorabeam:F7.rayo('aurora',IC,{ms:AUR,imp:.95}),frostbreath:F7.rayo('aliento',NI,{g:1,imp:1.05}),powdersnow:F7.rayo('aliento',NI,{g:.7,imp:.7,dur:560}),
+ // psíquico
+ psybeam:F7.rayo('ondula',PS,{imp:.95}),freezingglare:mas((e,m,q)=>ojos(PS)(e,m[0],m.slice(1),q),F7.rayo('doble',PS,{g:.8,cada:60,d:260,imp:1.1})),photongeyser:F7.col('cielo',BLA,{r:1.05,imp:1.7,dur:950}),luminacrash:F7.col('corro',BLA,{n:6,imp:1.2,cada:55}),glitzyglow:F7.col('helice',ARC,{n:3,imp:1.1,ms:[ARC,PS,HA]}),psyshock:F7.bola('abre',PSM,{n:6,r:.24,cada:30,vi:420,imp:.75}),psystrike:mas(F7.bola('rodea',PSM,{n:5,r:.32,vi:640,cada:80,imp:1.05}),(e,m,q)=>q.B.forEach(b=>runa(q.c,b,{d:200,v:q.v,m:PSM}))),storedpower:F7.bola('sube',PS,{n:5,r:.28,vi:620,cada:95,imp:.8}),mysticalpower:F7.bola('espiral',PS,{r:.6,vi:520,imp:1.25}),mistball:F7.bola('recta',ML(PAL.hada,'hada',[8,2]),{r:.85,vi:560,crece:1,imp:1.55}),eeriespell:F7.bola('zigzag',ESP,{n:3,r:.38,vi:520,cada:130,imp:.95}),maxmindstorm:F7.col('camino',PS,{n:6,r:1.2,imp:1.7}),
+ // dragón
+ dragonbreath:F7.rayo('aliento',DRF,{g:.9,imp:.95}),ficklebeam:F7.rayo('barrido',ROJ,{imp:1}),dragonenergy:F7.rayo('converge',DR,{n:5,g:1.9,imp:1.9,dur:1000}),dynamaxcannon:F7.rayo('laser',ROJ,{g:3,imp:1.9,dur:820,d:460}),nihillight:F7.col('corro',VDE,{n:8,r:1.2,imp:1.8,cada:50}),coreenforcer:F7.rayo('barrido',VDE,{g:1.6,imp:1.5,dur:900}),dragonrage:F7.bola('bota',DRF,{r:.5,vi:600,imp:1.05}),dragonpulse:F7.rayo('trenza',DR,{n:2,gr:.2,vueltas:7,imp:1.2}),gmaxdepletion:mas(negro(0,1500,.4),F7.col('helice',DR,{n:4,imp:1.7,gr:.2,dur:1300})),
+ // siniestro
+ nightshade:mas(negro(0,1100,.45),F7.rayo('aurora',SI,{imp:1})),baddybad:F7.rayo('pulsos',SI,{n:5,cada:95,g:1.2,imp:.9}),fierywrath:mas(negro(0,1300,.4),F7.col('camino',SIF,{n:6,r:1,imp:1.3})),gmaxsnooze:mas(negro(0,1500,.5),F7.col('corro',SI,{n:7,r:1.2,imp:1.5})),maxdarkness:mas(negro(0,1500,.55),F7.col('cielo',SI,{r:1.3,imp:1.8,dur:1000})),
+ // fantasma
+ moongeistbeam:mas(negro(0,1500,.45),(e,m,q)=>astro(q.c,vs(q.A.P,[0,q.A.r*2,-.2]),q.A.r*.7,{v:q.v,dur:1000,m:MOR}),F7.rayo('trenza',ESP,{n:4,gr:.2,imp:1.6,d:360,dur:900})),bittermalice:F7.rayo('aliento',ESF,{g:.95,imp:1.05,luego:cada6((c,b,d,q)=>chis(c,b.P,b.r,IC,[3,5],{d,v:q.v}))}),lastrespects:mas(negro(0,1300,.4),F7.col('corro',ESF,{n:9,cada:45,imp:1.2})),maxphantasm:mas(negro(0,1500,.5),F7.col('camino',ESF,{n:7,r:1.3,imp:1.7})),infernalparade:F7.bola('curva',ESF,{n:7,r:.24,vi:620,cada:75,imp:.7}),hex:F7.bola('rodea',ESF,{n:4,r:.26,vi:760,cada:95,imp:.8}),confuseray:F7.bola('zigzag',ESF,{n:3,r:.22,vi:760,cada:150,imp:.4}),shadowball:F7.bola('recta',ESP,{r:.8,vi:430,crece:1,imp:1.5}),
+ // hada
+ fleurcannon:F7.rayo('converge',PET,{n:6,g:1.8,imp:1.8,dur:950}),strangesteam:F7.rayo('aliento',HAF,{g:1.15,imp:1.15,luego:cada6((c,b,d,q)=>nube(c,b.P,b.r,{d,v:q.v,m:HA,op:.5,cz:b.d}))}),naturesmadness:F7.col('cielo',HA,{r:1.05,imp:1.4}),gmaxfinale:mas(F7.col('corro',HA,{n:8,r:1.2,imp:1.6}),(e,m,q)=>cura(q.c,q.A,{d:760,v:q.v})),
+ // acero, bicho, veneno, roca
+ steelbeam:F7.rayo('converge',AE,{n:4,g:2.1,imp:2,dur:1000}),mirrorshot:F7.rayo('doble',BLA,{g:1,imp:.9}),gmaxmeltdown:F7.col('corro',MA(PAL.acero,{dens:1}),{n:7,r:1.25,imp:1.6}),signalbeam:F7.rayo('ondula',BI,{ms:SEN,gr:.16,on:18,imp:1}),maxflutterby:F7.col('helice',BI,{n:4,imp:1.7,gr:.18,dur:1200}),pollenpuff:F7.bola('bota',ABU,{r:.6,vi:620,imp:1.25}),acid:F7.rayo('pulsos',AI,{n:3,cada:90,g:.8,imp:.6}),acidspray:F7.rayo('aliento',AI,{g:.7,imp:.85,dur:600}),venoshock:F7.rayo('pulsos',VE,{n:5,cada:70,g:1,imp:.7}),belch:F7.rayo('aliento',VE,{g:.95,imp:1.5,dur:820}),shellsidearm:F7.rayo('taladro',VN,{g:.9,imp:1.1}),sludgebomb:F7.bola('sube',VE,{n:3,r:.42,vi:640,cada:120,imp:.95}),maxooze:F7.col('camino',VE,{n:5,r:1.25,imp:1.6}),meteorbeam:F7.rayo('converge',MET,{n:5,g:1.9,imp:1.8,carga:520,dur:950}),
+ // normal, volador, tierra, lucha
+ technoblast:F7.rayo('pulsos',ML(PAL.azul,'azul',[0,6]),{n:3,cada:170,g:2,imp:1.3,igual:1}),terablast:F7.rayo('trenza',ARC,{n:4,ms:[ARC,HA,ML(PAL.vida,'hierba',[6]),PSM],gr:.17,imp:1.35}),bloodmoon:mas(negro(0,1500,.5),(e,m,q)=>astro(q.c,vs(q.A.P,[0,q.A.r*2,-.2]),q.A.r*.8,{v:q.v,dur:1000,m:SG}),F7.rayo('laser',SG,{g:2.8,imp:1.8,dur:820,d:480})),weatherball:F7.bola('sube',HER,{r:.6,vi:760,imp:1.2,crece:1}),spitup:F7.rayo('pulsos',VN,{n:3,cada:140,g:1.5,imp:1}),revelationdance:mas(orbita(OR,{n:3}),F7.rayo('trenza',ARC,{n:3,ms:[HA,OL,PSM],imp:1.3})),aeroblast:F7.rayo('taladro',VO,{g:1.6,imp:1.7,dur:950}),oblivionwing:F7.rayo('aliento',SG,{g:1.1,imp:1.3,luego:(e,t,ns,q,d)=>drena(q.c,q.B[0],q.A,{d:d-120,v:q.v,m:SG})}),earthpower:F7.col('camino',LA,{n:5,r:.95,imp:1.2}),mudbomb:F7.bola('bota',LO,{r:.55,vi:620,imp:1.2}),mudshot:F7.bola('recta',LO,{n:4,r:.22,vi:240,cada:85,imp:.6}),aurasphere:F7.bola('curva',ML(PAL.azul,'azul',[1,6]),{r:.6,vi:440,imp:1.4}),
+ // poder oculto: cada tipo vuela a su manera
+ hiddenpowerfire:HP('curva',FU),hiddenpowerwater:HP('bota',AG,{n:4,vi:560}),hiddenpowerelectric:HP('zigzag',RY,{n:5}),hiddenpowergrass:HP('abre',HI,{n:7,cada:35}),hiddenpowerice:HP('recta',IC,{n:8,cada:55,vi:300}),hiddenpowerfighting:HP('recta',LU,{n:3,r:.34,cada:150,imp:.8}),hiddenpowerpoison:HP('sube',VE,{n:4,vi:640}),hiddenpowerground:HP('rueda',TE,{n:4,r:.3,cada:110}),hiddenpowerflying:HP('espiral',VO,{n:5,vi:360}),hiddenpowerpsychic:HP('rodea',PS,{n:5,vi:700}),hiddenpowerbug:HP('zigzag',BI,{n:7,r:.15,cada:55,vi:520}),hiddenpowerrock:HP('bota',RC,{n:5,r:.26,vi:520}),hiddenpowerghost:HP('rodea',ESF,{n:3,r:.28,cada:140,vi:820}),hiddenpowerdragon:HP('espiral',DR,{n:3,r:.32,cada:130}),hiddenpowerdark:HP('curva',SI,{n:5,r:.24,cada:100}),hiddenpowersteel:HP('abre',AE,{n:5,r:.22,cada:20,vi:380})});
+S6.destA=S6.dest;Object.assign(MATS,{HER,BLA,MIE,HUM,MOR,ARC,PSM,PET,COR,TEC,DOR,ENG,VEL,EXP});
+for(const m of Object.values(MATS))m.part??=pt6(m);
+
+// ---- guion de cada ataque: gesto, sellos y tiempos
+lee6(`
+tackle polv chis dobla | 298 . 55 376 | 2
+pound chis aplas | 260 . 45 382 | 11
+scratch raja sacude | 171 90,90 30 420 | 9
+cut rayo raja | 268 . 70 480 | 8
+slam martillo aplas polvo | 502 . 100 368 | 6
+stomp picado griet@TE hunde polv | 584 . 110 348 | 5
+headbutt cabeza estr dobla | 558 . 95 500 | 1
+hornattack cabeza polv cono | 498 . 80 518 | 3
+furyattack temblon chis sacude | 280 150,130,110,90 40 420 | 2
+horndrill gira gir cono lejos | 852 . 170 800 | 4
+bodyslam salto onda3 aplas polvo temb | 600 . 140 660 | 5
+wrap rodea vort@HER espir@HER hunde | 484 . 60 904 | 11
+bind gira jaula@TE hunde sacude | 500 . 60 700 | 7
+takedown retro polv polv lejos rebot | 688 . 120 428 | 3
+thrash temblon humo sacude temb | 300 170,90,210,80,60 60 560 | 11
+doubleedge retro aur cono vuela rebot | 732 . 160 760 | 0
+tailslap gira raja sacude | 240 170,120,170,90 50 430 | 9
+megapunch retro aur nova lejos | 680 . 150 640 | 4
+megakick salto dest onda3 vuela | 760 . 180 740 | 6
+cometpunch zigzag estr | 210 85,85,85,60 40 400 | 2
+payday mone cule mone | 300 60,60,60,60 30 600 | 9
+visegrip baja implo aplas | 472 . 90 412 | 8
+guillotine baja oscu negro hunde implo | 1050 . 240 760 | 8
+razorwind alza gir espir | 520 140,120,100 40 560 | 7
+doubleslap latiga chis dobla | 200 190,130,90 25 380 | 11
+quickattack rayo lin dobla | 152 . 45 408 | 8
+extremespeed rayo lin@OL cono lejos | 95 . 90 520 | 3
+skullbash cabeza aro cono vuela rebot | 880 . 170 720 | 0
+hyperfang salto humo aplas | 524 . 130 904 | 1
+superfang baja dest raja hunde | 560 . 150 560 | 4
+slash zigzag chis dobla | 194 . 85 518 | 9
+crushclaw martillo griet aplas | 420 . 105 540 | 6
+furyswipes rodea chis | 220 130,100,150,70 35 400 | 11
+falseswipe rayo oscu brill | 436 . 130 420 | 10
+struggle temblon polvo rebot | 552 . 50 400 | 11
+strength retro polv griet lejos | 800 . 135 418 | 6
+swift voltea brill | 330 45,45,45,45,45 30 560 | 7
+sonicboom vibra aro2 | 230 95 40 420 | 9
+triattack orb pix nova | 560 120,110 80 700 | 7
+hyperbeam planta abs nova@OL temb | 980 260 150 1050 | 4
+gigaimpact picado aur estal temb vuela | 1020 . 220 980 | 5
+explosion infla abs estal onda3 humo | 1150 130 200 1150 | 10
+selfdestruct infla gir estal humo negro | 860 100 170 1000 | 10
+boomburst vibra aro onda3 nova sacude | 640 70,70,70 90 820 | 7
+hypervoice vibra aro2 sacude notas | 462 110 60 544 | 2
+uproar vibra zig sacude notas | 246 80,80 40 752 | 11
+echoedvoice alza aro2 notas | 390 220 40 652 | 10
+round voltea notas@ARC onda3 | 386 160 45 380 | 7
+snore quieto humo@MIE notas@MIE | 700 . 60 560 | 10
+relicsong voltea run@PSM notas flor | 620 180 60 1060 | 7
+technoblast planta hex pix | 690 210 110 760 | 4
+terablast alza sat hex brill | 740 200 110 780 | 0
+terastarstorm alza run@ARC pix estal brill | 980 70,70,70,70,70,70 130 980 | 5
+judgment alza col@OL cielo@OL brill | 900 75,75,75,75,75,75 120 940 | 5
+multiattack zigzag hex pix | 442 180 90 560 | 9
+revelationdance voltea orb flor brill | 610 170 80 720 | 7
+weatherball alza abs nova vapor | 592 . 90 380 | 5
+terrainpulse planta cam onda3 | 640 130 60 352 | 6
+spitup infla vap humo gota | 560 150 70 628 | 1
+bloodmoon alza som@SG negro@SG temb | 1040 240 160 980 | 6
+prismaticlaser planta run@ARC pix hex | 960 130 140 960 | 4
+rapidspin rodar gir espir | 362 . 45 376 | 7
+hyperdrill gira gir cono espir | 520 90 100 754 | 9
+headcharge retro polv polvo vuela rebot | 650 . 150 690 | 6
+ragingbull temblon polv griet lejos | 752 . 145 708 | 11
+lastresort retro abs estr nova vuela | 930 . 190 830 | 4
+facade temblon arc@LU cono | 672 . 110 348 | 2
+retaliate retro aur@SG raja lejos | 654 . 140 388 | 3
+endeavor temblon vap estr | 540 . 90 560 | 11
+flail temblon polv sacude | 260 210,90,140 30 460 | 11
+frustration temblon humo@SG aplas | 504 . 115 404 | 1
+return salto coraz vuela | 470 . 105 494 | 2
+crushgrip martillo implo aplas temb | 780 . 190 680 | 8
+wringout baja implo gota hunde | 754 120,120 60 592 | 11
+dizzypunch gira brill trompo | 420 . 95 832 | 9
+smellingsalts latiga zig sacude | 236 . 70 500 | 8
+covet zigzag coraz mone | 476 . 50 384 | 2
+secretpower sombra som hex | 460 . 80 684 | 10
+chipaway retro chis | 310 260 55 450 | 3
+doublehit gira estr | 280 230 60 470 | 9
+furycutter zigzag chis@BI | 210 . 40 380 | 8
+fakeout rayo dest estr sacude | 100 . 170 508 | 8
+feint sombra cono | 170 . 60 390 | 10
+holdback rayo oscu | 456 . 25 360 | 11
+rage temblon arc@SG humo@SG | 370 . 75 422 | 1
+bide infla abs@SG nova temb | 940 . 180 720 | 4
+barrage alza polvo | 260 125,105,140,95 25 440 | 7
+eggbomb alza humo onda3 | 620 60 110 640 | 5
+spikecannon cule cono | 240 90,90,90,90 40 440 | 9
+present voltea pix@ARC brill | 608 . 70 556 | 7
+naturalgift voltea cae4 pomp@HI | 650 . 60 350 | 7
+trumpcard latiga pix hex | 420 95,95,95 50 560 | 10
+constrict baja gota sacude | 340 . 30 568 | 11
+populationbomb zigzag cono | 200 62,62,62,62,62,62,62,62,62 90 480 | 2
+veeveevolley zigzag coraz estr brill | 340 140,140,110 120 720 | 0
+rockclimb cabeza sat@RC griet | 510 . 120 752 | 6
+hiddenpower orb brill | 450 55,55,55,55,55 40 560 | 7
+maxstrike picado aur@DOR estal onda3 temb vuela | 900 . 210 980 | 5
+breakneckblitz retro lin aur@OL estal cono vuela temb | 1200 . 260 1100 | 0
+pulverizingpancake picado col@OL griet aplas onda3 temb | 1350 . 300 1200 | 5
+gmaxgoldrush alza col@OL mone brill | 700 48,48,48,48,48,48,48 60 1000 | 7
+gmaxcuddle salto coraz flor aplas brill | 860 . 160 1000 | 2
+gmaxreplenish retro abs nova cae4 curaA | 880 . 150 1050 | 10
+machpunch rayo lin@LU nova | 110 . 95 640 | 8
+bulletpunch rayo dest chis | 100 70,70 85 380 | 9
+karatechop martillo raja dobla | 298 . 100 516 | 8
+doublekick salto chis | 250 240 65 430 | 3
+triplekick gira cono | 240 215,190 85 470 | 9
+tripleaxel gira gir@NI escar | 320 300,260 110 620 | 7
+jumpkick salto cono lejos | 508 . 125 492 | 6
+highjumpkick picado estr vuela temb | 760 . 175 640 | 5
+rollingkick gira espir dobla | 422 . 80 480 | 7
+submission rodea polvo trompo rebot | 480 180,160 90 560 | 11
+lowkick baja polv trompo | 204 . 85 394 | 6
+lowsweep baja raja polvo cae | 318 . 75 560 | 6
+seismictoss picado som@LU griet hunde onda3 | 1120 . 210 760 | 5
+counter sombra abs@LU cono vuela | 900 . 165 620 | 10
+reversal temblon arc@LU nova lejos | 802 . 130 484 | 11
+vitalthrow baja onda3 vuela | 732 . 110 532 | 7
+crosschop salto estr aplas | 520 60 145 580 | 4
+dynamicpunch retro abs@LU estal trompo | 890 . 195 760 | 0
+rocksmash martillo pix@RC polvo | 384 . 90 662 | 1
+brickbreak martillo hex raja | 432 . 120 394 | 8
+revenge temblon som@LU cruz lejos | 780 . 140 560 | 3
+superpower retro aur griet vuela | 830 . 180 690 | 6
+armthrust zigzag chis dobla | 190 105,95,120,80 35 390 | 2
+skyuppercut gancho polv pilar vuela | 428 . 130 640 | 6
+hammerarm martillo onda3 aplas | 620 . 160 570 | 5
+closecombat rayo cruz estr cono lejos | 260 105,95,85,75,65,55 190 640 | 0
+forcepalm retro dest aro2 lejos | 444 . 150 462 | 8
+drainpunch gancho nova curaA | 388 . 100 780 | 1
+focuspunch retro abs nova@OL estr vuela temb | 1380 . 280 820 | 4
+aurasphere planta abs aro2 brill | 500 . 85 620 | 9
+focusblast infla abs griet@LU nova temb | 1080 . 170 840 | 4
+vacuumwave rayo lin espir | 172 . 40 524 | 3
+circlethrow rodea espir vuela | 592 . 95 640 | 7
+stormthrow baja gir onda3 trompo | 490 . 125 590 | 11
+finalgambit temblon aur@SG estal humo rebot | 1000 . 220 900 | 10
+sacredsword salto run@OL cruz@OL brill | 560 . 135 640 | 5
+secretsword alza dest raja flor@AZ | 640 . 125 690 | 9
+flyingpress picado cae8 aplas onda3 | 820 . 165 700 | 5
+poweruppunch gancho estr subeA | 340 . 75 720 | 2
+bodypress salto hex@AE aplas griet | 660 . 155 600 | 5
+axekick picado raja hunde polvo | 700 . 150 580 | 6
+wakeupslap latiga dest@OL zig sacude | 296 . 80 422 | 8
+thunderouskick gancho arc@RY zig lejos | 440 . 130 600 | 3
+triplearrows cule dest cono | 370 170,150 105 580 | 9
+collisioncourse picado aur@FU griet estal vuela | 860 . 200 780 | 0
+meteorassault retro col@OL cono vuela temb | 960 . 210 840 | 4
+combattorque rayo polv@LU cono lejos | 420 . 140 668 | 3
+upperhand rayo dest aro2 dobla | 130 . 125 458 | 8
+alloutpummeling rayo aur estr estal vuela temb | 520 110,100,95,90,85,80,75,70,65,60 230 1100 | 0
+maxknuckle retro abs pilar estal vuela temb | 980 . 230 960 | 4
+gmaxchistrike sombra aur@LU run@OL nova cruz vuela | 940 . 260 1020 | 10
+wingattack rodea cae8 dobla | 276 . 65 644 | 7
+gust latiga gir | 380 200,180 30 620 | 7
+fly picado cono cae8 aplas | 716 . 140 620 | 5
+peck cabeza chis | 158 . 50 504 | 8
+drillpeck gira gir cono | 410 80 95 376 | 9
+aerialace sombra lin raja | 210 . 90 450 | 3
+airslash voltea raja dobla | 420 170 70 560 | 9
+aircutter latiga lin | 340 80,80,80,80 35 520 | 2
+hurricane alza gir espir vuela temb | 720 260,220 60 980 | 7
+bravebird picado aur@AZ cono cae8 vuela rebot | 880 . 190 760 | 5
+acrobatics salto espir | 260 210 75 500 | 11
+pluck zigzag cae8 mone | 118 . 45 374 | 2
+bounce salto onda3 vuela | 680 . 115 600 | 5
+skyattack picado aur@OL estr cae8 vuela temb | 1180 . 230 820 | 0
+aeroblast infla abs aro2 cono cae8 | 860 230 130 860 | 4
+skydrop picado polvo hunde | 980 . 170 688 | 6
+dualwingbeat rodea cae8 | 290 260 70 540 | 9
+oblivionwing alza som@SG negro@SG curaA | 800 220 90 980 | 6
+beakblast retro vap abs@FU estal cae8 | 840 . 160 700 | 1
+floatyfall salto cae8 aplas pomp@VO | 736 . 90 650 | 5
+dragonascent picado aur estr griet vuela temb | 1240 . 260 960 | 5
+bleakwindstorm alza gir escar vuela | 680 230,210 60 900 | 7
+chatter vibra notas@ARC zig sacude | 360 90 40 540 | 11
+supersonicskystrike picado lin aur@AZ griet estal vuela temb | 1420 . 290 1080 | 5
+maxairstream alza gir col@VO espir vuela cae8 | 900 230,210 80 1060 | 7
+gmaxwindrage alza lin gir cruz@VO vuela | 780 70,70,70,70,70,70 90 1000 | 3
+`);
+lee6(`
+absorb quieto abs@HI hunde | 420 . 40 860 | 1
+megadrain vibra orb@HI dobla | 480 160 50 996 | 7
+gigadrain alza run@HI sacude | 528 140,140 70 980 | 6
+branchpoke latiga chis | 270 80 40 440 | 9
+vinewhip latiga raja | 330 210 55 480 | 2
+powerwhip retro polv onda3 lejos | 610 . 165 640 | 5
+bulletseed cule chis | 190 72,72,72,72,72,72,72,72 45 380 | 9
+razorleaf voltea cae4 | 260 40,40,40,40,40,40,40,40,40,40 35 520 | 2
+leafage voltea hoj brill@HI | 310 70,70,70,70,70 30 460 | 8
+magicalleaf alza brill | 520 55,55,55,55,55,55,55,55 50 640 | 7
+leafblade sombra cruz@HI dest cae4 | 360 130 120 560 | 3
+leafstorm alza gir espir cae4 vuela temb | 680 . 130 1020 | 7
+leaftornado voltea gir cae4 | 430 160,150 40 680 | 7
+petalblizzard voltea espir cae9 | 590 170,170 60 880 | 10
+petaldance voltea gir@PET flor cae9 | 510 190,150 70 840 | 7
+seedbomb cule humo orla@HI | 460 95,95,95,95 95 580 | 5
+seedflare infla abs@HI nova flor cae4 vuela | 900 120 180 960 | 10
+solarbeam alza col@OL nova@OL vuela temb | 1080 280 170 980 | 4
+solarblade alza col@OL pilar@OL griet temb | 892 . 210 840 | 6
+chloroblast infla vap abs lluev rebot | 820 190,170 140 880 | 0
+energyball planta orb nova cae4 | 540 . 105 524 | 9
+frenzyplant planta griet@TE temb vuela | 960 . 170 1200 | 6
+grassknot quieto cae hunde | 380 . 90 728 | 5
+grasspledge planta col cae4 | 510 150 80 748 | 11
+grassyglide baja cam cae4 dobla | 230 . 65 460 | 3
+trailblaze zigzag cam subeA@VO | 268 . 60 728 | 9
+gravapple alza lluev@SG humo | 560 85,85,85 90 560 | 5
+appleacid cule gota@AI moja@AI | 440 75,75 70 620 | 1
+syrupbomb infla gota@MI hunde | 590 . 100 700 | 8
+hornleech cabeza cono@HI curaA | 326 . 95 868 | 3
+ivycudgel martillo pilar cae4 aplas | 600 . 160 844 | 0
+woodhammer picado polvo aplas rebot temb | 812 . 190 760 | 5
+drumbeating vibra onda3 cam sacude | 470 120,120 60 780 | 11
+flowertrick latiga pix@PET flor cae9 | 640 120,120 130 640 | 4
+matchagotcha infla vap vapor curaA | 620 200,180 60 860 | 1
+needlearm martillo puas sacude | 382 . 85 356 | 6
+tropkick gira espir@PET cae9 | 304 . 90 704 | 7
+snaptrap quieto dest temb hunde | 480 . 140 704 | 8
+sappyseed cule cae9 curaA | 520 60,60,60,60 60 860 | 2
+bloomdoom alza run@PET flor cae9 estal@PET vuela temb | 1300 200,200 220 1250 | 5
+maxovergrowth planta cam griet cae4 temb vuela | 1000 . 180 1250 | 6
+gmaxvinelash latiga polv raja temb lejos | 760 180,150 170 820 | 11
+gmaxdrumsolo vibra onda3 griet temb sacude | 720 95,95,95,95,95 150 1048 | 7
+gmaxsweetness voltea cae9 coraz | 740 180 70 1150 | 10
+gmaxtartness alza vapor moja@AI | 780 80,80,80,80,80 90 980 | 5
+accelerock rayo polv pix@RC | 130 . 75 410 | 8
+ancientpower alza sat@RC pix subeA@RC | 640 38,38,38,38,38,38 80 720 | 7
+diamondstorm alza hex lluev brill | 720 50,50,50,50,50,50,50,50,50,50 80 760 | 5
+headsmash retro sat@RC aur@RC estal@TE lejos rebot temb | 1060 . 250 948 | 0
+meteorbeam alza col@DR sat@RC cono vuela temb | 1120 300 160 980 | 4
+mightycleave salto griet polvo aplas | 510 . 150 764 | 6
+powergem quieto orb brill | 480 42,42,42,42,42,42 60 560 | 10
+rockblast cule pix@RC | 250 118,105,130,95 55 460 | 9
+rockslide alza polvo temb hunde | 560 80,60,90,55,75,60,80,50,60 90 640 | 5
+rockthrow cule pix@RC | 340 90,120 45 430 | 2
+rocktomb planta jaula@RC polvo hunde | 480 90,90,90,90,90 120 900 | 11
+rockwrecker martillo abs@RC griet estal@TE vuela temb | 1240 . 270 960 | 4
+rollout rodar polv polvo dobla | 588 . 70 376 | 3
+saltcure latiga brill@NI nebla@NI | 370 55,55,55,55 60 640 | 9
+smackdown martillo lin hunde polvo | 246 . 130 520 | 8
+splinteredstormshards alza sat@RC pix griet temb lejos | 1180 36,36,36,36,36,36,36,36,36,36,36 240 1150 | 7
+stoneaxe martillo pix@RC dobla | 440 . 135 700 | 0
+stoneedge planta cam polvo vuela temb | 652 . 190 860 | 6
+paleowave alza polv moja@LO bajaB@TE | 760 . 120 856 | 1
+continentalcrush alza sat@RC griet onda3 aplas temb | 1480 . 320 1350 | 5
+maxrockfall alza sat@RC griet polvo temb | 900 190,170 200 1000 | 10
+gmaxvolcalith alza sat@RC arde brasa temb | 940 70,70,70,70,70,70,70 120 1100 | 5
+acid infla pomp gota | 300 80,80 30 560 | 9
+acidspray infla vap moja@AI | 360 140,120 35 640 | 1
+barbbarrage cule gota sacude | 280 46,46,46,46,46,46,46,46,46 60 480 | 2
+belch infla vap@VN humo@VN temb lejos | 940 160,140 150 880 | 4
+clearsmog quieto vapor | 430 . 30 860 | 10
+crosspoison zigzag gota dobla | 300 110 95 520 | 3
+direclaw sombra negro@VN sacude | 340 . 110 752 | 9
+gunkshot martillo abs@VN orla@VE pomp vuela | 780 . 190 828 | 0
+malignantchain alza som@VN negro@VN sacude temb | 820 . 140 1098 | 6
+mortalspin gira gir@VN pomp | 290 . 50 764 | 7
+noxioustorque rayo vap@VN orla@VE lejos | 430 . 145 708 | 3
+poisonfang baja negro@VN dobla | 286 . 105 828 | 1
+poisonjab gancho puas@VN gota | 310 . 100 836 | 8
+poisonsting cule pomp | 210 70,70 20 400 | 9
+poisontail gira moja@VE cae | 356 . 85 416 | 7
+shellsidearm latiga orb@VN cono@VN | 520 110,110 90 580 | 4
+sludge infla moja@VE | 410 150 45 560 | 2
+sludgebomb alza orla@VE pomp | 620 140,120 85 728 | 5
+sludgewave infla pomp temb dobla | 804 . 110 820 | 1
+smog quieto humo@VN | 380 . 25 780 | 11
+venoshock cule chsp@VN sacude | 340 62,62,62,62 75 560 | 9
+aciddownpour alza run@VN col@VN orla@VE pomp vuela temb | 1360 220,200 230 1300 | 5
+maxooze planta cam moja@VE pomp temb | 900 . 170 1080 | 11
+gmaxmalodor infla vap@VN nebla@VN vapor temb | 960 . 140 1150 | 10
+alluringvoice alza notasA coraz | 520 110 50 760 | 7
+dazzlinggleam infla dest brill flor | 580 90 110 680 | 10
+disarmingvoice quieto notas est@HA | 432 100 30 572 | 2
+drainingkiss zigzag coraz curaA | 360 . 80 860 | 8
+fairywind latiga brill cae9 | 390 170,150 25 640 | 7
+fleurcannon infla run@PET flor cae9 lejos temb | 1060 250 160 1000 | 4
+lightofruin alza col@HA oscu nova flor rebot temb | 1140 270 180 1020 | 0
+moonblast alza col@LN flor brill vuela | 980 . 150 780 | 6
+mistyexplosion infla abs@HA estal nebla temb | 980 140 190 1080 | 10
+magicaltorque rayo run@HA pix cono | 440 . 135 640 | 3
+naturesmadness alza run@HA cae4 hunde | 760 220 130 880 | 5
+playrough zigzag coraz estr humo sacude | 280 90,130,80 110 560 | 11
+sparklyswirl voltea gir brill flor | 640 180,170 60 940 | 7
+spiritbreak gancho dest@HA nova hex | 460 . 150 772 | 8
+springtidestorm voltea gir cae9 coraz vuela | 700 210,200 70 960 | 7
+strangesteam infla vap@HA vapor pomp@HA | 560 200,180 45 820 | 1
+guardianofalola alza col@OL run@OL estal@OL aplas temb | 1500 . 300 1300 | 5
+letssnuggleforever temblon coraz estr humo vuela temb | 620 125,115,105,95,85 220 1100 | 0
+twinkletackle retro run@HA estr flor brill lejos temb | 1180 . 260 1176 | 4
+maxstarfall alza run@HA brill estr temb | 860 60,60,60,60,60,60,60,60,60 130 960 | 10
+gmaxsmite alza col@HA hex brill hunde temb | 900 90,90,90,90,90,90 160 1000 | 5
+gmaxfinale voltea run@HA flor coraz | 820 190 90 1200 | 7
+anchorshot cule moja hunde | 460 . 125 760 | 9
+behemothbash retro hex aur@RS cono aplas temb | 820 . 210 760 | 0
+behemothblade alza dest@AZ run@AZ raja@AZ cono | 700 . 200 740 | 3
+corkscrewcrash gira gir@AE cono espir vuela temb | 1260 . 270 1150 | 9
+doomdesire alza col@OL cielo@OL nova temb | 1100 . 210 950 | 5
+doubleironbash gira eng cruz@AE aplas | 420 280 145 580 | 7
+flashcannon planta dest hex | 610 210 100 640 | 4
+geargrind cule eng chis | 340 210 90 560 | 9
+gigatonhammer martillo polv griet onda3 aplas temb | 1000 . 290 880 | 5
+gyroball rodar gir@AE cono | 652 . 140 388 | 7
+hardpress salto hex griet hunde | 730 . 175 620 | 5
+heavyslam picado griet onda3 aplas temb | 912 . 230 740 | 6
+ironhead cabeza dest cono@AE | 516 . 125 376 | 1
+irontail gira raja@AE griet cae | 540 . 150 648 | 0
+magnetbomb vibra arc zig | 390 85,85,85,85 60 520 | 2
+makeitrain alza mon mone temb | 640 36,36,36,36,36,36,36,36,36,36,36,36,36 80 820 | 5
+metalburst infla hex@AE abs@AE nova chis lejos | 760 130 170 700 | 10
+metalclaw retro chis | 216 . 75 632 | 9
+meteormash martillo abs@AZ estr brill | 712 . 170 660 | 6
+mirrorshot quieto hex@BLA brill | 430 80 55 560 | 10
+smartstrike rayo dest cono@AE | 196 . 100 652 | 8
+spinout gira gir@AE polv chis rebot | 800 . 130 400 | 7
+steelbeam planta aur@AE hex cono rebot temb | 1120 260 180 1000 | 4
+steelroller rodar cam griet aplas temb | 790 . 200 720 | 3
+steelwing rodea chis@AE cae8 | 360 120 85 500 | 2
+sunsteelstrike picado col@OL aur@FU estal arde vuela temb | 1090 . 250 940 | 5
+searingsunrazesmash picado col@OL run@OL estal arde brasa vuela temb | 1520 . 320 1328 | 0
+tachyoncutter alza dest@AE aro2 | 320 260 95 480 | 8
+maxsteelspike planta cam hex griet vuela temb | 940 . 210 1000 | 6
+gmaxmeltdown infla vap hex moja@AC temb | 980 190 150 1100 | 10
+gmaxsteelsurge alza dest@AE hex temb | 700 . 170 1050 | 11
+`);
+lee6(`
+aquacutter latiga dest raja | 300 . 80 480 | 9
+aquajet rayo lin@AG moja | 93 . 70 400 | 8
+aquastep voltea espir@AG subeA@VO | 380 90,90 60 700 | 7
+aquatail gira gir orla cae | 540 . 140 600 | 6
+bouncybubble infla pomp curaA | 520 190 50 960 | 1
+brine alza vap burb hunde | 620 . 90 700 | 10
+bubble quieto burb | 450 120 15 700 | 11
+bubblebeam vibra burb sacude | 420 170 30 688 | 2
+chillingwater quieto escar bajaB@IC | 460 170 60 720 | 10
+clamp baja burb hunde | 380 . 115 560 | 5
+crabhammer martillo griet@TE orla aplas | 640 . 185 640 | 0
+dive picado orla burb vuela | 700 . 130 680 | 5
+fishiousrend zigzag dest orla dobla | 340 . 165 648 | 3
+flipturn voltea espir orla | 330 . 70 656 | 7
+hydrocannon planta abs orb orla cono vuela temb | 1240 290 200 1020 | 4
+hydropump infla vap orla lejos | 760 230 130 700 | 1
+hydrosteam infla vap@CA vapor brasa | 680 220 90 760 | 6
+jetpunch rayo lin@AG cono | 145 . 95 410 | 3
+liquidation retro col@AG orla dobla | 534 . 130 388 | 9
+muddywater planta polv polvo gota@LO | 780 . 100 732 | 6
+octazooka infla vap@TI humo@TI negro@TI | 532 . 110 592 | 8
+originpulse alza run@PR pilar@PR brill temb | 848 160,150 130 892 | 5
+razorshell zigzag aro2 gota | 340 130 90 520 | 2
+scald infla vap vapor sacude | 540 190,170 55 768 | 1
+snipeshot quieto mira dest cono | 720 . 160 568 | 8
+sparklingaria alza notasA pomp notas | 648 200 90 868 | 7
+splishysplash salto chsp zig | 700 . 100 820 | 11
+steameruption infla vap@CA orla vapor vuela temb | 892 . 150 812 | 4
+surf alza moja dobla | 700 . 105 952 | 10
+surgingstrikes zigzag raja orla sacude | 230 310,250 130 560 | 0
+tripledive salto orla | 380 290,240 105 580 | 5
+waterfall gancho col pilar vuela | 532 . 125 760 | 6
+watergun cule gota | 240 60,60 25 400 | 9
+waterpledge planta col orla | 490 170 75 740 | 11
+waterpulse vibra onda3 pomp trompo | 440 . 75 668 | 7
+watershuriken voltea dest cono | 130 110 60 420 | 3
+waterspout infla col lluev temb | 980 130,130,130,130 110 900 | 5
+wavecrash salto orla cono lejos rebot | 724 . 180 864 | 4
+whirlpool voltea gir hunde | 480 210,200 30 860 | 7
+hydrovortex alza run@AB gir orla vuela temb | 1300 240,220 200 1250 | 7
+oceanicoperetta alza notasA@AQ run@AQ orla pomp vuela temb | 1440 . 260 1280 | 5
+maxgeyser planta cam orla lluev temb | 952 . 180 1148 | 6
+gmaxfoamburst infla burb pomp temb | 912 . 130 1050 | 1
+gmaxhydrosnipe quieto mira dest orla cono lejos temb | 1180 . 260 820 | 8
+gmaxcannonade alza gir abs@AQ onda3 lluev temb | 940 210 160 1120 | 5
+gmaxrapidflow zigzag gir orla cruz@AG temb | 700 140,140 170 900 | 3
+gmaxstonesurge salto moja roc temb | 860 . 150 1120 | 11
+blastburn planta abs griet@LA arde vuela temb | 1180 . 230 1150 | 0
+blazekick gira espir arde trompo | 420 . 120 580 | 7
+blazingtorque rayo vap@CA arde cono | 410 . 130 640 | 3
+blueflare alza orb@AZ nova@AZ arde@AZ vuela | 940 240 160 920 | 4
+bitterblade sombra raja@AZ curaA | 460 . 140 840 | 10
+burningjealousy infla som@RS arde@RS sacude | 600 170 80 800 | 6
+burnup temblon aur arde estal negro | 1000 230 170 900 | 0
+ember cule brasa | 270 55,55,55 20 480 | 9
+eruption infla col@LA humo lluev@LA temb | 1000 115,115,115,115,115 130 940 | 5
+fierydance voltea orb flor@FU subeA@FU | 640 150 90 860 | 7
+fireblast planta abs nova arde lejos | 860 . 200 800 | 4
+firefang baja arde sacude | 360 . 110 684 | 1
+firelash latiga raja brasa cae | 464 . 100 348 | 2
+firepledge planta col arde | 500 160 85 760 | 11
+firepunch gancho estal brasa | 300 . 120 520 | 8
+firespin voltea gir brasa hunde | 470 200,190 35 840 | 7
+flameburst infla chis brasa | 366 . 100 572 | 9
+flamecharge retro lin@FU arde subeA@FU | 350 . 70 856 | 3
+flamethrower infla vap brasa sacude | 480 200,180 60 640 | 1
+flamewheel rodar gir@FU arde | 560 . 95 580 | 7
+flareblitz retro aur cam estal arde rebot temb | 860 . 210 868 | 0
+fusionflare alza abs nova arde temb vuela | 960 . 210 880 | 6
+heatcrash picado aur griet@LA arde aplas temb | 840 . 220 760 | 5
+heatwave latiga lin@FU vapor brasa | 720 . 70 888 | 10
+incinerate infla brasa negro | 632 . 95 408 | 2
+inferno alza run@FU arde hunde temb | 980 . 180 980 | 6
+lavaplume infla humo orla@LA brasa | 700 . 120 908 | 10
+magmastorm voltea gir griet@LA arde hunde | 780 220,210 80 1000 | 7
+armorcannon planta dest estal lejos rebot | 740 160 190 760 | 4
+mindblown infla abs pix@FU estal humo rebot temb | 1060 130 220 980 | 10
+mysticalfire alza run@FA brill bajaB@FA | 540 180 70 760 | 7
+overheat temblon aur vap arde cono lejos temb | 900 250 180 860 | 1
+pyroball voltea orb estal arde lejos | 640 . 185 680 | 3
+ragingfury temblon humo arde estal trompo | 380 260,200 150 660 | 11
+sacredfire alza run@OR brill arde | 740 210,190 110 860 | 5
+searingshot infla orb nova arde | 780 140 160 780 | 9
+shelltrap quieto hexA@AE estal humo vuela | 1100 120 200 760 | 8
+sizzlyslide rodar aur cam arde subeA@FU | 600 . 140 840 | 3
+temperflare temblon zig@FU chis estal | 470 . 125 560 | 11
+torchsong alza notasA@FU notas@FU subeA@PS | 580 170 65 880 | 7
+vcreate picado aur col arde estal vuela temb | 1140 . 280 960 | 0
+infernooverdrive alza run@FU col arde estal vuela temb | 1500 . 310 1350 | 5
+maxflare alza run@FU arde estal temb | 960 230 190 1080 | 4
+gmaxwildfire planta cam arde brasa temb | 892 . 160 1200 | 6
+gmaxcentiferno voltea gir run@FU arde hunde temb | 900 210,200 120 1250 | 7
+gmaxfireball quieto mira orb estal arde lejos temb | 1100 . 250 940 | 8
+polarflare alza orb@IC brill escar | 700 220 80 820 | 7
+thunderbolt planta arc zig sacude | 440 160 95 560 | 4
+thunder alza som@RY arc chsp hunde temb | 932 . 210 900 | 5
+thundershock vibra chis | 230 90 35 592 | 9
+thunderwave quieto arc hiela | 340 . 60 700 | 10
+shockwave vibra lin@RA zig | 200 130 60 440 | 3
+chargebeam alza orb@RY subeA@RY | 560 . 100 740 | 7
+discharge infla arc chsp zig | 520 150 90 640 | 11
+electroball voltea orb chsp | 470 . 105 580 | 9
+zapcannon planta abs nova chsp vuela temb | 1040 . 240 800 | 0
+risingvoltage planta cam@RA zig vuela | 640 150,140 110 760 | 6
+voltswitch cule dest chsp | 300 330 60 520 | 2
+electroweb latiga jaula@RY hunde | 388 . 80 860 | 1
+overdrive vibra notasA@RV notas@RV sacude | 560 150 70 760 | 11
+paraboliccharge infla run@RY chsp curaA | 640 170 80 920 | 10
+thunderclap rayo cielo@RY estr | 150 180 120 460 | 8
+fusionbolt picado col@RA chsp estal@RA vuela temb | 1000 . 230 860 | 5
+electroshot alza abs@RA cono chsp lejos | 980 110,110 170 820 | 4
+thundercage quieto run@RY chsp hunde | 580 . 90 1008 | 6
+wildboltstorm alza gir chsp temb vuela | 760 230,220 100 960 | 7
+thunderpunch gancho nova@RY chsp | 226 . 130 644 | 3
+thunderfang baja chsp hiela | 318 . 115 396 | 1
+nuzzle zigzag coraz chsp hiela | 132 . 45 368 | 2
+spark temblon arc cono | 330 . 80 364 | 9
+volttackle retro arc cam estal@RY chsp rebot temb | 840 . 220 888 | 0
+wildcharge cabeza arc@RY cono lejos rebot | 652 . 160 708 | 3
+supercellslam picado cielo@RY onda3 aplas | 780 . 190 720 | 5
+aurawheel rodar gir@RY subeA@RY | 580 . 135 760 | 7
+boltstrike picado run@RA cielo@RA estal vuela temb | 1040 . 250 920 | 4
+doubleshock martillo arc aro2 zig trompo | 552 . 175 640 | 6
+electrodrift rayo lin@RV hex chsp lejos | 496 . 170 612 | 8
+zingzap zigzag dest zig dobla | 182 . 90 616 | 11
+plasmafists martillo run@RY pilar@RY aplas | 500 . 165 844 | 10
+boltbeak cabeza lin@RY cae8 chsp | 280 . 125 500 | 9
+zippyzap rayo dest@RY estr zig | 90 . 105 680 | 2
+buzzybuzz voltea gir@RY hiela chsp | 460 220 80 760 | 7
+10000000voltthunderbolt alza run@ARC orb pix@ARC estal temb vuela | 1320 230 270 1200 | 5
+catastropika picado aur@RY cielo@RY estal chsp vuela temb | 1360 . 300 1240 | 0
+gigavolthavoc alza run@RY arc estal chsp vuela temb | 1420 . 290 1320 | 4
+pikapapow salto cruz@OL estr chsp | 780 70,70,70,70,70 180 860 | 6
+gmaxstunshock vibra cam@RV hiela pomp@RV temb | 880 . 150 1150 | 11
+gmaxvoltcrash alza run@RY chsp sacude temb | 920 200 170 1100 | 10
+maxlightning alza som@RY chsp onda3 temb | 980 220 200 1080 | 5
+stokedsparksurfer salto lin@AG chsp lejos temb | 1280 . 230 1200 | 3
+attackorder alza bicho | 380 42,42,42,42,42,42,42,42,42,42,42,42,42 60 540 | 5
+bugbite baja mone pix@BI | 320 . 85 576 | 1
+bugbuzz vibra aro2 sacude | 604 90 85 660 | 2
+fellstinger cabeza puas@BI subeA@BI | 280 . 95 700 | 8
+firstimpression rayo som@BI cruz@BI cono | 160 . 185 560 | 0
+leechlife zigzag gota@SG curaA | 432 . 95 880 | 9
+lunge salto cono bajaB@BI | 420 . 90 392 | 5
+megahorn cabeza polv dest cono vuela | 740 . 200 680 | 3
+pinmissile cule puas@BI | 260 105,95,85,75,65 40 440 | 11
+pollenpuff latiga nebla@MI brill@MI | 560 . 90 640 | 7
+pounce picado hunde bajaB@VO | 556 . 75 748 | 6
+signalbeam vibra hex trompo | 480 190 60 600 | 4
+silverwind latiga lin@AE cae8 brill@AE | 520 180,170 40 760 | 7
+skittersmack rodea polv dobla bajaB@PS | 370 . 80 660 | 10
+steamroller rodar cam aplas polvo | 542 . 110 416 | 3
+strugglebug vibra bicho sacude | 360 . 50 640 | 11
+twineedle cule dest gota | 240 230 70 488 | 2
+uturn sombra bicho espir | 238 . 75 656 | 9
+xscissor salto cruz@BI estr | 380 120 130 540 | 0
+infestation quieto bicho humo@BI hunde | 440 . 40 940 | 10
+savagespinout gira jaula@NI estal bicho trompo temb | 1240 . 240 1250 | 7
+maxflutterby voltea run@BI bicho brill temb | 880 230 140 1060 | 10
+gmaxbefuddle voltea gir@BI nebla@BI bicho temb | 920 200,190 110 1140 | 7
+`);
+lee6(`
+assurance sombra raja@SI negro | 320 . 85 480 | 10
+baddybad latiga hex@SI negro | 430 85,85,85,85 60 640 | 2
+beatup rodea estr | 240 200,170,140,110 70 460 | 11
+bite baja negro sacude | 258 . 90 432 | 1
+blackholeeclipse quieto run@SI implo vuela temb | 1640 . 320 1150 | 10
+brutalswing gira gir@SI trompo | 460 . 115 560 | 7
+ceaselessedge sombra dest raja@AZ gota | 390 . 120 720 | 3
+comeuppance temblon som@SI abs@SG cruz@SG lejos | 880 . 190 640 | 4
+crunch salto negro implo aplas | 472 . 150 484 | 0
+darkestlariat gira gir@SI cono trompo | 580 . 135 716 | 7
+darkpulse vibra som@SI onda3 sacude | 488 . 80 844 | 9
+falsesurrender retro som@SI cruz@SG negro | 720 . 60 560 | 10
+feintattack sombra negro dobla | 480 . 70 488 | 8
+fierywrath temblon aur@SIF negro arde@SIF sacude | 780 . 120 860 | 6
+fling latiga oct chis | 460 . 90 424 | 9
+foulplay rodea som@SI implo trompo | 572 . 145 484 | 11
+gmaxoneblow rayo som@SI oscu cruz@SG nova lejos temb | 1180 . 310 900 | 8
+gmaxsnooze quieto som@SI nebla@SI negro temb | 960 210 110 1180 | 1
+hyperspacefury vibra vort@PSM sacude temb | 460 130,110,95,80,65 180 920 | 2
+jawlock retro implo jaula@SI hunde | 500 . 165 760 | 5
+knockoff latiga cono@SI trompo | 340 . 105 640 | 3
+kowtowcleave baja som@SI raja@SG aplas | 792 . 170 560 | 6
+lashout temblon aur@SG estr humo | 314 . 130 588 | 4
+maliciousmoonsault picado som@SI griet estal@SI negro aplas temb | 1380 . 300 1180 | 5
+maxdarkness alza som@SI oscu negro temb | 980 240 200 1060 | 10
+nightdaze infla som@SI orla@SG negro | 700 160 130 780 | 9
+nightslash sombra dest raja@SG | 330 160 110 500 | 3
+payback temblon som@SI griet humo | 768 . 125 376 | 6
+powertrip retro aur@SI nova@SG | 488 . 110 588 | 0
+punishment martillo cielo@SI hunde | 560 . 135 368 | 5
+pursuit rayo lin@SI negro | 212 . 60 592 | 8
+ruination alza run@SI som@SI negro hunde temb | 840 210,190 90 1000 | 7
+snarl vibra notas@SI bajaB@SI sacude | 358 . 40 844 | 11
+suckerpunch sombra estr@SG dobla | 150 . 140 468 | 2
+thief zigzag mone negro | 172 . 55 472 | 9
+throatchop martillo dest@SG raja@SG hiela | 370 . 155 664 | 1
+wickedblow rayo som@SI implo cono@SG lejos | 560 . 230 580 | 4
+wickedtorque rayo som@SI humo@SI cono | 514 . 125 640 | 3
+astonish sombra ojo@ESP sacude | 380 . 75 460 | 10
+astralbarrage alza som@ESP run@ESP arde@ESF vuela temb | 880 68,68,68,68,68,68,68,68 130 900 | 5
+bittermalice infla som@ESP escar negro@ESP | 620 190,170 70 800 | 1
+gmaxterror alza som@ESP negro@ESP hunde temb | 900 . 180 1120 | 6
+hex vibra run@ESP arde@ESF ojo@ESP | 700 90,90,90 70 720 | 7
+infernalparade voltea som@ESP arde@ESF negro@ESP | 640 66,66,66,66,66,66 80 780 | 2
+lastrespects alza som@ESP cruz@ESP negro@ESP | 780 340 150 820 | 5
+lick baja gota@VN hiela | 288 . 40 416 | 11
+maxphantasm alza som@ESP cam@ESP arde@ESF temb | 972 . 180 1052 | 10
+menacingmoonrazemaelstrom alza run@ESP som@ESP implo estal@ESP negro@ESP vuela temb | 1540 . 320 1260 | 0
+moongeistbeam alza som@ESP orb@ESP implo negro@ESP | 960 250 160 920 | 4
+neverendingnightmare quieto som@ESP oscu jaula@ESP implo negro@ESP temb | 1300 . 260 1350 | 6
+nightshade infla ojoA@SI som@SI sacude | 580 210 50 760 | 9
+ominouswind latiga som@ESP gir@ESP negro@ESP | 532 190,170 35 760 | 7
+phantomforce sombra vort@ESP cruz@ESP negro@ESP | 740 . 180 600 | 8
+poltergeist quieto som@ESP oct@ESP trompo sacude | 600 95,60,120,75,55,110,70 120 640 | 11
+ragefist temblon aur@SG estr@ESP humo@SG | 460 130 170 600 | 3
+shadowbone voltea orb@ESP cono@ESP | 704 . 115 388 | 9
+shadowclaw zigzag cono@ESP negro@ESP | 310 . 100 740 | 2
+shadowforce sombra som@ESP vort@ESP nova@ESP griet vuela temb | 1060 . 260 780 | 10
+shadowpunch rayo som@ESP hex@ESP | 340 . 90 364 | 8
+shadowsneak baja som@ESP negro@ESP | 170 . 70 460 | 6
+shadowstrike sombra dest@ESP bajaB@ESP | 388 . 110 688 | 3
+sinisterarrowraid picado dest@ESP cono@ESP estal@ESP temb | 960 44,44,44,44,44,44,44,44,44,44,44,44 260 1050 | 5
+soulstealing7starstrike retro run@ESP estr@OL nova@ESP vuela temb | 760 140,125,110,95,80,65 280 1080 | 0
+spectralthief sombra vort@ESP orb@ESP subeA@ESP | 560 . 120 952 | 1
+spiritshackle cule mira@ESP jaula@ESP hunde | 620 . 130 904 | 4
+aurorabeam alza orb@IC brill bajaB@IC | 520 210 45 780 | 7
+avalanche temblon humo@NI nieve griet aplas | 680 70,85,60,95,75,55,90,65 140 720 | 6
+blizzard alza gir@NI nieve escar vuela temb | 820 240,220 80 1050 | 7
+freezedry quieto gel hiela | 600 . 160 720 | 10
+freezeshock picado aur@IC zig gel estal@IC lejos temb | 1080 . 250 880 | 3
+freezyfrost voltea nieve gel onda3 | 740 . 170 860 | 5
+frostbreath infla vap escar hiela | 460 180,160 65 640 | 1
+glaciallance alza run@IC hex escar aplas temb | 1000 110,95,80,65 240 900 | 0
+glaciate alza nieve gel bajaB@IC | 900 . 150 860 | 2
+gmaxresonance vibra notasA@IC hex@IC gel temb | 940 . 200 1100 | 11
+iceball rodar orb@IC gel | 384 . 80 424 | 3
+icebeam planta dest@IC escar hiela | 560 . 115 828 | 4
+iceburn alza orb@AZ gel arde@AZ vuela temb | 1040 . 230 892 | 9
+icefang baja gel hiela | 360 . 120 560 | 1
+icehammer martillo griet@TE cri aplas temb | 700 . 200 680 | 5
+icepunch gancho nova@IC hiela | 310 . 140 520 | 8
+iceshard cule brill@IC | 130 45,45 55 380 | 9
+icespinner gira aro@IC gir@NI espir@NI | 558 . 95 456 | 7
+iciclecrash alza nieve humo@NI aplas | 620 90,75,100,65,85,70 120 700 | 5
+iciclespear cule puas@IC | 220 125,115,105,95 60 440 | 2
+icywind latiga lin@NI bajaB@VO | 390 90,90,90,90 25 740 | 11
+maxhailstorm alza run@IC gir@NI nieve escar temb | 940 230,210 130 1120 | 10
+mountaingale martillo pix@IC griet hunde temb | 860 150,130 190 760 | 6
+powdersnow infla nieve brill@NI | 350 150,130 20 688 | 10
+sheercold quieto aro@IC oscu gel nova@IC escar temb | 1300 . 300 1000 | 8
+subzeroslammer alza run@IC abs@IC hex gel escar vuela temb | 1440 280 280 1240 | 4
+boneclub martillo chis@OL aplas | 390 . 110 500 | 8
+bonemerang latiga espir | 360 420 60 520 | 2
+bonerush voltea griet | 280 165,140,115 95 500 | 9
+bulldoze salto onda3 bajaB@VO | 540 . 90 760 | 6
+dig gancho polv pix@RC vuela | 660 . 130 640 | 3
+drillrun gira gir@TE cono@RC espir | 450 . 125 600 | 7
+earthpower planta run@LA cam arde vuela | 680 . 130 860 | 10
+earthquake salto onda3 polvo sacude temb | 780 . 140 1080 | 5
+fissure quieto griet oscu hunde temb | 1250 . 320 1050 | 8
+gmaxsandblast alza gir@TE polvo hunde temb | 900 220,210 90 1288 | 7
+headlongrush cabeza sat@RC polv griet lejos rebot temb | 760 . 220 828 | 0
+highhorsepower retro polv onda3 lejos | 580 . 170 804 | 9
+landswrath alza run@HI cae4 orla@HI temb | 892 . 150 980 | 5
+magnitude vibra onda3 zig@TE sacude temb | 664 . 60 1056 | 11
+maxquake alza sat@RC pilar@TE vuela temb | 1000 . 220 1180 | 6
+mudbomb infla moja@LO polvo | 606 . 85 600 | 1
+mudshot cule gota@LO bajaB@VO | 260 75,75,75 45 640 | 2
+mudslap latiga gota@LO polvo | 240 48,48,48,48 20 480 | 9
+precipiceblades alza run@LA cam@LA brasa temb vuela | 980 . 230 1020 | 4
+sandsearstorm voltea gir@TE arde vapor vuela | 740 240,230 85 960 | 7
+sandtomb latiga som@TE polvo hunde | 460 220,210 25 820 | 10
+scorchingsands planta lin@FU arde sacude | 724 . 95 780 | 3
+stompingtantrum temblon onda3 griet humo | 560 . 145 600 | 6
+tectonicrage picado sat@RC orla@LA arde brasa vuela temb | 1500 . 330 1400 | 0
+thousandarrows alza run@TE hunde polvo temb | 720 38,38,38,38,38,38,38,38,38,38,38 100 780 | 5
+thousandwaves alza cam@TE polvo jaula@TE hunde | 820 . 120 920 | 11
+breakingswipe gira gir@DR onda3 bajaB@DR | 480 . 110 700 | 7
+clangingscales vibra hexA@DR aro2 hex sacude | 608 . 130 780 | 2
+clangoroussoulblaze temblon aur@DR run@DR onda3 nova sacude temb | 1340 . 280 1250 | 11
+coreenforcer alza hexA@HI hex brill | 880 220,220 150 840 | 4
+devastatingdrake alza som@DR run@DR estal@DRF vuela temb | 1480 . 310 1300 | 0
+dracometeor alza som@DR abs@DR cielo@DR griet arde@DRF temb | 1080 85,85,85,85,85,85,85,85 190 980 | 5
+dragonbreath infla vap@DR arde@DRF hiela | 420 190,170 40 620 | 1
+dragonclaw salto cono espir | 350 . 125 540 | 3
+dragondarts cule lin@DR estal@DR | 340 240 120 580 | 9
+dragonenergy infla run@DR abs@DR cono temb vuela | 1160 270 190 960 | 4
+dragonhammer martillo griet@TE nova aplas | 600 . 180 668 | 6
+dragonpulse planta orb@DR chis onda3 | 580 200 100 660 | 10
+dragonrage infla arde@DRF negro@DR | 500 . 85 560 | 8
+dragonrush cabeza aur@DR cono estal@DR vuela | 720 . 200 720 | 0
+dragontail latiga raja@DR trompo lejos | 468 . 130 632 | 2
+dualchop martillo raja@DR estr | 300 230 110 500 | 9
+dynamaxcannon planta mira@RS abs@RS estal@RS lejos temb | 1080 . 230 920 | 8
+eternabeam alza som@RS run@RS abs@RS orla@RS oscu lejos temb | 1420 320 240 1180 | 4
+ficklebeam vibra vap@LU brasa sacude | 520 180,180 80 640 | 11
+glaiverush retro aur@DR lin@DR cruz@DR griet lejos temb | 800 . 230 828 | 3
+gmaxdepletion alza som@DR espir negro@DR temb | 960 230 160 1120 | 7
+maxwyrmwind voltea gir@DR arde@DRF temb | 920 230,210 140 1100 | 7
+nihillight alza run@HI oscu cielo@HI nova temb | 1060 360 200 960 | 5
+orderup salto brill@OL aplas subeA@OL | 540 . 140 820 | 6
+outrage temblon humo@DR arde@DRF estal@DR temb | 560 230,190 190 740 | 11
+roaroftime alza relojA@DR reloj@DR aro2 temb lejos | 1180 280 260 1100 | 0
+scaleshot zigzag pix@DR | 230 98,92,86,80,74 65 560 | 9
+spacialrend sombra dest@RS vort@RS pix@RS | 700 150 210 760 | 10
+twister voltea gir@DR brill@DR | 420 170,160 25 700 | 7
+confusion quieto ojoA@PS trompo | 460 . 40 620 | 10
+dreameater quieto som@PS nebla@PS curaA | 720 . 60 1080 | 1
+eeriespell latiga run@ESP ojo@PS sacude | 560 150,150 65 720 | 2
+esperwing rodea lin@PS cae8 subeA@VO | 380 110 85 720 | 3
+expandingforce alza runb@PS onda3@PS vuela | 700 . 130 820 | 5
+extrasensory quieto ojoA@PSM hex@PSM sacude | 616 . 75 612 | 8
+freezingglare quieto ojoA@PS escar hiela | 540 70 95 740 | 4
+futuresight alza relojA@PS run@PS vort@PS | 980 . 120 960 | 10
+genesissupernova alza run@PS abs@PS implo nova pix@PS vuela temb | 1520 . 320 1280 | 0
+glitzyglow voltea hexA@PS brill hex@ARC | 580 260 85 780 | 7
+gmaxgravitas quieto som@SI implo hunde temb | 1120 . 260 980 | 5
+heartstamp salto coraz aplas | 494 . 80 408 | 6
+hyperspacehole quieto runbA@PSM pix@PSM hunde | 672 . 150 728 | 9
+lightthatburnsthesky alza col@OL run@PSM oscu nova@OL estal@OL temb | 1580 340 300 1350 | 4
+luminacrash alza dest@OL brill@OL bajaB@PS | 660 330 100 800 | 5
+lusterpurge infla abs@PSM nova flor@PSM | 760 . 130 760 | 6
+maxmindstorm alza run@PS cam@PS nova@PS temb | 908 . 190 1032 | 10
+mirrorcoat quieto hexA@PSM hex@PSM lejos | 900 140 170 640 | 8
+mistball voltea nebla@HA cae8 | 680 . 110 828 | 1
+mysticalpower voltea orb@PS espir subeA@PS | 664 . 85 820 | 7
+psyblade sombra run@PSM raja@PSM dobla | 392 . 135 424 | 3
+psychic quieto ojoA@PS eleva | 892 . 120 760 | 5
+psychicfangs baja hex@PS pix@PSM | 316 . 135 772 | 1
+psychicnoise vibra notas@PS trompo | 472 . 55 352 | 11
+psychoboost planta run@PSM abs@PSM vort@PSM lejos | 960 . 210 908 | 4
+psychocut voltea dest@PS cruz@PS | 310 130 80 616 | 9
+psyshieldbash cabeza runb@PSM estr@PSM subeA@PSM | 460 . 110 740 | 6
+psyshock vibra chis@PSM sacude | 480 36,36,36,36,36 85 600 | 2
+psystrike alza ojoA@PSM implo nova@PSM | 820 85,85,85,85 180 800 | 0
+psywave vibra ojo@PS dobla | 348 . 30 580 | 11
+shatteredpsyche quieto run@PS oscu pix@PS hex@PS vuela temb | 1300 130,120,110,100,90,80,70 280 1200 | 8
+storedpower alza orb@PS brill@PS nova@PS | 560 100,92,84,76 110 700 | 10
+synchronoise vibra notasA@PSM onda3 aro2 sacude | 716 . 90 904 | 2
+psybeam quieto dest@PS brill@PS sacude | 420 170 50 532 | 9
+photongeyser alza col@OL pix@OL temb | 840 260 180 900 | 5
+twinbeam quieto ojoA@PS estr@PS | 340 190 75 540 | 3
+zenheadbutt cabeza ojoA@PS nova@PS dobla | 756 . 120 368 | 0
+hiddenpowerfire orb arde | 440 72,72,72,72,72 45 560 | 7
+hiddenpowerwater orb moja | 470 95,95,95 40 580 | 1
+hiddenpowerelectric arc chsp | 380 66,66,66,66 45 540 | 11
+hiddenpowergrass orb cae4 | 500 34,34,34,34,34,34 50 620 | 7
+hiddenpowerice orb escar | 360 52,52,52,52,52,52,52 40 580 | 2
+hiddenpowerfighting aur chis | 520 160,150 90 540 | 4
+hiddenpowerpoison orb pomp | 540 115,115,115 40 640 | 5
+hiddenpowerground sat polvo | 480 105,105,105 60 560 | 6
+hiddenpowerflying gir cae8 | 400 82,82,82,82 30 600 | 3
+hiddenpowerpsychic run brill | 600 78,78,78,78 50 620 | 10
+hiddenpowerbug orb bicho | 420 50,50,50,50,50,50 35 580 | 9
+hiddenpowerrock sat pix | 460 88,88,88,88 55 540 | 8
+hiddenpowerghost som negro | 640 140,140 45 680 | 10
+hiddenpowerdragon aur nova | 560 130,130 85 620 | 0
+hiddenpowerdark som implo | 500 96,96,96,96 70 600 | 4
+hiddenpowersteel dest hex | 410 22,22,22,22 95 520 | 8
+`);
+lee6(`
+shadowball planta abs@ESP som@ESP implo negro@ESP | 660 . 130 892 | 4
+acidarmor infla vap@VN pompA@VN | 420 . 0 820 | 1
+banefulbunker planta pompA@VN | 200 . 0 620 | 3
+coil gira espA@VN flechA@LU | 520 . 0 900 | 7
+corrosivegas infla vap@AI gota@AI | 560 . 0 860 | 2
+gastroacid latiga gota@AI flecb@VN | 480 . 0 780 | 9
+poisongas quieto nebla@VN | 640 . 0 980 | 10
+poisonpowder latiga pomp@VN | 380 . 0 860 | 11
+purify alza brill@HA cae9 curaA | 520 . 0 960 | 5
+toxic infla pomp@VN die@VN negro@VN | 440 . 0 1040 | 8
+toxicspikes cule pompA@VN | 260 . 0 760 | 6
+toxicthread latiga jaula@VN flecb@VO | 500 . 0 820 | 4
+venomdrench infla moja@VE flecb@VN | 700 . 0 940 | 0
+acupressure quieto estA@OL flechA@OL | 480 . 0 760 | 2
+afteryou quieto brill@HER relojA@HER | 360 . 0 640 | 9
+assist voltea octA@ARC brillA@ARC | 440 . 0 720 | 7
+attract quieto coraz corazA | 600 . 0 980 | 10
+batonpass voltea octA@OL lin@VO | 340 . 0 680 | 3
+bellydrum vibra onda3A@LU flechA@LU aurA@SG | 760 . 0 1080 | 11
+bestow latiga oct@OL brill@OL | 520 . 0 700 | 8
+block planta jaula@MIE roc | 300 . 0 760 | 6
+camouflage quieto cae4A hojA | 560 . 0 780 | 1
+captivate voltea coraz@COR flecb@PS | 540 . 0 860 | 4
+celebrate voltea notasA@ARC brillA@ARC estA@OL | 420 . 0 1400 | 5
+confide quieto notas@HER flecb@PS | 460 . 0 720 | 2
+conversion quieto hexA@ARC octA@ARC | 380 . 0 880 | 8
+conversion2 voltea hexA@PSM octA@PSM relojA@PSM | 500 . 0 960 | 0
+copycat voltea eco6A brillA@HER | 320 . 0 660 | 3
+courtchange voltea duo@VO onda3 | 620 . 0 1080 | 7
+defensecurl rodar hexA@AE | 280 . 0 620 | 9
+disable quieto jaula@MIE ojo@MIE | 520 . 0 820 | 4
+doodle latiga octA@ARC duo@ARC | 460 . 0 780 | 10
+doubleteam vibra eco6A | 240 . 0 820 | 6
+encore vibra notas@ARC est@OL | 400 . 0 900 | 11
+endure planta aurA@LU chisA@LU | 340 . 0 860 | 1
+entrainment voltea duo@ARC notas@ARC | 540 . 0 880 | 5
+extremeevoboost alza estA@OL flechA@OL novaA@ARC temb | 1000 . 0 1300 | 0
+filletaway zigzag esp raja@AQ flechA@AQ | 480 . 0 860 | 9
+flash infla destA novaA@BLA flecb@OL | 300 . 0 760 | 8
+focusenergy planta aurA@LU abs@LU ojoA@LU | 620 . 0 820 | 4
+followme voltea estA@OL brillA@OL | 280 . 0 800 | 7
+foresight quieto ojoA@PSM ojo@PSM | 500 . 0 760 | 2
+glare quieto ojoA@OL zig@RY hiela | 260 . 0 900 | 10
+growl vibra notas@HER flecb@LU | 220 . 0 640 | 11
+growth alza hojA flechA@HI cae4A | 600 . 0 840 | 1
+happyhour voltea monA mone brillA@OL | 440 . 0 1200 | 5
+harden planta hexA@AE rocA | 320 . 0 640 | 3
+healbell alza notasA@OL novaA@VI | 560 . 0 1020 | 7
+helpinghand voltea est@OL flech@LU | 260 . 0 720 | 9
+holdhands voltea corazA coraz | 480 . 0 1060 | 2
+howl infla notasA@LU flechA@LU novaA@LU | 420 . 0 880 | 6
+laserfocus quieto mira@LU ojoA@LU | 580 . 0 700 | 8
+leer quieto ojoA@SG flecb@AE | 240 . 0 620 | 4
+lockon quieto mira@LU hex@LU | 660 . 0 740 | 0
+lovelykiss zigzag coraz nebla@COR | 380 . 0 840 | 10
+luckychant alza estA@OL brillA@HA | 500 . 0 900 | 5
+maxguard planta novaA@SG | 220 . 0 780 | 3
+meanlook quieto ojoA@SI ojo@SI negro@SI | 700 . 0 860 | 1
+mefirst rayo relojA@LU brill@LU | 180 . 0 640 | 7
+metronome latiga notasA@ARC relojA@ARC | 640 . 0 900 | 11
+milkdrink infla gemA@NI curaA | 480 . 0 940 | 2
+mimic voltea eco6A duo@HER | 420 . 0 740 | 9
+mindreader quieto ojoA@PS mira@PS | 720 . 0 760 | 4
+minimize quieto aro@PS pompA@PS | 300 . 0 780 | 8
+morningsun alza estA@OL brillA@OL col@OL | 740 . 0 1040 | 5
+naturepower alza hojA rocA gotaA@AQ onda3 | 560 . 0 1000 | 6
+nobleroar infla notas@LU onda3 flecb@LU | 460 . 0 820 | 0
+odorsleuth baja ojoA@HER vapor | 400 . 0 660 | 3
+painsplit quieto duo@SG duo@PS | 580 . 0 1080 | 10
+perishsong alza notasA@MIE notas@MIE reloj@MIE negro@MIE | 900 . 0 1250 | 1
+playnice voltea coraz est@HA | 340 . 0 760 | 7
+powershift gira espA hexA@AE | 420 . 0 740 | 2
+protect planta | 170 . 0 560 | 11
+psychup quieto octA@PS abs@PS flechA@PS | 540 . 0 780 | 9
+recover alza brillA@VI espirA@VI | 520 . 0 920 | 4
+recycle voltea hojA espirA@HI | 440 . 0 700 | 6
+reflecttype voltea hexA@ARC duo@HER | 500 . 0 860 | 8
+refresh alza burbA@AQ brillA@AQ | 380 . 0 860 | 5
+revivalblessing alza estA@OL col@OL corazA florA@OL | 1100 . 0 1350 | 0
+roar infla notas@LU cono@LU onda3 | 340 . 0 760 | 3
+safeguard alza novaA@HA | 280 . 0 780 | 10
+scaryface infla ojo@SG negro@MIE flecb@VO | 620 . 0 800 | 1
+screech vibra zig@AE notas@AE flecb@AE | 260 . 0 880 | 11
+sharpen planta espA flechA@LU | 460 . 0 620 | 2
+shedtail retro octA@HI humo@HUM | 560 . 0 920 | 7
+shellsmash temblon chisA@AE flechA@LU novaA@LU | 680 . 0 960 | 4
+simplebeam quieto hex@PS aro2@PS | 440 . 0 780 | 9
+sing alza notas@HA notasA@HA nebla@HA | 720 . 0 1060 | 5
+sketch latiga gem@ARC duo@ARC brillA@ARC | 400 . 0 760 | 8
+slackoff quieto notasA@MIE pompA@VI curaA | 660 . 0 1120 | 6
+sleeptalk quieto notasA@MIE relojA@MIE | 600 . 0 820 | 0
+smokescreen infla vap@HUM humo@HUM flecb@HER | 420 . 0 980 | 3
+softboiled alza gemA@NI brillA@VI curaA | 580 . 0 980 | 10
+splash salto burbA@AQ | 320 . 0 900 | 2
+spotlight quieto est@OL brill@OL | 640 . 0 860 | 7
+stockpile infla rocA flechA@AE | 360 . 0 680 | 1
+stuffcheeks infla gemA@SG flechA@AE | 480 . 0 900 | 11
+substitute vibra humo@HUM octA@HER | 300 . 0 900 | 9
+supersonic vibra aro2@PS notas@PS | 380 . 0 940 | 4
+swagger retro humo@SG flech@LU | 440 . 0 820 | 6
+swallow infla pompA@VI curaA | 280 . 0 900 | 8
+sweetscent alza florA@PET cae9 flecb@VO | 660 . 0 960 | 5
+swordsdance gira espA flechA@LU chisA@AE | 520 . 0 980 | 0
+tailwhip latiga brill@HER flecb@AE | 200 . 0 600 | 3
+tearfullook quieto gota@AQ flecb@LU flecb@PS | 580 . 0 900 | 10
+teatime quieto vaporA cae4 pomp@VI | 740 . 0 1100 | 1
+teeterdance voltea notas@ARC espir@ARC trompo | 420 . 0 1040 | 7
+tickle zigzag brill@HA notas@HA sacude | 280 . 0 820 | 2
+tidyup gira espirA@NI brillA@NI flechA@VO | 360 . 0 860 | 9
+transform temblon burbA@ARC pixA@ARC novaA@ARC | 780 . 0 1000 | 4
+whirlwind latiga gir espir@VO lejos | 340 . 0 1240 | 6
+wish alza estA@OL florA@OL | 760 . 0 1060 | 8
+workup retro humo@SG flechA@LU flechA@PS | 460 . 0 740 | 5
+yawn infla pomp@HA notas@MIE | 820 . 0 1140 | 0
+agility rayo lin@VO eco6A flechA@VO | 180 . 0 720 | 3
+allyswitch sombra vortA@PS duo@PS | 300 . 0 640 | 10
+amnesia quieto octA@PS pompA@PS flechA@HA | 700 . 0 860 | 1
+barrier planta hexA@PSM novaA@PSM | 260 . 0 760 | 11
+calmmind quieto run@PSM flechA@PS florA@PSM | 640 . 0 940 | 2
+cosmicpower alza estA@OL run@ARC flechA@AE brillA@LN | 820 . 0 1080 | 7
+gravity planta som@SI flecb@MOR onda3 temb | 680 . 0 1200 | 9
+guardsplit quieto duo@AE hex@AE hexA@AE | 520 . 0 960 | 4
+guardswap voltea duo@AE hex@PSM | 380 . 0 900 | 6
+healblock quieto jaula@PS cri | 460 . 0 780 | 8
+healingwish alza florA@OL corazA brillA@OL | 860 . 0 1240 | 5
+healpulse vibra aro2@VI brill@VI | 340 . 0 940 | 0
+heartswap voltea duo@COR coraz corazA | 560 . 0 1100 | 3
+hypnosis quieto ojoA@PS ojo@PS aro2@PS | 620 . 0 980 | 10
+imprison quieto run@PS jaula@PSM runb@PS | 540 . 0 900 | 1
+instruct latiga notas@PS flech@PS | 320 . 0 700 | 7
+kinesis latiga cri zig@PS flecb@OL | 420 . 0 760 | 2
+lightscreen planta gemA@OL | 260 . 0 720 | 9
+lunarblessing alza brillA@LN florA@LN | 600 . 0 1060 | 4
+lunardance voltea cae9A estA@LN brillA@LN | 720 . 0 1200 | 6
+magiccoat planta novaA@HA hexA@HA | 240 . 0 820 | 8
+magicpowder latiga brill@HA nebla@HA | 480 . 0 860 | 5
+magicroom alza octA@HA onda3 | 600 . 0 1160 | 0
+meditate quieto run@PS flechA@LU | 680 . 0 720 | 3
+miracleeye quieto ojoA@HA ojo@HA est@HA | 480 . 0 840 | 10
+powersplit quieto duo@LU esp espA | 520 . 0 940 | 1
+powerswap voltea duo@LU chis@LU | 360 . 0 880 | 11
+powertrick gira espA hexA@PS duo@PS | 440 . 0 800 | 2
+psychicterrain alza run@PS onda3A@PS espirA@PS | 640 . 0 1140 | 7
+psychoshift latiga orb@VN duo@VN negro@VN | 500 . 0 920 | 9
+reflect planta octA@AE | 230 . 0 740 | 4
+rest quieto notasA@MIE nebla@MIE curaA | 840 . 0 1240 | 6
+roleplay voltea eco6A duo@PSM | 420 . 0 820 | 8
+skillswap quieto duo@PS est@PS estA@PS | 480 . 0 960 | 5
+speedswap rayo duo@VO lin@VO | 220 . 0 760 | 0
+takeheart planta corazA flechA@PS flechA@HA | 520 . 0 900 | 3
+telekinesis quieto runb@PS pomp@PS eleva | 580 . 0 1040 | 10
+teleport sombra pilar@PS pixA@PS | 280 . 0 680 | 1
+trick latiga oct@PS duo@OL | 340 . 0 820 | 11
+trickroom alza relojA@PS run@PS onda3 | 700 . 0 1260 | 2
+wonderroom alza hexA@PSM run@PSM criA | 620 . 0 1180 | 7
+aquaring alza burbA@AG brillA@AQ | 400 . 0 1060 | 9
+lifedew alza burbA@AQ criA curaA | 460 . 0 980 | 4
+raindance alza abs@AQ burbA@AQ gota@AQ | 620 . 0 1200 | 6
+soak infla moja burb | 420 . 0 820 | 8
+watersport voltea pompA@AQ moja | 360 . 0 1020 | 5
+withdraw baja hexA@AE | 220 . 0 860 | 0
+aromatherapy alza florA@PET cae9A | 560 . 0 1080 | 3
+cottonguard infla cae8A flechA@AE | 340 . 0 900 | 10
+cottonspore latiga nebla@NI cae8 flecb@VO | 440 . 0 940 | 1
+forestscurse quieto run@HI cae4 negro@HI | 720 . 0 1040 | 11
+grasswhistle vibra notas@HI hoj | 580 . 0 1000 | 2
+grassyterrain alza hojA onda3A@HI cae4 | 600 . 0 1120 | 7
+ingrain planta hojA brillA@HI | 480 . 0 960 | 9
+junglehealing alza hojA cae4A espirA@VI | 640 . 0 1140 | 4
+leechseed cule hoj gota@HI | 400 . 0 1020 | 6
+sleeppowder latiga pomp@HI brill@HI | 520 . 0 1060 | 8
+spicyextract infla vap@LU flech@LU flecb@AE | 460 . 0 880 | 5
+spikyshield planta cae4A | 190 . 0 640 | 0
+spore latiga nebla@HI pomp@TEC | 300 . 0 1100 | 3
+strengthsap quieto orb@HI flecb@LU curaA | 540 . 0 1160 | 10
+stunspore latiga brill@OL zig@RY hiela | 360 . 0 940 | 1
+synthesis alza col@OL hojA curaA | 680 . 0 1080 | 11
+worryseed cule hoj reloj@HI | 440 . 0 860 | 2
+aromaticmist infla florA@HA vaporA flechA@HA | 420 . 0 960 | 7
+babydolleyes quieto ojoA@COR coraz flecb@LU | 280 . 0 780 | 9
+charm voltea coraz brill@COR flecb@LU | 400 . 0 860 | 4
+craftyshield planta florA@HA brillA@HA | 200 . 0 700 | 6
+decorate latiga est@PET cae9 flech@LU flech@PS | 520 . 0 940 | 8
+fairylock alza run@HA jaula@HA est@HA | 600 . 0 1100 | 5
+floralhealing alza flor@PET cae9 brill@VI | 480 . 0 1040 | 0
+flowershield alza florA@PET hexA@HA flechA@AE | 540 . 0 900 | 3
+geomancy planta run@HA aurA@ARC flechA@PS flechA@HA flechA@VO | 960 . 0 1180 | 10
+mistyterrain alza nebla@HA onda3A@HA pompA@HA | 660 . 0 1160 | 1
+moonlight alza brillA@LN criA | 720 . 0 1100 | 11
+sweetkiss zigzag coraz est@HA espir@HA | 340 . 0 880 | 2
+auroraveil alza brillA@IC criA | 320 . 0 840 | 7
+chillyreception voltea nieveA cae8A | 480 . 0 1080 | 9
+hail alza criA nieve | 560 . 0 1200 | 4
+haze infla vaporA vapor negro@HUM | 500 . 0 1180 | 6
+mist infla vaporA novaA@AQ | 300 . 0 900 | 8
+snowscape alza nieveA nieve escar | 640 . 0 1240 | 5
+autotomize gira engA pixA@AE flechA@VO | 380 . 0 780 | 0
+gearup gira engA flechA@LU zig@RY | 440 . 0 860 | 3
+irondefense planta hexA@AE flechA@AE novaA@AE | 360 . 0 820 | 10
+kingsshield planta espA | 180 . 0 660 | 1
+metalsound vibra eng notas@AE flecb@HA | 340 . 0 960 | 11
+shelter planta rocA hexA@AE | 500 . 0 880 | 2
+shiftgear gira engA lin@VO flechA@LU flechA@VO | 560 . 0 920 | 7
+bulkup planta aurA@LU flechA@LU flechA@AE | 600 . 0 840 | 9
+coaching vibra flech@LU est@LU notas@LU | 420 . 0 800 | 4
+detect quieto ojoA@LU | 140 . 0 600 | 6
+matblock planta rocA | 210 . 0 680 | 8
+noretreat retro aurA@SG run@LU flechA@OL | 740 . 0 960 | 5
+octolock gira jaula@LU flecb@AE hunde | 480 . 0 1040 | 0
+quickguard rayo lin@VO | 160 . 0 620 | 3
+victorydance voltea aurA@FU flechA@LU flechA@VO brillA@OL | 580 . 0 1060 | 10
+burningbulwark planta chisA@FU | 210 . 0 660 | 1
+sunnyday alza col@OL aurA@FU novaA@OL | 580 . 0 1160 | 11
+willowisp latiga som@FA arde@FA | 660 . 0 940 | 2
+charge planta arc@RY abs@RY flechA@HA | 520 . 0 820 | 7
+eerieimpulse vibra aro2@RV zig@RV flecb@PS | 440 . 0 860 | 9
+electricterrain alza arc@RY onda3A@RY zig@RY | 560 . 0 1140 | 4
+electrify latiga arc@RY hex@RY zig@RY | 380 . 0 800 | 6
+iondeluge infla arc@RA nebla@RA zig@RA | 620 . 0 1000 | 8
+magneticflux gira arc@RV novaA@RV flechA@AE | 480 . 0 940 | 5
+magnetrise alza arc@RA engA pompA@RA | 700 . 0 900 | 0
+clangoroussoul temblon notasA@DR aurA@DR flechA@DR onda3A@DR | 640 . 0 1120 | 3
+dragoncheer infla notasA@DR estA@DR flechA@LU | 420 . 0 880 | 10
+dragondance voltea aurA@DR flechA@LU flechA@VO | 560 . 0 1020 | 1
+confuseray latiga som@FA pomp@FA trompo | 540 . 0 1100 | 11
+curse quieto som@ESP die@ESP negro@ESP oscu | 800 . 0 1020 | 2
+destinybond quieto som@ESP duo@SI jaula@ESP | 620 . 0 1060 | 7
+grudge temblon som@ESP ojo@ESP | 480 . 0 860 | 9
+nightmare quieto som@ESP ojo@ESP nebla@ESP hunde | 700 . 0 1120 | 4
+spite latiga ojo@ESP reloj@ESP | 360 . 0 840 | 6
+trickortreat voltea som@FU est@LU arde@FA | 440 . 0 980 | 8
+darkvoid quieto som@SI implo negro@SI hunde | 760 . 0 1140 | 5
+embargo quieto oct@SI jaula@SI | 480 . 0 820 | 0
+faketears quieto gotaA@AQ gota@AQ flecb@HA | 560 . 0 900 | 3
+flatter voltea coraz est@OL flech@PS | 380 . 0 840 | 10
+honeclaws zigzag dieA@AE chisA@AE flechA@LU | 400 . 0 760 | 1
+memento quieto som@SI negro@SI flecb@LU flecb@PS | 940 . 0 1100 | 11
+nastyplot quieto som@SI ojoA@SG flechA@PS | 600 . 0 880 | 2
+obstruct planta negroA@SI | 180 . 0 680 | 7
+partingshot retro notas@SI flecb@LU flecb@PS | 260 . 0 740 | 9
+quash martillo som@SI reloj@SI hunde | 420 . 0 780 | 4
+snatch zigzag oct@OL duo@SI | 240 . 0 700 | 6
+switcheroo rodea oct@SI duo@SI | 320 . 0 800 | 8
+taunt latiga humo@SG est@SG notas@LU | 300 . 0 780 | 5
+topsyturvy voltea duo@PSM flech@PSM flecb@PSM trompo | 520 . 0 980 | 0
+torment latiga jaula@SG ojo@SI | 340 . 0 860 | 3
+defendorder alza flechA@AE hexA@MI | 440 . 0 900 | 10
+healorder alza gemA@OL curaA | 560 . 0 1080 | 1
+powder latiga nebla@MI brill@FU | 320 . 0 820 | 11
+quiverdance voltea cae8A flechA@PS flechA@HA flechA@VO | 620 . 0 1000 | 2
+ragepowder vibra nebla@SG estA@SG | 260 . 0 860 | 7
+silktrap planta jaula@NI cae8A | 200 . 0 700 | 9
+spiderweb latiga jaula@NI hunde | 520 . 0 1060 | 4
+stickyweb latiga hex@NI | 280 . 0 800 | 6
+stringshot cule hex@NI flecb@VO | 380 . 0 940 | 8
+tailglow infla gemA@AI destA flechA@PS | 680 . 0 900 | 5
+defog latiga lin@VO vapor cae8 | 300 . 0 1040 | 0
+featherdance voltea cae8 flecb@LU | 500 . 0 980 | 3
+mirrormove voltea hexA@AE eco6A | 340 . 0 780 | 10
+roost baja cae8A curaA | 580 . 0 1080 | 1
+tailwind alza flechA@VO cae8A | 420 . 0 1120 | 11
+mudsport voltea gota@LO polvo | 360 . 0 1000 | 2
+rototiller cabeza hoj polvo flechA@HI | 480 . 0 1060 | 7
+sandattack baja polvo flecb@OL | 220 . 0 760 | 9
+shoreup planta polvo rocA curaA | 540 . 0 1000 | 4
+spikes cule onda3 | 240 . 0 780 | 6
+rockpolish gira rocA brillA@NI flechA@VO | 400 . 0 740 | 8
+sandstorm alza som@TE rocA polvo | 600 . 0 1220 | 5
+stealthrock planta rocA | 320 . 0 820 | 0
+tarshot latiga gota@HUM flecb@VO arde@FU | 460 . 0 900 | 3
+wideguard planta novaA@OL | 170 . 0 720 | 10
+`);
+
+// ---- problemas de estado: lo que se ve al recibirlo (pone), mientras dura (puesto), cuando quita vida (duele), cuando impide moverse (para) y al curarse (fin)
+// c: capa · b: caja del Pokémon, que sigue sus movimientos · e: {t,k (0 a 1, para aparecer), pico (sube de golpe cuando actúa), n (veces), cada(ms,f)}
+const cajon=(x,y,w,h,z,a=0)=>{const co=Math.cos(a),si=Math.sin(a),P=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q])=>[x+p*co-q*si,y+p*si+q*co]),T=[];for(const s of[-1,1])T.push({p:[[...P[0],s*z],[...P[1],s*z],[...P[2],s*z]],n:[0,0,s],k:K2},{p:[[...P[0],s*z],[...P[2],s*z],[...P[3],s*z]],n:[0,0,s],k:K2});for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4],n=U3([q[1]-p[1],p[0]-q[0],0]);T.push({p:[[...p,-z],[...q,-z],[...q,z]],n,k:K1},{p:[[...p,-z],[...q,z],[...p,z]],n,k:K1})}return T};
+const MZETA=[...cajon(0,.40,.40,.10,.11),...cajon(0,-.40,.40,.10,.11),...cajon(0,0,.095,.46,.10,-.72)],MCORA=plano2(Array.from({length:22},(_,i)=>{const a=i/22*TAU;return[Math.sin(a)**3*.52,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/32]}),.20),MCUBO=[...cajon(0,0,.40,.40,.40)],MCLAVO=torno([[0,1.05],[.24,1.05],[.24,.95],[.085,.90],[.075,.1],[0,-.35]],7);
+// el bloque de hielo: un trozo tallado a la medida de cada uno
+const bloque=(w,h,s)=>{const d=dado(s*97+3),n=8,F=[[0,.60],[.22,.66],[.58,.60],[.88,.42],[1.05,.13]].map(([y,r],i)=>Array.from({length:n},(_,j)=>{const a=(j+(i%2)*.5+(d()-.5)*.45)/n*TAU,q=r*(.88+.26*d());return[Math.cos(a)*q*w,(y+(i&&i<4?(d()-.5)*.09:0))*h,Math.sin(a)*q*w*.82]})),T=[];const cara=(a,b,c)=>T.push({p:[a,b,c],k:K1});for(let i=0;i<4;i++)for(let j=0;j<n;j++){const q=(j+1)%n,a=F[i][j],b=F[i][q],e=F[i+1][j],f=F[i+1][q];if(i%2){cara(a,b,f);cara(a,f,e)}else{cara(a,b,e);cara(b,f,e)}}for(let j=0;j<n;j++)cara(F[4][j],F[4][(j+1)%n],[0,1.10*h,0]);return caras(T,()=>[0,h*.5,0])};
+// lengua de fuego con cuerpo
+const lengua=(c,p,r,h,m,s,sm,cz,op=1)=>c.malla('lla',giro(v=>({x:p[0]+Math.sin(s*3.1+sm*4+v*3)*r*.42*v,y:p[1]+v*h*(1+.14*Math.sin(s*8.3+sm*6)),z:p[2]+Math.cos(s*2.6+sm*5+v*2.4)*r*.22*v,r:Math.max(.0006,r*Math.pow(1-v,.72)*(.52+1.15*Math.sin(Math.PI*Math.min(1,v*.95+.12))*.62)),v,d:a=>r*.17*(1-v)*bul(a*2,v*4-s*6,s*3+sm)}),9,14,1),{cerr:1,P:m.P,sm,vel:[.05,1.35],til:[.9,.55],op,cal:.20},cz);
+// tallo, venda o lazo enrollado alrededor del cuerpo
+const enrolla=(c,b,m,o={})=>{const{v=2.4,y0=.05,y1=.62,g=.07,R=1.02,s=0,op=1,tipo='tal',a0=0,cre=1,n=44,un={}}=o,P=[];for(let i=0;i<=n;i++){const u=i/n*cre,a=a0+u*v*TAU+s;P.push([b.F[0]+b.dx+Math.cos(a)*b.r*R*(1-.18*u),b.y0+b.h*mz(y0,y1,u),b.F[2]+Math.sin(a)*b.r*R*.8*(1-.18*u)])}const F=tubo(P,u=>b.r*g*(1-.45*u)*Math.min(1,(1-u)*9+.15),7);if(tipo==='tal')c.malla('tal',F,{cerr:1,P:m.P,til:[1.3,.6],sm:.2,op},b.d);else if(tipo==='lla')c.malla('lla',F,{cerr:1,P:m.P,vel:[1.6,0],til:[1.2,1],op,cal:.45,...un},b.d);else if(tipo==='liq')c.malla('liq',F,liq(m,{cerr:1,vel:[1.4,.1],til:[1.2,.8],op,...un}),b.d);else c.malla('haz',F,haz(m,{nuc:1.2,vet:.4,op,...un}),b.d);return P};
+const aro7=(c,C,R,g,inc,gi,m,o,cz)=>anilloT(c,C,R,g,[Math.cos(gi),Math.sin(gi)*inc,0],[-Math.sin(gi)*.25,Math.cos(gi)*inc,.95],m,o,cz);
+const amb=(c,id,m,o)=>emi6(c,id,m,{amb:1,...o}),niebla=(c,p,r,co,o={})=>c.par({amb:1,p,vel:[ax(-.25,.25)*r,r*ax(.15,.5)*(o.sube??1),ax(-.2,.2)*r],dr:.8,vida:ax(1300,2300),r:r*ax(.35,.62)*(o.tam||1),tipo:o.tipo??4,cre:[.5,1.5],co,op:o.op??.30,en:.3,fin:.45,cz:o.cz});
+// que nada de lo que flota encima se salga por arriba
+const techo=(c,b,y)=>Math.min(y,c.mundo(b.x,c.H*.13,b.d)[1]);
+const pie6=b=>[b.F[0]+b.dx,b.y0,b.F[2]],cab6=b=>[b.F[0]+b.dx,b.y0+b.h,b.F[2]],brillo6=(c,b,co,op)=>{c.luz(vs(b.P,[0,0,b.r*.5]),b.r*1.7,co,op,0,TODO);c.suelo(b.F,b.r*2.6,b.r*2.3,0,{co,op:op*1.5},b.d)};
+const tiembla=(m,n,x,t=42)=>{for(let i=0;i<n;i++)m.anim({x:m.x+(i%2?-x:x)*(1-i/n*.6),time:t});m.anim({time:110})};
+const zoom6=(c,b,D,z,T,v)=>{const W=c.W,H=c.H,al=W/H<1.3?.06:0;c.toma([{t:220,z:z+al,x:mz(W/2,b.x,.9),y:mz(H/2,b.y,.9),r:-1*D,c:'io'},{t:T*.72,z:z+.05+al,x:mz(W/2,b.x,.9),y:mz(H/2,b.y,.9),tz:.05,r:.5*D,c:'l'},{t:T+160,c:'io'}],v)};
+const letras=(c,b,D,s,op,n,es,m,rap=1)=>{for(let i=0;i<n;i++){const u=(s*.30*rap+i/n)%1,p=[b.F[0]+b.dx+D*(b.w*.18+b.r*(.10+.85*u))+Math.sin(u*7+i)*b.r*.10,b.y0+b.h*.78+b.r*1.35*u,b.F[2]+b.r*.5],q=Math.sin(Math.PI*cl(u*1.02))**.6*op;c.sola(MZETA,p,b.r*(.20+.30*u)*es,[.12*Math.sin(s+i),.45*Math.sin(s*1.3+i*2),-.18*D+.16*Math.sin(s*1.7+i)],vl(m.P[1],m.P[2],.65),3,.2+i*.2,q);c.luz(p,b.r*.8*es,m.P[1],.30*q)}};
+const NOC=ML(pal('#1b2a6b','#6f8cf0','#cfe0ff','#ffffff'),'psi',[2]),CRIS={P:pal('#7fa7b8','#dcefF5','#ffffff','#ffffff')},CAR6=MA(pal('#5c2606','#c9741c','#ffc46b','#fff1d6'),{dens:.95}),ALQ=MA(pal('#050507','#1c1b22','#5b5a68','#c9c8d6'),{dens:1}),VEND=ML(pal('#4b3a22','#a88454','#e8cf9f','#ffffff'),'polvo',[7]);
+// trampas que atrapan, cada una con lo suyo
+const ARN=MA(pal('#6b4a22','#b98a4c','#e6c287','#fff0d0'),{dens:1});
+const LAZO={whirlpool:'agua',firespin:'fuego',magmastorm:'fuego',gmaxcentiferno:'fuego',sandtomb:'arena',gmaxsandblast:'arena',bind:'venda',wrap:'venda',octolock:'tenta',clamp:'dientes',snaptrap:'dientes',infestation:'bicho',thundercage:'rayo'};
+const lazo=(c,b,e,q)=>{const s=e.t/1000,k=e.k,f=1+.5*e.pico;if(q==='agua'){for(const z of[0,1])enrolla(c,b,AG,{tipo:'liq',v:1.6,y0:.04+z*.10,y1:.46+z*.12,g:.105*f,R:1.12,s:-s*3.4+z*Math.PI,op:.85*k});e.cada(420,()=>amb(c,18,AG,{p:pie6(b),e:[b.r*1.1,b.h*.2,b.r*.8],n:9,gi:{w:-3.4,r:b.r*.5,e:.3},vel:[0,b.r*.5],ven:420,R:b.r*.8,cz:b.d}));c.suelo(b.F,b.r*2.3,b.r*2,2,{k:.45,op:.55*k,P:AG.P},b.d)}
+ else if(q==='fuego'){for(const z of[0,1])enrolla(c,b,FU,{tipo:'lla',v:1.4,y0:.03+z*.08,y1:.40+z*.16,g:.13*f,R:1.14,s:-s*4+z*Math.PI,op:.9*k});e.cada(380,()=>amb(c,1,FU,{p:pie6(b),e:[b.r,b.h*.2,b.r*.8],n:12,sube:b.r*1.6,ven:380,R:b.r*.7,turb:b.r*.2,cz:b.d}));brillo6(c,b,FU.P[1],.22*k)}
+ else if(q==='arena'){for(const z of[0,1,2])enrolla(c,b,ARN,{tipo:'liq',v:1.1,y0:.0+z*.09,y1:.18+z*.14,g:.12*f,R:1.22-.10*z,s:-s*(3+z*.6)+z*2,op:.95*k,un:{rag:.8}});e.cada(520,()=>{niebla(c,vs(pie6(b),[ax(-1,1)*b.r,.03,ax(0,.6)*b.r]),b.r*.9,[.78,.66,.46],{op:.4,cz:b.d});amb(c,17,TE,{p:pie6(b),e:[b.r*1.1,b.h*.15,b.r*.8],n:8,gi:{w:-4,r:b.r*.6,e:.2},vel:[0,b.r*.4],ven:520,R:b.r*.6,cz:b.d})})}
+ else if(q==='rayo'){const u=Math.floor(s*9);for(let i=0;i<7;i++){const a=i/7*TAU+s*.5,r=dado(u*3.3+i*5.1);if(r()<.35-.3*e.pico)continue;const x=b.F[0]+b.dx+Math.cos(a)*b.r*1.12,z=b.F[2]+Math.sin(a)*b.r*.85;c.rayo([x,.01,z],[x,b.y0+b.h*1.05,z],{w:b.r*.022*f,s:u+i,rug:.10,ram:0,n:4,op:.8*k,P:RY.P,cz:b.d})}anilloT(c,vs(cab6(b),[0,b.h*.05,0]),b.r*1.1,b.r*.035,[1,0,0],[0,0,.8],RY.part?RY:{...NO,P:RY.P},{op:.6*k},b.d);brillo6(c,b,RY.P[1],.16*k)}
+ else if(q==='bicho'){e.cada(700,()=>amb(c,13,BI,{p:b.P,e:[b.r,b.h*.4,b.r*.7],n:26,gi:{w:2.6,r:b.r*.7,e:.1},vel:[0,b.r*.3],ven:700,vida:[900,1600],R:b.r*1.7,turb:b.r*.4,cz:b.d}));brillo6(c,b,BI.P[1],.10*k)}
+ else if(q==='dientes'){const a=.62+.10*Math.sin(s*2.2)-.5*e.pico;for(let i=0;i<9;i++){const w=i/8*Math.PI,x=Math.cos(w),y=Math.sin(w);for(const z of[1,-1])c.sola(MCONO,[b.F[0]+b.dx+x*b.r*1.15,b.y0+.02,b.F[2]+z*(y*b.r*.75+.02)],b.r*.62*k,[-z*(1.15-a)*y,0,x*(1.15-a)],[.80,.86,.95],0,.1+i*.09,1,b.d)}}
+ else{const M=q==='tenta'?{P:PAL.rosa}:VEND;for(const z of[0,1])enrolla(c,b,M,{v:q==='tenta'?1.7:2.6,y0:.06+z*.05,y1:.70+z*.05,g:q==='tenta'?.13:.085,R:1.0-.05*Math.sin(s*2.4)-.10*e.pico,s:z*Math.PI+.10*Math.sin(s*1.6),cre:Math.max(.05,k),n:52})}};
+const MAL={
+ brn:{T:900,co:PAL.fuego[1],
+  puesto(c,b,e){const s=e.t/1000,f=1+1.1*e.pico,P=pie6(b);[[-.72,.30,.25,.95],[.66,.38,.23,.80],[.04,.62,.18,.55],[-.30,-.46,.30,1.35],[.42,-.40,.27,1.10],[-1.0,-.1,.17,.60],[.98,-.05,.18,.70]].forEach(([x,z,r,h],i)=>lengua(c,vs(P,[x*b.r,0,z*b.r]),b.r*r*(.8+.2*f),b.r*h*f*e.k*(.82+.18*Math.sin(s*5+i*2)),FU,s,i*1.7+.3,b.d,.92*e.k));
+   brillo6(c,b,FU.P[1],(.17+.05*Math.sin(s*9)+.25*e.pico)*e.k);c.foco(vs(b.P,[0,-b.r*.4,b.r*1.6]),FU.P[1],.7*e.k);
+   e.cada(560,()=>amb(c,1,FU,{p:vs(P,[0,b.h*.22,0]),e:[b.r*.95,b.h*.2,b.r*.6],n:17,sube:b.r*1.7,ven:560,vida:[800,1600],R:b.r*.85,turb:b.r*.22}));e.cada(1500,()=>niebla(c,vs(P,[ax(-.5,.5)*b.r,b.h*.62,b.r*.2]),b.r*.8,[.20,.16,.16],{op:.34,sube:1.8}))},
+  pone(c,b,{v,D,m}){const M=FU;for(let i=0;i<3;i++)c.mas({d:i*130,v,dur:620,f:(k,s)=>{const y=b.h*1.15*ent(k*.6+.3*k),R=b.r*(1.25-.35*k);aro7(c,[b.F[0],y+.02,b.F[2]],R,b.r*.13*(1-k*.6),.10,s*5+i*2,M,{op:1-sv(.7,1,k)},b.d)}});for(let i=0;i<6;i++)c.mas({d:60+i*50,v,dur:680,f:(k,s)=>{const a=i/6*TAU+.4;lengua(c,vs(b.F,[Math.cos(a)*b.r*.8,0,Math.sin(a)*b.r*.6]),b.r*.34*(1-.4*k),b.h*1.05*Math.sin(Math.PI*cl(k*1.05))**.7,M,s*1.4,i*1.3,b.d,1-sv(.75,1,k))}});
+   llamas(c,b.P,12,b.r*.9,M,{d:240,v,vel:2.2,tam:.9});emi6(c,1,M,{d:180,v,p:b.F,e:[b.r,.05,b.r*.7],n:120,sube:b.r*3.2,turb:b.r*.3,ven:420,vida:[600,1300],R:b.r*.8});emi6(c,0,M,{d:300,v,p:b.P,e:b.r*.3,n:90,vel:[b.r*3,b.r*8],g:b.r*5,dr:2,ven:60,R:b.r*.8});humo(c,vs(b.P,[0,b.h*.35,0]),6,b.r,{d:520,v,dd:260});c.mas({d:220,v,dur:560,f:k=>{c.luz(b.P,b.r*3,M.P[1],.9*(1-k)**1.4);c.suelo(b.F,b.r*3.4,b.r*3.2,0,{co:M.P[1],op:1.1*(1-k)},b.d);c.foco(vs(b.P,[0,0,b.r]),M.P[1],3*(1-k))}});m.delay(230);m.anim({y:m.y+7,yscale:1.05,time:90}).anim({y:m.y,time:110});tiembla(m,6,3);c.destello(m.pic,240,M.P[1],v,1);zoom6(c,b,D,1.26,900,v)},
+  duele(c,b,{v,m}){llamas(c,vs(b.F,[0,b.h*.2,0]),11,b.r*.95,FU,{v,vel:1.7,sube:2.4,tam:.85,dd:160});emi6(c,1,FU,{v,p:b.F,e:[b.r,.05,b.r*.7],n:80,sube:b.r*3,ven:300,vida:[500,1000],R:b.r*.7,turb:b.r*.25});humo(c,vs(b.P,[0,b.h*.3,0]),4,b.r*.8,{d:260,v,dd:220,op:.45});c.mas({d:60,v,dur:460,f:k=>c.luz(b.P,b.r*2.4,FU.P[1],.75*(1-k)**1.3)});c.destello(m.pic,90,FU.P[1],v,.8);m.delay(80);tiembla(m,6,4)},
+  fin(c,b){vaho(c,b.P,9,b.r,{dd:200,sube:2.2});emi6(c,6,{P:PAL.vida},{p:b.P,e:[b.r,b.h*.4,b.r*.6],n:22,ven:260,R:b.r*.8,sube:b.r*.8})}},
+ psn:{T:880,co:PAL.toxico[1],
+  puesto(c,b,e,D,tox){const s=e.t/1000,P=pie6(b),g=tox?Math.min(1.9,1+.22*e.n):1,M=VE;brillo6(c,b,M.P[1],(.13+.06*Math.sin(s*2.6)+.35*e.pico)*e.k*Math.min(1.5,g));
+   e.cada((tox?170:230)/Math.min(1.4,g),()=>{const r=b.r*ax(.06,.17)*Math.sqrt(g);c.par({amb:1,p:vs(P,[ax(-.95,.95)*b.r,b.h*ax(.02,.45),ax(-.3,.7)*b.r]),vel:[0,b.r*ax(.35,.75),0],dr:.2,osc:3.2,vida:ax(1100,2000),r,tipo:12,cre:[.25,1.15],co:vl(M.P[1],M.P[2],ax(0,.7)),op:.95,en:.1,fin:.94,cz:b.d})});e.cada(900,()=>amb(c,10,M,{p:vs(P,[0,b.h*.45,0]),e:[b.r*.9,b.h*.35,b.r*.6],n:Math.round(9*g),sube:b.r*.5,ven:900,vida:[260,460],R:b.r*1.1}));e.cada(620/g,()=>c.par({amb:1,p:vs(b.P,[ax(-.7,.7)*b.r,b.h*ax(-.05,.32),b.r*.5]),vel:[0,-b.r*.12,0],g:b.r*1.5,dr:.5,vida:ax(700,1100),r:b.r*ax(.045,.085),tipo:0,co:M.P[1],op:1}));
+   e.cada(tox?650:1100,()=>niebla(c,vs(P,[ax(-.7,.7)*b.r,b.h*ax(.1,.6),ax(-.1,.5)*b.r]),b.r*.95,tox?[.20,.07,.30]:[.50,.24,.66],{op:tox?.46:.36,cz:b.d}));
+   if(tox){const R=b.r*(1.22+.18*Math.min(5,e.n));c.suelo(vs(b.F,[0,0,-b.r*.10]),R,R*.82,9,{k:e.k*(1+.02*Math.sin(s*1.6)),op:.96,sm:e.sm%1,P:M.P},b.d);e.cada(240,()=>{const a=ax(0,TAU),q=Math.sqrt(az())*R*.62;c.par({amb:1,p:[b.F[0]+Math.cos(a)*q,.006,b.F[2]+Math.sin(a)*q*.8],vel:[0,b.r*.05,0],dr:.1,vida:ax(420,900),r:b.r*ax(.07,.16),tipo:12,cre:[.1,1.1],co:M.P[1],op:.95,en:.08,fin:.95,cz:b.d})})}},
+  pone(c,b,{v,D,m,tox}){const M=VE,n=tox?1.35:1;for(let i=0;i<(tox?9:6);i++){const a=i/(tox?9:6)*TAU;c.mas({v,dur:380+i*22,f:(k,s)=>{const R=b.r*(2.1-1.7*sal(k)),p=[b.F[0]+Math.cos(a+k*4)*R,b.h*.5+Math.sin(a*2+k*5)*b.r*.4,b.F[2]+Math.sin(a+k*4)*R*.8];c.bola(p,b.r*(.12+.12*k)*n,12,M.P[i%2?1:2],{s:i*.13+s*.2,cz:b.d})}})}nube(c,b.P,b.r*1.15*n,{d:330,v,m:VN,n:tox?20:13,dur:620,op:.5,cz:b.d,forma:10});salta(c,b.P,tox?34:24,b.r,M,{d:360,v,vel:4.4,abre:1.2,dir:[0,.6,.5]});corona(c,b.F,b.r*1.05*n,M,{d:350,v,cz:b.d,alto:.8});if(tox){humo(c,b.P,9,b.r*1.1,{d:420,v,dd:240,co:[.12,.04,.18],op:.7,sube:1.4});c.sacude(360,3.4,320,v)}c.mas({d:350,v,dur:520,f:k=>{c.luz(b.P,b.r*3,M.P[1],.95*(1-k)**1.5);c.luz(b.P,b.r*2.6,M.P[2],.8*(1-k),4,TODO,{k:sal(k)});c.suelo(b.F,b.r*3.2,b.r*3,3,{co:M.P[2],k,op:.8,sm:.3},b.d)}});m.delay(360);m.anim({yscale:.86,y:m.y-4,time:110}).anim({yscale:1.06,time:130}).anim({time:140});c.destello(m.pic,360,M.P[1],v,1);zoom6(c,b,D,tox?1.30:1.25,900,v)},
+  duele(c,b,{v,m,tox,n}){const M=VE,g=tox?Math.min(2,1.1+.2*n):1;for(let i=0;i<Math.round(6*g);i++){const p=vs(b.P,[ax(-.7,.7)*b.r,ax(-.6,.6)*b.h*.5,b.r*ax(.2,.6)]),d=i*55,r=b.r*ax(.14,.26);c.mas({d,v,dur:240,f:(k,s)=>c.bola(p,r*sal(k),12,vl(M.P[1],M.P[2],.4),{s:i*.17})});emi6(c,18,M,{d:d+230,v,p,e:r*.3,n:12,vel:[b.r*1.2,b.r*3],g:b.r*6,ven:30,vida:[260,480],R:b.r*.7});c.mas({d:d+230,v,dur:220,f:k=>c.luz(p,r*2.6*(.5+k),M.P[2],.8*(1-k),4,TODO,{k:.85})})}niebla(c,b.P,b.r*1.2,[.4,.16,.55],{op:.5});if(tox)humo(c,b.P,5,b.r,{d:160,v,co:[.12,.04,.18],op:.6,sube:1.3});c.destello(m.pic,140,M.P[1],v,.9);m.delay(110);m.anim({yscale:.88,xscale:1.05,time:110}).anim({yscale:1.03,xscale:.98,time:120}).anim({time:140})},
+  fin(c,b){emi6(c,10,VN,{p:b.P,e:[b.r,b.h*.4,b.r*.6],n:22,sube:b.r*1.6,ven:200,vida:[300,700],R:b.r*.8});emi6(c,6,{P:PAL.vida},{d:120,p:b.P,e:[b.r,b.h*.4,b.r*.6],n:26,ven:260,R:b.r*.8,sube:b.r*.8})}},
+ par:{T:860,co:PAL.rayo[1],
+  puesto(c,b,e){const s=e.t/1000,C=.92,u=Math.floor(s/C),r=dado(u*7.3+e.sm*31),d=r()*.45,q=s-u*C-d,on=e.pico>.15||q>0&&q<.30&&!(q>.12&&q<.17);if(on){const f=Math.floor(s*26),n=e.pico>.15?7:4;for(let i=0;i<n;i++){const z=dado(f*1.7+i*9.1+u),a=z()*TAU,h=z()*.8,p=[b.F[0]+b.dx+Math.cos(a)*b.r*.95,b.y0+b.h*h,b.F[2]+Math.sin(a)*b.r*.7],w=a+(z()-.5)*2.2,t=[b.F[0]+b.dx+Math.cos(w)*b.r*.95,b.y0+b.h*cl(h+(z()-.4)*.7,0,1.05),b.F[2]+Math.sin(w)*b.r*.7];c.rayo(p,t,{w:b.r*.024,s:f+i,rug:.32,ram:1,n:4,op:e.k,P:PAL.rayo,cz:b.d})}brillo6(c,b,PAL.rayo[1],.28*e.k);c.foco(vs(b.P,[0,0,b.r*1.4]),PAL.rayo[1],1.2*e.k)}else brillo6(c,b,PAL.rayo[1],.06*e.k);
+   if(e.u!==u&&q>0){e.u=u;amb(c,0,{P:PAL.rayo},{p:b.P,e:[b.r*.8,b.h*.4,b.r*.6],n:26,vel:[b.r,b.r*3.4],g:b.r*5,ven:260,vida:[220,480],R:b.r*.7})}},
+  pone(c,b,{v,D,m}){for(let i=0;i<3;i++)c.mas({d:i*90,v,dur:430,f:(k,s)=>aro7(c,[b.F[0],b.h*(.15+.32*i)+.02,b.F[2]],b.r*(1.7-.75*sal(k)),b.r*.05,.22*(i%2?1:-1),s*9,RY.t==='luz'?RY:{...NO,P:PAL.rayo},{op:1-sv(.7,1,k),nuc:1.6},b.d)});golpe(c,b.P,b.r*1.05,RY,{d:270,v,cz:b.d,F:b.F,dir:[0,.2,1],n:22});c.mas({d:250,v,dur:560,f:(k,s)=>{const f=Math.floor(s*24);for(let i=0;i<8;i++){const z=dado(f*2.1+i*6.3),a=i/8*TAU+z()*.5;c.rayo([b.F[0]+Math.cos(a)*b.r*1.05,.01,b.F[2]+Math.sin(a)*b.r*.8],[b.F[0]+Math.cos(a+.8)*b.r*.6,b.h*(.8+.3*z()),b.F[2]+Math.sin(a+.8)*b.r*.5],{w:b.r*.034*(1-k*.5),s:f+i,rug:.22,ram:1,n:4,op:1-sv(.6,1,k),P:PAL.rayo,cz:b.d})}}});c.destello(m.pic,270,PAL.rayo[1],v,1);c.sacude(280,3,300,v);m.delay(270);tiembla(m,10,3,30);zoom6(c,b,D,1.25,880,v)},
+  para(c,b,{v,D,m}){c.mas({v,dur:640,f:(k,s)=>{const f=Math.floor(s*28);for(let i=0;i<7;i++){const z=dado(f*1.3+i*7.7),u=U3([z()*2-1,z()*1.6-.7,z()*1.4-.4]);c.rayo(b.P,vm(b.P,u,b.r*(.9+.7*z())),{w:b.r*.032*(1-k*.6),s:f+i,rug:.28,ram:1,n:4,op:1-sv(.6,1,k),P:PAL.rayo})}c.luz(b.P,b.r*2.3,PAL.rayo[1],(.5+.35*Math.sin(s*70))*(1-k))}});emi6(c,0,{P:PAL.rayo},{d:60,v,p:b.P,e:b.r*.5,n:80,vel:[b.r*2,b.r*6],g:b.r*7,ven:360,vida:[240,560],R:b.r*.8});c.destello(m.pic,40,PAL.rayo[1],v,.8);c.destello(m.pic,320,PAL.rayo[1],v,.6);m.delay(30);tiembla(m,14,3.2,32);zoom6(c,b,D,1.20,760,v)},
+  fin(c,b){emi6(c,0,{P:PAL.rayo},{p:b.P,e:b.r*.5,n:60,vel:[b.r*3,b.r*7],g:b.r*8,ven:60,vida:[260,560],R:b.r*.8});emi6(c,6,{P:PAL.vida},{d:80,p:b.P,e:[b.r,b.h*.4,b.r*.6],n:24,ven:260,R:b.r*.8,sube:b.r*.8})}},
+ slp:{T:1000,co:NOC.P[1],
+  puesto(c,b,e,D){const s=e.t/1000,r=.5+.5*Math.sin(s*1.75),p=[b.F[0]+b.dx+D*b.w*.24,b.y0+b.h*.62,b.F[2]+b.r*.55];letras(c,b,D,s,e.k,3,1+.25*e.pico,NOC,1+e.pico*.6);c.bola(vs(p,[D*b.r*.16*r,b.r*.05,0]),b.r*(.09+.17*r)*e.k,1,[.70,.88,1],{s:.3,op:.95*e.k});c.suelo(b.F,b.r*2.5,b.r*2.2,0,{co:[.10,.16,.45],op:.34*e.k},b.d);e.cada(1300,()=>amb(c,2,NOC,{p:b.P,e:[b.r,b.h*.5,b.r*.6],n:7,sube:b.r*.4,ven:1300,vida:[900,1800],R:b.r*.55,turb:b.r*.12}))},
+  pone(c,b,{v,D,m}){for(let i=0;i<10;i++)c.par({d:i*45,v,p:vs(b.P,[ax(-1.1,1.1)*b.r,b.h*ax(.3,.7),ax(-.2,.7)*b.r]),vel:[0,-b.r*ax(.5,1),0],dr:.8,vida:ax(800,1200),r:b.r*ax(.4,.65),tipo:4,cre:[.5,1.3],co:vl([.45,.52,.95],[.86,.72,.98],az()),op:.42,en:.3,fin:.5,cz:i%2?b.d:TODO});c.mas({d:120,v,dur:880,f:(k,s)=>{for(let i=0;i<2;i++)aro7(c,vs(cab6(b),[0,-b.h*.1+b.r*.25*i-b.h*.7*k,0]),b.r*(1.1-.2*i),b.r*.045,.12,s*(2+i),NOC,{op:.8*Math.sin(Math.PI*k),nuc:.8},b.d);c.luz(b.P,b.r*2.2,NOC.P[1],.30*Math.sin(Math.PI*k))}});c.mas({d:260,v,dur:900,f:(k,s)=>letras(c,b,D,.9+k*1.5,Math.sin(Math.PI*k)**.6,2,1.7,NOC)});m.delay(260);m.anim({yscale:.93,y:m.y-3,time:280}).anim({yscale:.96,time:200}).anim({yscale:.92,time:260}).anim({time:200});zoom6(c,b,D,1.24,1000,v)},
+  para(c,b,{v,D,m}){c.mas({v,dur:860,f:k=>letras(c,b,D,1.2+k*1.5,Math.sin(Math.PI*k)**.5,1,2.5,NOC)});emi6(c,2,NOC,{v,p:cab6(b),e:[b.r,b.r*.3,b.r*.6],n:26,sube:b.r*.7,ven:420,vida:[500,1000],R:b.r*.7});m.anim({yscale:.92,xscale:1.03,time:300}).anim({time:280});zoom6(c,b,D,1.18,840,v)},
+  fin(c,b,{D}){const p=[b.F[0]+D*b.w*.24,b.h*.62,b.F[2]+b.r*.55];c.mas({dur:260,f:k=>c.luz(p,b.r*(.4+k),[.7,.9,1],1*(1-k),4,TODO,{k:.8})});emi6(c,18,AG,{p,e:b.r*.1,n:22,vel:[b.r,b.r*3],g:b.r*7,ven:30,R:b.r*.6});c.mas({d:90,dur:420,f:k=>{for(let i=0;i<5;i++){const a=-.9+i*.45,q=cab6(b),l=b.r*(.35+.35*sal(k));c.tira([vs(q,[Math.sin(a)*l*.7,Math.cos(a)*l*.7+b.r*.1,b.r*.3]),vs(q,[Math.sin(a)*l*1.35,Math.cos(a)*l*1.35+b.r*.1,b.r*.3])],b.r*.04,1-sv(.5,1,k),OL.P,i,TODO,1.2,0)}}})}},
+ frz:{T:1000,co:PAL.frio[1],
+  puesto(c,b,e){const s=e.t/1000,g=e.nace?sal(cl((e.t-120)/420)):sal(cl(e.t/300)),x=e.pico*Math.sin(s*60)*b.r*.03;e.malla||=bloque(cl(b.w*.80,b.r*.85,b.r*1.9),b.h*1.04,e.sm);const p=vs(b.F,[b.dx+x,b.y0-.004,0]);c.sola(e.malla,p,Math.max(.01,g)*e.k,[0,0,x*.8/b.r],[.50,.84,1],2,.15,.44*e.k,b.d);
+   [[-.98,.30,.62,.30],[1.0,.26,.70,-.30],[-.55,.72,.42,.22],[.62,.76,.38,-.2],[.06,.86,.30,.02],[-.80,-.5,.80,.22],[.76,-.52,.86,-.2]].forEach(([a,z,h,i],j)=>c.sola(j%2?MCRI:MCRI2,[b.F[0]+b.dx+a*b.r,-.01,b.F[2]+z*b.r*.8],b.r*h*1.15*sal(cl((e.t-(e.nace?200:0)-j*45)/300)),[z*.25,j,i],[.60,.88,1],2,j*.13,.95*e.k,b.d));
+   c.suelo(b.F,b.r*2.5,b.r*2.3,5,{co:PAL.frio[2],k:g,op:.85*e.k,sm:.3},b.d);brillo6(c,b,PAL.frio[1],.10*e.k);const q=(s*.42+e.sm)%1;if(q<.16){const u=q/.16;c.luz(vs(b.P,[mz(-.6,.6,u)*b.r,mz(.6,-.2,u)*b.r,b.r*.8]),b.r*.7*Math.sin(Math.PI*u),[1,1,1],.9,1,TODO,{rot:.4+u})}
+   e.cada(760,()=>niebla(c,vs(b.F,[ax(-1.2,1.2)*b.r,.03,ax(0,.7)*b.r]),b.r*.9,[.86,.95,1],{op:.34,tipo:7,sube:.35,cz:b.d}));e.cada(1100,()=>amb(c,5,IC,{p:vs(b.P,[0,b.h*.4,0]),e:[b.r*1.2,b.r*.3,b.r*.7],n:7,g:b.r*.7,ven:1100,R:b.r*.7,turb:b.r*.1}))},
+  pone(c,b,{v,D,m}){emi6(c,5,IC,{v,p:b.P,e:b.r*2.4,n:120,at:b.P,ven:180,vida:[260,360],R:b.r*.7,en:.2,fin:.9});c.mas({d:240,v,dur:480,f:k=>{c.luz(b.P,b.r*3,PAL.frio[1],.8*(1-k)**1.4);c.luz(b.P,b.r*2.5,PAL.frio[2],.8*(1-k),4,TODO,{k:sal(k)});c.suelo(b.F,b.r*3.4,b.r*3.1,3,{co:PAL.frio[2],k,op:.9,sm:.2},b.d)}});chis(c,b.P,b.r,IC,[3],{d:460,v,n:.9});vaho(c,vs(b.F,[0,.05,0]),12,b.r*1.3,{d:260,v,dd:260,sube:.5});c.destello(m.pic,250,PAL.frio[1],v,1);c.sacude(520,3,260,v);m.delay(240);tiembla(m,8,2,34);zoom6(c,b,D,1.25,1000,v)},
+  para(c,b,{v,D,m}){chis(c,vs(b.P,[0,b.h*.1,b.r*.3]),b.r*.8,IC,[3],{d:120,v,n:.5});vaho(c,b.P,6,b.r,{v,dd:200});c.mas({d:80,v,dur:420,f:k=>c.luz(vs(b.P,[mz(-.7,.7,k)*b.r,mz(.7,-.4,k)*b.r,b.r*.9]),b.r*1.3*Math.sin(Math.PI*k),[1,1,1],1,1,TODO,{rot:.4+k})});tiembla(m,12,1.8,42);zoom6(c,b,D,1.18,760,v)},
+  fin(c,b){golpe(c,b.P,b.r*.9,IC,{cz:b.d,F:b.F,dir:[0,.3,1],n:20});c.marcas=[];for(let i=0;i<13;i++){const u=dirz(),V=[u[0]*b.r*ax(2,5),b.r*ax(1.5,4.6),Math.abs(u[2])*b.r*ax(1,3)],o=vs(b.P,[u[0]*b.r*.7,(az()-.5)*b.h*.8,u[2]*b.r*.5]),g=ax(0,9),s=b.r*ax(.28,.62);c.mas({dur:ax(620,950),f:(k,t)=>{const p=vs(o,[V[0]*t,V[1]*t-b.r*6.5*t*t,V[2]*t]);if(p[1]<.02)p[1]=.02;c.sola(i%2?MCRI:MOCT,p,s*(1-sv(.7,1,k)),[g+t*8,g+t*5,t*6],[.60,.88,1],2,i*.09,.85)}})}vaho(c,b.P,12,b.r*1.1,{dd:120,sube:1.4});c.sacude(0,3.4,300)}},
+ confusion:{T:760,co:PAL.oro[1],vol:1,
+  puesto(c,b,e){const s=e.t/1000*(1+.9*e.pico),C=(p=>(p[1]=techo(c,b,p[1]),p))(vs(cab6(b),[0,b.r*.10,0])),R=b.r*(.62+.05*Math.sin(s*3)),in6=.24+.10*Math.sin(s*1.3);for(let i=0;i<3;i++){const a=i/3*TAU+s*3.1,p=vs(C,[Math.cos(a)*R,Math.sin(a)*R*in6+Math.sin(s*4+i)*b.r*.03,Math.sin(a)*R*.85]);c.sola(MESTR,p,b.r*(.44+.10*e.pico)*e.k,[.2*Math.sin(s*2+i),s*2.4+i,s*1.6],i===1?[1,.42,.74]:[1,.68,.08],3,i*.3,1,b.d);c.luz(p,b.r*.42,PAL.oro[1],.34*e.k)}for(let i=0;i<2;i++)aro7(c,vs(C,[0,b.r*(.02-.09*i),0]),R*(1.05-.28*i),b.r*.022,in6*(i?-1:1),s*(i?-3.4:2.6),OL,{op:.55*e.k,nuc:1.3},b.d)},
+  pone(c,b,{v,D,m}){c.mas({v,dur:620,f:(k,s)=>{for(let i=0;i<4;i++){const u=cl(k*1.6-i*.2);if(u<=0||u>=1)continue;aro7(c,vs(cab6(b),[0,b.r*.15-b.h*.15*i,0]),b.r*(1.3-.35*i)*u,b.r*.05*(1-u*.6),.3,s*8+i,i%2?OL:PS,{op:1-u},b.d)}}});emi6(c,6,OL,{d:120,v,p:cab6(b),e:[b.r,b.r*.4,b.r*.6],n:34,vel:[b.r*.5,b.r*2],ven:240,R:b.r*.7});m.delay(80);m.anim({x:m.x+7,time:120}).anim({x:m.x-7,time:170}).anim({x:m.x+4,time:130}).anim({time:120});zoom6(c,b,D,1.18,700,v)},
+  activa(c,b,{v,m}){m.anim({x:m.x+6,y:m.y-1,time:150}).anim({x:m.x-6,time:200}).anim({time:140});emi6(c,6,OL,{v,p:cab6(b),e:[b.r*.8,b.r*.2,b.r*.6],n:18,vel:[b.r*.4,b.r*1.4],ven:260,R:b.r*.6})},
+  duele(c,b,{v,m,D}){golpe(c,vs(b.P,[D*b.r*.2,b.h*.1,b.r*.3]),b.r*.72,NO,{d:180,v,cz:b.d,F:b.F,dir:[D*.3,.5,1],n:18});c.marcas=[];for(let i=0;i<6;i++){const a=i/6*TAU;c.mas({d:190,v,dur:620,f:(k,t)=>c.sola(MESTR,vs(cab6(b),[Math.cos(a)*b.r*2.4*t,b.r*2.2*t-b.r*5*t*t,Math.sin(a)*b.r*1.5*t]),b.r*.34*(1-k),[0,t*9,t*7+i],[1,.84,.30],3,i*.1)})}c.destello(m.pic,185,[1,.95,.8],v,1);c.sacude(185,3,260,v);m.anim({y:m.y+9,time:130}).anim({y:m.y-9,yscale:.90,time:80},'accel').anim({time:240})}},
+ attract:{T:760,co:PAL.rosa[1],vol:1,
+  puesto(c,b,e,D){const s=e.t/1000;for(let i=0;i<2;i++){const a=s*1.5+i*Math.PI,la=1+.16*Math.max(0,Math.sin(s*6.5+i))+.5*e.pico;c.sola(MCORA,[b.F[0]+b.dx+Math.cos(a)*b.r*1.02,b.y0+b.h*(.72+.10*Math.sin(s*2+i*2)),b.F[2]+Math.sin(a)*b.r*.8],b.r*.44*la*e.k,[0,.5*Math.sin(s*1.4+i),.12*Math.sin(s*2)],[1,.36,.58],3,i*.3,.96,b.d)}e.cada(1000,()=>amb(c,11,COR,{p:vs(b.P,[0,b.h*.1,b.r*.3]),e:[b.r*.8,b.h*.3,b.r*.3],n:4,vel:[0,b.r*.3],g:-b.r*.6,ven:1000,vida:[900,1600],R:b.r*.75,turb:b.r*.1}));brillo6(c,b,COR.P[1],.10*e.k)},
+  pone(c,b,{v,D,m}){c.mas({d:60,v,dur:620,f:k=>{const q=sal(cl(k*3)),l=1+.18*Math.sin(k*22)*(1-k);c.sola(MCORA,vs(b.P,[0,b.h*.05,b.r*.9]),b.r*1.15*q*l,[0,.3*(1-k),0],[1,.32,.56],3,.2,1-sv(.62,1,k));c.luz(b.P,b.r*2.3,COR.P[1],.55*(1-k))}});emi6(c,11,COR,{d:140,v,p:b.P,e:b.r*.6,n:22,vel:[b.r*.8,b.r*2.8],g:-b.r,ven:260,R:b.r*.9});m.delay(100);m.anim({y:m.y+6,time:130}).anim({y:m.y,time:110}).anim({y:m.y+4,time:100}).anim({time:100});zoom6(c,b,D,1.18,700,v)}},
+ leechseed:{T:620,vol:1,co:PAL.hierba[1],
+  puesto(c,b,e){const s=e.t/1000,V={P:pal('#123d12','#2f8f2a','#a5e06a','#f4ffd8')};for(const z of[0,1]){const P=enrolla(c,b,V,{v:1.5,y0:.0,y1:.50+.08*z,g:.062*(1+.5*e.pico),R:1.04+.04*Math.sin(s*2+z),a0:z*Math.PI,cre:Math.max(.03,sal(cl(e.t/900)))*e.k});for(const i of[14,26,38])P[i]&&e.k>.6&&c.sola(MHOJA,P[i],b.r*.26*(1+.1*Math.sin(s*3+i)),[.7,i+z*2,.5],[.36,.74,.22],4,i*.07,1,b.d)}brillo6(c,b,PAL.hierba[1],(.06+.4*e.pico)*e.k)},
+  pone(c,b,{v,m}){emi6(c,4,HI,{d:80,v,p:b.F,e:[b.r,.05,b.r*.7],n:26,sube:b.r*1.6,ven:260,R:b.r*.7});c.mas({d:60,v,dur:420,f:k=>c.suelo(b.F,b.r*2.8,b.r*2.5,3,{co:HI.P[1],k,op:.8,sm:.2},b.d)});m.delay(120);m.anim({yscale:.92,time:120}).anim({time:180})},
+  duele(c,b,{v,m,de}){c.mas({v,dur:420,f:k=>c.luz(b.P,b.r*2.2,HI.P[1],.6*Math.sin(Math.PI*k))});c.destello(m.pic,60,HI.P[1],v,.7);m.anim({yscale:.92,xscale:.96,time:140}).anim({time:200});if(de)for(let i=0;i<9;i++){const o=vs(b.P,vp(dirz(),b.r*.5)),y=ax(.3,1.1),x=ax(-.3,.3);c.mas({d:60+i*38,v,dur:420,f:(k,s)=>{const u=k*k*(3-2*k),p=vl(o,de.P,u);p[1]+=Math.sin(Math.PI*u)*b.r*y;p[2]+=Math.sin(Math.PI*u)*x;c.bola(p,b.r*.105*Math.sin(Math.PI*cl(.12+k*.86))**.5,5,HI.P[i%2?1:2],{s:i*.1+s*.3});c.luz(p,b.r*.42,HI.P[1],.5)}})}if(de){emi6(c,12,VI,{d:470,v,p:de.P,e:[de.r*.9,de.h*.4,de.r*.5],n:12,sube:de.r*.9,ven:260,R:de.r*.7});c.mas({d:460,v,dur:420,f:k=>c.luz(de.P,de.r*2.2,VI.P[1],.55*(1-k))})}}},
+ curse:{T:760,vol:1,co:PAL.espectro[1],
+  puesto(c,b,e){const s=e.t/1000,P=pie6(b),y=techo(c,b,b.y0+b.h*1.18+b.r*.55)-b.r*.55+Math.sin(s*1.7)*b.r*.07-e.pico*b.r*.45;c.sola(MCLAVO,[P[0],y,b.F[2]+b.r*.15],b.r*.72*e.k,[.16*Math.sin(s*1.1),s*.9,.12*Math.sin(s*1.4)],[.34,.28,.46],0,.2,1);c.luz([P[0],y+b.r*.2,b.F[2]+b.r*.1],b.r*.8,ESP.P[1],.42*e.k);for(let i=0;i<4;i++){const a=i/4*TAU+s*.35;lengua(c,vs(P,[Math.cos(a)*b.r*.9,0,Math.sin(a)*b.r*.7]),b.r*.17,b.r*(.55+.4*e.pico)*e.k,ESF,s*.8,i*2.1,b.d,.8*e.k)}c.suelo(b.F,b.r*2.4,b.r*2.1,0,{co:ESP.P[1],op:.30*e.k},b.d);e.cada(1200,()=>niebla(c,vs(P,[ax(-.8,.8)*b.r,.04,ax(0,.6)*b.r]),b.r*.9,[.13,.08,.24],{op:.42,cz:b.d}))},
+  pone(c,b,{v,D,m}){c.mas({v,dur:640,f:(k,s)=>{const q=ent(cl(k/.55)),y=mz(b.h*2.1,b.h*1.02,q);c.sola(MCLAVO,[b.F[0],y,b.F[2]+b.r*.3],b.r*1.3*(1-sv(.8,1,k)),[0,s*3,0],[.34,.28,.46],0,.2);c.luz([b.F[0],y,b.F[2]+b.r*.3],b.r*1.4,ESP.P[1],.6*(1-k))}});nube(c,b.P,b.r,{d:330,v,m:ESP,n:10,dur:520,op:.5,cz:b.d,forma:1});c.destello(m.pic,350,ESP.P[1],v,.9);m.delay(340);m.anim({yscale:.88,time:90}).anim({time:220});zoom6(c,b,D,1.18,720,v)},
+  duele(c,b,{v,m}){emi6(c,1,ESP,{v,p:b.P,e:b.r*.8,n:70,sube:b.r*1.8,ven:280,R:b.r*.8,turb:b.r*.2});c.mas({d:90,v,dur:460,f:k=>{c.luz(b.P,b.r*2.6,ESP.P[1],.7*(1-k));c.suelo(b.F,b.r*3,b.r*2.6,3,{co:ESP.P[2],k,op:.7,sm:.2},b.d)}});c.destello(m.pic,110,ESP.P[1],v,.9);m.delay(90);tiembla(m,8,3.4)}},
+ nightmare:{T:700,vol:1,co:PAL.espectro[1],
+  puesto(c,b,e){const s=e.t/1000,C=vs(cab6(b),[0,b.r*.30,0]);C[1]=techo(c,b,C[1]);for(let i=0;i<6;i++)c.bola(vs(C,[Math.cos(i*1.05+s*.3)*b.r*.52,Math.sin(i*2.1+s*.6)*b.r*.12,Math.sin(i*1.05+s*.3)*b.r*.3]),b.r*(.34+.05*Math.sin(s*1.4+i)),4,[.15,.09,.27],{s:i*.17+s*.012,k:.25,op:.75*e.k});for(const x of[-1,1]){const p=vs(C,[x*b.r*.20,0,b.r*.42]),q=.6+.4*Math.abs(Math.sin(s*1.1))+e.pico;c.tira([vs(p,[-x*b.r*.11,-b.r*.05,0]),vs(p,[x*b.r*.12,b.r*.06,0])],b.r*.05*q,e.k,PAL.sangre,x+2,TODO,1.3,1)}},
+  pone(c,b,{v,m}){nube(c,cab6(b),b.r*.9,{v,m:ESP,n:12,dur:520,op:.55,forma:2});m.delay(80);tiembla(m,8,2.6)},duele(c,b,{v,m}){nube(c,b.P,b.r,{v,m:ESP,n:10,dur:420,op:.55,forma:1});c.destello(m.pic,110,ESP.P[1],v,.9);tiembla(m,10,3.6)}},
+ saltcure:{T:600,vol:1,co:[.9,.96,1],
+  puesto(c,b,e){const s=e.t/1000;[[-.85,.5,.24],[.8,.55,.28],[-.3,.85,.18],[.35,.8,.2],[.95,-.1,.22],[-.98,-.05,.2]].forEach(([x,z,h],i)=>c.sola(MCUBO,[b.F[0]+b.dx+x*b.r,b.y0+h*b.r*.36,b.F[2]+z*b.r*.7],b.r*h*e.k*(1+.35*e.pico),[i*.5,i*1.3,i*.8],[.97,.98,1],1,i*.15,1,b.d));e.cada(900,()=>amb(c,6,CRIS,{p:b.P,e:[b.r,b.h*.45,b.r*.6],n:6,ven:900,vida:[300,700],R:b.r*.55}))},
+  pone(c,b,{v,m}){emi6(c,3,CRIS,{v,p:cab6(b),e:[b.r,b.r*.2,b.r*.6],n:60,g:b.r*6,ven:300,R:b.r*.6,suelo:1});m.delay(60);tiembla(m,6,2.6)},duele(c,b,{v,m}){emi6(c,3,CRIS,{v,p:b.P,e:b.r*.4,n:70,vel:[b.r*2,b.r*6],g:b.r*9,ven:60,R:b.r*.6,suelo:1});emi6(c,6,CRIS,{v,p:b.P,e:b.r,n:22,ven:200,R:b.r*.7});c.destello(m.pic,60,[.9,.96,1],v,.9);tiembla(m,7,3.4)}},
+ syrupbomb:{T:600,vol:1,co:CAR6.P[1],
+  puesto(c,b,e){c.suelo(vs(b.F,[0,0,-b.r*.12]),b.r*1.35,b.r*1.1,9,{k:e.k,op:1,sm:e.sm%1,P:CAR6.P},b.d);e.cada(330,()=>c.par({amb:1,p:vs(b.P,[ax(-.75,.75)*b.r,b.h*ax(-.1,.35),b.r*.45]),vel:[0,-b.r*.1,0],g:b.r*1.6,dr:.4,vida:ax(700,1100),r:b.r*ax(.05,.10),tipo:0,co:vl(CAR6.P[1],CAR6.P[2],az()*.5),op:1}))},
+  pone(c,b,{v,m}){salta(c,b.P,20,b.r,CAR6,{v,vel:3.4,dir:[0,.6,.5],abre:1.2});m.delay(60);m.anim({yscale:.9,time:120}).anim({time:200})}},
+ tarshot:{T:600,vol:1,co:ALQ.P[2],
+  puesto(c,b,e){c.suelo(vs(b.F,[0,0,-b.r*.12]),b.r*1.42,b.r*1.15,9,{k:e.k,op:1,sm:e.sm%1,P:ALQ.P},b.d);e.cada(420,()=>c.par({amb:1,p:vs(b.P,[ax(-.75,.75)*b.r,b.h*ax(-.1,.35),b.r*.45]),vel:[0,-b.r*.1,0],g:b.r*1.5,dr:.4,vida:ax(700,1100),r:b.r*ax(.05,.10),tipo:0,co:ALQ.P[1],op:1}))},
+  pone(c,b,{v,m}){salta(c,b.P,18,b.r,ALQ,{v,vel:3.2,dir:[0,.6,.5],abre:1.2});m.delay(60);m.anim({yscale:.9,time:120}).anim({time:200})}},
+ perish:{T:600,vol:1,co:PAL.espectro[1],
+  puesto(c,b,e){const s=e.t/1000,C=(p=>(p[1]=techo(c,b,p[1]),p))(vs(cab6(b),[0,b.r*.34,b.r*.1])),R=b.r*.34*e.k,n=cl(e.n,0,3);aro7(c,C,R,b.r*.035,1,0,ESP,{op:.95*e.k,nuc:1.4});for(let i=0;i<3;i++){const a=Math.PI/2+i/3*TAU,p=vs(C,[Math.cos(a)*R*.55,Math.sin(a)*R*.55,b.r*.02]);i<n?(c.bola(p,b.r*.085,5,ESP.P[2],{s:i*.3}),c.luz(p,b.r*.3,ESP.P[1],.7*e.k)):c.bola(p,b.r*.05,8,[.3,.2,.4],{s:i*.3})}const a=-s*1.6;c.tira([C,vs(C,[Math.cos(a)*R*.92,Math.sin(a)*R*.92,0])],b.r*.03,.9*e.k,ESP.P,2,TODO,1.2,0);e.cada(1700,()=>amb(c,15,MIE,{p:cab6(b),e:[b.r*.8,b.r*.2,b.r*.5],n:3,sube:b.r*.4,ven:1700,vida:[1000,1800],R:b.r*.7,turb:b.r*.1}))}},
+ ingrain:{T:600,vol:1,co:PAL.hierba[1],
+  puesto(c,b,e){const V={P:pal('#2b1a0c','#7a5229','#c79c5e','#fff0cf')},s=e.t/1000;for(let i=0;i<6;i++){const a=i/6*TAU+.4,q=sal(cl(e.t/700-i*.08));if(q<=0)continue;const P=linea(u=>[b.F[0]+b.dx+Math.cos(a+Math.sin(u*5+i)*.16)*b.r*(.35+1.05*u*q),b.r*(.16*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u)+.015),b.F[2]+Math.sin(a+Math.sin(u*5+i)*.16)*b.r*(.3+.85*u*q)],16);c.malla('tal',tubo(P,u=>b.r*.085*(1-u*.9),6),{cerr:1,P:V.P,til:[1.2,.6],sm:i*.2},b.d)}e.cada(1500,()=>amb(c,12,VI,{p:b.F,e:[b.r,.05,b.r*.6],n:4,sube:b.r*.7,ven:1500,vida:[900,1500],R:b.r*.6}))}},
+ aquaring:{T:600,vol:1,co:PAL.agua[1],
+  puesto(c,b,e){const s=e.t/1000;for(const z of[0,1]){const m=AG,R=b.r*(1.12-.10*z),y=b.y0+b.h*(.22+.34*z)+Math.sin(s*1.6+z*2)*b.r*.05,P=Array.from({length:37},(_,i)=>{const a=i/36*TAU+s*(z?-1.1:1.1);return[b.F[0]+b.dx+Math.cos(a)*R,y+Math.sin(a*2+s*2)*b.r*.05,b.F[2]+Math.sin(a)*R*.8]});c.malla('liq',tubo(P,(u,a)=>b.r*.062*(1+.25*Math.sin(u*25+s*4)),7),liq(m,{cerr:1,vel:[.9,.1],til:[1.4,.8],op:.9*e.k}),b.d)}e.cada(1000,()=>amb(c,18,AG,{p:b.P,e:[b.r,b.h*.3,b.r*.7],n:6,gi:{w:1.2,r:b.r*.4,e:0},vel:[0,b.r*.2],ven:1000,R:b.r*.6,cz:b.d}))}},
+ taunt:{T:560,vol:1,co:PAL.sangre[1],
+  puesto(c,b,e,D){const s=e.t/1000,q=(1+.16*Math.sin(s*7))*(1+.6*e.pico)*e.k,C=vs(cab6(b),[D*b.r*.42,-b.h*.06,b.r*.5]),r=b.r*.20*q;for(let i=0;i<4;i++){const a=i/4*TAU+.785,x=Math.cos(a),y=Math.sin(a),P=linea(u=>{const w=mz(-.95,.95,u),d=.42+.62*Math.abs(w)**1.6;return vs(C,[(x*d-y*w*.55)*r*1.5,(y*d+x*w*.55)*r*1.5,0])},8);c.tira(P,b.r*.040*q,.95,PAL.sangre,i,TODO,1.1,0)}c.luz(C,b.r*.6*q,PAL.sangre[1],.32);e.cada(1500,()=>{for(const x of[-1,1])c.par({amb:1,p:vs(cab6(b),[x*b.r*.3,-b.h*.08,b.r*.2]),vel:[x*b.r*1.1,b.r*.5,0],dr:2.2,vida:700,r:b.r*.22,tipo:7,cre:[.3,1.2],co:[.95,.93,.93],op:.5,en:.1,fin:.4})})},
+  pone(c,b,{v,m}){emi6(c,1,SG,{v,p:cab6(b),e:[b.r*.8,b.r*.3,b.r*.5],n:40,sube:b.r*1.4,ven:240,R:b.r*.6});m.anim({y:m.y+7,time:100}).anim({y:m.y,time:90}).anim({y:m.y+5,time:90}).anim({time:90})}},
+ yawn:{T:600,vol:1,co:NOC.P[1],
+  puesto(c,b,e,D){letras(c,b,D,e.t/1000*.7,.75*e.k,1,.85,NOC)},pone(c,b,{v,m,D}){c.mas({v,dur:560,f:k=>letras(c,b,D,.5+k*1.6,Math.sin(Math.PI*k)**.6,2,1.2,NOC)});m.anim({yscale:1.06,y:m.y+3,time:220}).anim({yscale:.95,time:200}).anim({time:140})}},
+ atrapa:{T:640,vol:1,co:[1,1,1],puesto(c,b,e){lazo(c,b,e,e.q)},pone(c,b,{v,m}){m.delay(40);m.anim({xscale:.90,time:110}).anim({xscale:.96,time:110}).anim({time:150})},
+  duele(c,b,{v,m,q}){const M={agua:AG,fuego:FU,arena:TE,rayo:RY,bicho:BI,dientes:AE,venda:NO,tenta:SG}[q]||NO;golpe(c,b.P,b.r*.62,M,{d:100,v,cz:b.d,F:b.F,dir:[0,.3,1],n:14,onda:false});c.marcas=[];c.destello(m.pic,110,luzDe(M),v,.8);m.anim({xscale:.88,time:110}).anim({time:80});tiembla(m,5,3.2)}},
+ flinch:{T:520,suelto:1,para(c,b,{v,m}){c.mas({v,dur:420,f:k=>{for(let i=0;i<7;i++){const a=-1.25+i*.42,q=vs(cab6(b),[0,-b.r*.1,b.r*.4]),l=b.r*(.45+.45*sal(k));c.tira([vs(q,[Math.sin(a)*l*.75,Math.cos(a)*l*.75,0]),vs(q,[Math.sin(a)*l*1.3,Math.cos(a)*l*1.3,0])],b.r*.045,1-sv(.45,1,k),PAL.aire,i,TODO,1.1,0)}}});emi6(c,18,AG,{v,p:vs(cab6(b),[0,-b.h*.1,b.r*.3]),e:b.r*.3,n:12,vel:[b.r,b.r*2.4],g:b.r*6,ven:60,R:b.r*.8});m.anim({x:m.behindx?m.behindx(12):m.x,time:90},'decel').anim({x:m.behindx?m.behindx(10):m.x,time:140}).anim({time:180})}},
+ nopuede:{T:560,suelto:1,para(c,b,{v,m}){c.mas({v,dur:520,f:k=>{const p=vs(b.P,[0,b.h*.1,b.r*.9]),R=b.r*.62*sal(cl(k*3.5)),op=1-sv(.65,1,k);aro7(c,p,R,b.r*.075,1,0,SG,{op,nuc:1.3,vet:.1});c.tira([vs(p,[-R*.7,R*.7,0]),vs(p,[R*.7,-R*.7,0])],b.r*.10,op,PAL.sangre,1,TODO,1.1,0);c.luz(p,b.r*1.2,SG.P[1],.3*op)}});m.delay(40);tiembla(m,6,3)}}};
+MAL.tox={...MAL.psn,co:PAL.toxico[1],puesto:(c,b,e,D)=>MAL.psn.puesto(c,b,e,D,1),pone:(c,b,o)=>MAL.psn.pone(c,b,{...o,tox:1}),duele:(c,b,o)=>MAL.psn.duele(c,b,{...o,tox:1})};
+for(const k in LAZO)MAL[k]={...MAL.atrapa,duele:(c,b,o)=>MAL.atrapa.duele(c,b,{...o,q:LAZO[k]})};
+// para los que solo se avisan un momento, se aprovechan los dibujos de los movimientos
+for(const[k,L]of Object.entries({encore:[['reloj','PS'],['notas','ARC']],disable:[['jaula','MIE']],torment:[['humo','SG'],['ojo','SG']],healblock:[['jaula','PS'],['negro','PS']],embargo:[['oct','SI'],['jaula','SI']],throatchop:[['zig','RR'],['negro','SG']],gastroacid:[['gota','AI'],['vapor','AI']],smackdown:[['polvo',null],['griet','TE']],foresight:[['ojo','PSM']],miracleeye:[['ojo','HA']],focusenergy:[['flech','LU'],['chis','LU']],laserfocus:[['ojo','SG']],charge:[['chsp','RY'],['brill','RY']],magnetrise:[['zig','RA'],['pomp','RA']],telekinesis:[['pomp','PS'],['runb','PS']],noretreat:[['flech','SG'],['negro','SG']],powertrick:[['duo','AE'],['esp','AE']],autotomize:[['pix','AE'],['brill','AE']]}))MAL[k]={T:620,vol:1,nada:1,pone(c,b,{v,m}){for(const[n,M]of L){const f=S6[n];f&&f(c,M?MATS[M]||NO:NO,b,120,v,.9)}m.delay(60);m.anim({y:m.y+4,time:120}).anim({time:140})}};
+export const males6=Object.keys(MAL);
+const PRIO='brn psn tox par slp frz perish curse leechseed confusion attract atrapa saltcure syrupbomb tarshot nightmare taunt aquaring ingrain yawn'.split(' '),orden6=k=>{const i=PRIO.indexOf(LAZO[k]?'atrapa':k);return i<0?99:i};
+Object.assign(Capa.prototype,{
+ // caja de un Pokémon para lo que lleva puesto: se mide quieto y luego sigue su movimiento
+ cajaM(k){const M=this.cj6||={},el=this.st.querySelector(`[data-mon="${k}"]`);if(!el||el.closest('.out'))return null;let q=M[k];const tr=el.style.transform,ya=performance.now();if(!q||q.el!==el||!tr&&!this.cdom&&ya-q.ya>450||q.W!==this.W||q.H!==this.H){if(tr&&q&&q.el===el&&q.W===this.W)q.ya=ya;else{const a=this.caja(k);if(!a||!a.w)return null;const b=cajaP(this,a.x,a.pie,a.w,a.h);b.r=cl(Math.max(a.w*.52,a.h*.46),this.H*.065,this.H*.27)/b.s;q=M[k]={el,ya,W:this.W,H:this.H,b}}}
+  const b=q.b;let dx=0,dy=0,e=1;if(tr){const m=/translate\((-?[\d.e-]+)px,\s*(-?[\d.e-]+)px\)\s*scale\((-?[\d.e-]+)(?:,\s*(-?[\d.e-]+))?/.exec(tr);if(m){dx=+m[1]/b.s;dy=+m[2]/b.s;e=cl(+m[3]||1,.2,2);dy-=b.h*.5*(1-(+(m[4]??m[3])||1))*0}}const op=el.style.opacity===''?1:+el.style.opacity;return{...b,dx,y0:Math.max(0,-dy),op,ab:cl(1+dy*0),P:[b.P[0]+dx,Math.max(b.h*.3,b.P[1]-dy),b.P[2]],r:b.r*(dx||dy?mz(1,e,.7):1)}},
+ pmales(){if(!this.mal?.size)return;const PL=this.pl;for(const[key6,e]of this.mal){if(e.sale!=null&&e.sale>=1){this.mal.delete(key6);continue}if(e.t<0)continue;const X=MAL[e.id];if(!X?.puesto)continue;let b;if(PL){const f=PL.mal?.[e.k];if(!f)continue;const z=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(f.fg?.style.transform||''),dx=z?+z[1]/f.s:0,dy=z?+z[2]/f.s:0;b={...f,dx,y0:Math.max(0,-dy),op:f.fg?.style.opacity===''||!f.fg?1:+f.fg.style.opacity,P:[f.P[0]+dx,f.P[1]-dy,f.P[2]]}}else{b=this.cajaM(e.k);if(!b||b.op<.04)continue}
+   const D=+e.k[0]===+this.st.dataset.you?1:-1;e.D=D;e.b=b;const k0=X===MAL.frz?1:sal(cl(e.t/520));const k=k0*(1-(e.sale||0))*cl(b.op*1.2);if(k<.02)continue;const v={t:e.t,k,pico:e.pico||0,n:e.n||0,sm:e.sm,q:LAZO[e.id],nace:e.nace,cada:(ms,f)=>{const i=v.i=(v.i||0)+1;const R=e.rl||={};if(e.t>=(R[i]??e.t-1)){R[i]=e.t+ms*ax(.8,1.2);if(k>.5&&!PL&&this.cal>.45)f()}}};Object.defineProperties(v,{malla:{get:()=>e.malla,set:x=>{e.malla=x}},u:{get:()=>e.u,set:x=>{e.u=x}}});X.puesto(this,b,v,D);e.vi=performance.now()}},
+ tmales(f){if(!this.mal)return;for(const e of this.mal.values()){e.t+=f;if(e.pico)e.pico=Math.max(0,e.pico-f/620);if(e.sale!=null)e.sale+=f/(e.brusco?120:380)}},
+ // ms: {'00':{q:nombre,L:[[estado,veces],…]},…}
+ ponM(ms){const M=this.mal||=new Map;for(const[key6,e]of M){const s=ms[e.k];if(s&&s.q===e.q&&s.L.some(x=>x[0]===e.id))continue;if(e.sale!=null)continue;const mismo=s&&s.q===e.q&&!s.fuera;e.sale=0;if(mismo){e.brusco=e.id==='frz';const X=MAL[e.id];const b=!this.pl&&this.cajaM(e.k);if(b&&X.fin&&!this.sinFin)try{X.fin(this,{...b},{D:+e.k[0]===+this.st.dataset.you?1:-1})}catch(x){console.warn('Estado',x)}}else e.brusco=1}
+  for(const k in ms)for(const[id,n]of ms[k].L){const key6=k+'|'+id,e=M.get(key6);if(e&&e.q===ms[k].q&&e.sale==null){e.n=n;continue}M.set(key6,{k,id,q:ms[k].q,n,t:this.recM?.[key6]>performance.now()?-300:0,nace:this.recM?.[key6]>performance.now()?1:0,sale:null,pico:0,sm:az()*9})}this.arranca()}});
+// lo que lleva encima cada uno, sacado del combate: el problema de estado y, como mucho, otros dos
+const tiene6=(m)=>{const L=[];if(m.status&&MAL[m.status])L.push([m.status,m.tx6||0]);const V=Object.keys(m.vol||{}).filter(k=>MAL[k]?.vol&&!MAL[k].nada).sort((a,b)=>orden6(a)-orden6(b));for(const k of V.slice(0,2))L.push([k,k==='perish'?+(/\d/.exec(m.vol[k])||[3])[0]:1]);return L};
+// un estado que entra, hace daño o impide moverse
+export function mal6(e,t){const st=e.stage,X=MAL[t.e6];if(!X)return false;const c=capa(st);if(!c||!c.mide())return false;const m=e.mon(t.at);if(m.isMissedPokemon)return false;const F=X[t.m6]||(t.m6==='activa'?null:t.m6==='para'?X.duele||X.pone:null);if(!F)return t.m6!=='pone'?false:(m.anim({time:200}),true);c.R=[c.W,c.H];c.cierra();c.cps=null;c.ritmo=1;c.sinCam=st.cam6===false;const b=c.cajaM(t.at);if(!b)return false;const D=+t.at[0]===+st.dataset.you?1:-1,v=e.speed,de=t.of&&c.cajaM(t.of),key6=t.at+'|'+t.e6,p=c.mal?.get(key6);c.q6={A:b,B:[b],D,dir:()=>U3([-D*.2,.25,1])};if(t.m6==='pone')(c.recM||={})[key6]=performance.now()+1500;else if(p&&p.sale==null)p.pico=1;
+ try{F.call(X,c,b,{v,D,m,n:p?.n||0,de})}catch(x){console.warn('Estado '+t.e6,x);c.limpia();return false}m.anim({time:1});e.wait(t.m6==='pone'?X.T:Math.min(X.T,t.m6==='para'?780:640));c.arranca();return true}
+
 // ---- unión con el combate
 const LTIP='Normal Fighting Flying Poison Ground Rock Bug Ghost Steel Fire Water Grass Electric Psychic Ice Dragon Dark Fairy Stellar'.split(' ');
 const INFO=Object.fromEntries(DATOS6.split(';').map(x=>{const[id,t,c,b,g,f]=x.split(',');return[id,{t:LTIP[+t],c,b:+b,g,f,z:f.includes('z')}]}));
-const tira6=(k,I,n)=>(e,m,q)=>{const c=q.c,v=q.v;c.cierra();c.marcas=[];c.ultM=null;c.ritmo=1;c.sinCam=e.stage.cam6===false;if(rueda(e,m,n,q,I))return;corre6(e,m,q,n);const hay=c.marcas.length,[imp]=ims(c.marcas),f=I.z?1:cl((I.b-40)/110);if(hay&&I.c!=='s'&&I.b>=60){const ms=45+60*f;c.para(imp+45,ms,.06,v);e.wait(ms*.9)}filma(c,q,{imp:hay?imp:400,fin:e.timeOffset,f,v,clase:q.campo?'campo':I.c==='s'?'estado':''})};
+const tira6=(k,I,n0)=>{const n=sella(k,n0),R=tiempos6(k,I);return(e,m,q)=>{const c=q.c,v=q.v;c.cierra();c.cps=null;c.marcas=[];c.ultM=null;c.ritmo=1;c.sinCam=e.stage.cam6===false;if(rueda(e,m,n,q,I,k,R))return;corre6(e,m,q,n);const hay=c.marcas.length,[imp]=ims(c.marcas),f=I.z?1:cl((I.b-40)/110);const fin=Math.max(700,e.timeOffset),L=[];tramo(L,hay?latidos(c.marcas):[Math.min(340,fin*.35)],fin,R);c.compas(L,v);filma(c,q,{k,imp:hay?imp:400,fin:e.timeOffset,f,v,clase:q.campo?'campo':I.c==='s'?'estado':''})}};
 // un gesto antes de los ataques que se cargan un turno
 const previo6=(k,I)=>{const m=TIPOM[I.t]||NO,vu=/^(fly|bounce|skydrop|floatyfall)$/.test(k),ba=/^(dig|dive)$/.test(k),de=/^(phantomforce|shadowforce)$/.test(k),so=/^solar(beam|blade)$/.test(k);return(e,ms,q)=>{const{c,A,v}=q,M=so?OL:m;if(vu)rafaga(c,{p:A.F},{...A,P:vs(A.F,[0,1.4,0])},{v,n:120,dur:420});else if(ba)seismo(c,A,{v,m:k==='dive'?AQ:TE,n:k==='dive'?0:7,r:.7,dur:800});else if(de)portal(c,A.P,A.r*1.2,{v,m:ESP,dur:800,cz:A.d});else{aura(c,A,M,{v,dur:900,fuerte:1});c.emi({v,forma:M.part?.[0]===7?2:M.part?.[0]??1,P:M.P,p:A.P,e:A.r*3,n:220,at:A.P,ven:620,vida:[360,620],r:[A.r*.014,A.r*.05],en:.2,fin:.85})}filma(c,q,{imp:400,fin:1100,f:0,v,clase:'estado'})}};
 const hueco={};for(const k of['delay','animate','css'])hueco[k]=()=>hueco;
 // instala las coreografías sobre las de siempre; sin WebGL2 se usan las antiguas
-export function pon6($){for(const k of new Set([...Object.keys(INFO),...Object.keys(MOV)])){const I=INFO[k]||{t:'Normal',c:'f',b:60,g:'n',f:'c'},v=$[k]?.anim||$.tackle.anim,pv=$[k]?.prepareAnim;let n;const N={...$[k],anim(e,m){const c=capa(e.stage),q=c&&pone(e,m[0],m.slice(1));if(!q)return v(e,m);n||=tira6(k,I,MOV[k]||auto6(k,I));try{n(e,m,q)}catch(x){console.warn('Efecto '+k,x);c.cierra();c.limpia();v(e,m)}}};if(pv)N.prepareAnim=(e,m)=>{const c=capa(e.stage),q=c&&pone(e,m[0],m.slice(1));if(!q)return pv(e,m);c.sinCam=e.stage.cam6===false;const s=e.showEffect,b=e.backgroundEffect;e.showEffect=()=>hueco;e.backgroundEffect=()=>{};try{pv(e,m);previo6(k,I)(e,m,q);m[0].anim({time:300})}finally{e.showEffect=s;e.backgroundEffect=b}};$[k]=N}}
+const APODO={alluringvoice:'disarmingvoice',shellsidearm:'sludgebomb',psyshieldbash:'zenheadbutt',silktrap:'spikyshield',doubleironbash:'meteormash',transform:'bulkup',allyswitch:'agility'};
+export function pon6($){for(const k of new Set([...Object.keys(INFO),...Object.keys(MOV)])){const I=INFO[k]||{t:'Normal',c:'f',b:60,g:'n',f:'c'},v=$[k]?.anim||$[APODO[k]]?.anim||$.tackle.anim,pv=$[k]?.prepareAnim;let n;const N={...$[k],anim(e,m){const c=capa(e.stage),q=c&&pone(e,m[0],m.slice(1));if(!q)return v(e,m);n||=tira6(k,I,MOV[k]||auto6(k,I));try{n(e,m,q)}catch(x){console.warn('Efecto '+k,x);c.cierra();c.limpia();v(e,m)}}};if(pv)N.prepareAnim=(e,m)=>{const c=capa(e.stage),q=c&&pone(e,m[0],m.slice(1));if(!q)return pv(e,m);c.sinCam=e.stage.cam6===false;const s=e.showEffect,b=e.backgroundEffect;e.showEffect=()=>hueco;e.backgroundEffect=()=>{};try{pv(e,m);previo6(k,I)(e,m,q);m[0].anim({time:300})}finally{e.showEffect=s;e.backgroundEffect=b}};$[k]=N}}
 export const golpe6=(st,at)=>capa(st)?.golpe(at),pincha6=(st,at,id)=>capa(st)?.pincha(+at[0],id),ritmo6=st=>CAPAS.get(st)?.ritmo??1,punto6=(st,x,y)=>{const c=CAPAS.get(st);if(!c)return[x,y];const p=c.pt(x,y),m=Math.min(70,c.W*.17);return[cl(p[0],m,c.W-m),cl(p[1],c.H*.16,c.H*.82)]};
 // antes y después de colocar un gesto: la página se mide sin cámara
-export const antes6=st=>{const c=st&&CAPAS.get(st);if(!c||c.muerto)return false;c.pl&&c.cierra();return c.fuera()},despues6=st=>CAPAS.get(st)?.dentro();
+export const antes6=st=>{const c=st&&CAPAS.get(st);if(!c||c.muerto)return false;c.pl&&c.cierra();c.cps=null;c.ritmo=1;return c.fuera()},despues6=st=>CAPAS.get(st)?.dentro();
 // entradas, caídas y cambios de forma
 export function evento6(st,t,v=1){if(!st||!/^(enter|faint|form|leave)$/.test(t?.k))return;const c=capa(st);if(!c||!c.mide())return;c.R=[c.W,c.H];c.sinCam=st.cam6===false;const b0=c.caja(t.at);if(!b0||t.k!=='enter'&&st.querySelector(`[data-mon="${t.at}"]`)?.closest('.out'))return;const b=cajaP(c,b0.x,b0.pie,b0.w,b0.h),D=+t.at[0]===+st.dataset.you?1:-1,W=c.W,H=c.H,al=W/H<1.3?.06:0,en=(z,o)=>({z:z+al,x:mz(W/2,b0.x,.9),y:mz(H/2,b0.y,.9),...o});
  if(t.k==='enter'){const m=BLA,P=vs(b.F,[0,b.r*.5,0]);c.mas({d:290,v,dur:520,f:k=>{c.luz(P,b.r*2.3,[.55,.76,1],.65*(1-k)**1.4);c.luz(P,b.r*1.8,[.9,.96,1],1.05*(1-k*1.7)*(k<.58),1,TODO,{rot:k});c.luz(P,b.r*2.3,[.6,.8,1],.8*(1-k),4,TODO,{k:sal(k)});c.suelo(b.F,b.r*3,b.r*3,3,{co:[.6,.8,1],k,op:.5,sm:.3},b.d);c.foco(P,[.8,.9,1],2.4*(1-k))}});c.emi({d:290,v,forma:6,P:PAL.azul,p:P,e:b.r*.3,n:46,vel:[b.r*1.4,b.r*5],dr:2.4,vida:[320,800],r:[b.r*.06,b.r*.2],ven:60});c.emi({d:290,v,forma:0,P:PAL.frio,p:P,e:b.r*.2,n:70,vel:[b.r*3,b.r*9],dr:2.6,g:b.r*3,vida:[240,560],r:[b.r*.01,b.r*.026],ven:40});humo(c,vs(b.F,[0,.03,0]),8,b.r*.9,{d:640,v,co:[.86,.84,.80],op:.4,sube:.5,dd:80,cz:b.d});c.toma([{t:300,...en(1.16,{r:-.8*D}),c:'io'},{t:900,...en(1.27,{tz:.10,r:.4*D}),c:'o'},{t:1150,...en(1.29,{tz:.12}),c:'l'},{t:1750,c:'io'}],v)}
@@ -773,10 +2119,10 @@ export function evento6(st,t,v=1){if(!st||!/^(enter|faint|form|leave)$/.test(t?.
  else if(t.k==='form'){const m=ARC;aura(c,b,m,{v,dur:760,fuerte:1});golpe(c,b.P,b.r*1.3,m,{d:300,v,cz:b.d,F:b.F,dir:[0,.2,1],n:36});c.toma([{t:280,...en(1.30,{r:-1*D}),c:'io'},{t:900,...en(1.34,{tz:.10,r:.6*D}),c:'l'},{t:1500,c:'io'}],v)}
  else c.emi({d:300,v,forma:0,P:PAL.rosa,p:b.P,e:b.r*.6,n:70,at:b.P,ven:160,vida:[200,360],r:[b.r*.012,b.r*.03],en:.2,fin:.9})}
 // estado del combate -> lo que tiene que verse puesto
-export function estado6(st,f,o={}){if(!st)return;if(o.frente)st.fr6=o.frente;st.cam6=o.cam;const e={},t=f.sides.map(s=>{const o={};for(const k in s.cond)o[k]=k in SITIO?s.cond[k].k||1:1;return o});let hay=t.some(o=>Object.keys(o).some(k=>k in SITIO||k in MURO));f.sides.forEach((s,n)=>s.on.forEach((m,k)=>{if(m&&m.guard&&!m.fainted){e[n+''+k]=ESCU[m.gt]?m.gt:'protect';hay=1}}));
+export function estado6(st,f,o={}){if(!st)return;if(o.frente)st.fr6=o.frente;st.cam6=o.cam;const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,e={},ms={},t=f.sides.map(s=>{const o={};for(const k in s.cond)o[k]=k in SITIO?s.cond[k].k||1:1;return o});let hay=t.some(o=>Object.keys(o).some(k=>k in SITIO||k in MURO));f.sides.forEach((s,n)=>s.on.forEach((m,k)=>{if(m&&m.guard&&!m.fainted){e[n+''+k]=ESCU[m.gt]?m.gt:'protect';hay=1}if(m){const L=m.fainted||calma?[]:tiene6(m);ms[n+''+k]={q:m.name,L,fuera:!!m.fainted};if(L.length)hay=1}}));
  // se prepara con calma al empezar, para que el primer ataque no dé un tirón
  if(!CAPAS.has(st)&&!st.pre6){st.pre6=1;setTimeout(()=>{if(!st.isConnected)return;const c=capa(st);if(!c)return;const L=Object.keys(c.pr);const va=()=>{if(c.muerto||!L.length)return;try{c.fija(L.pop())}catch(e){roto=true;console.warn('Efectos',e);return c.fin()}setTimeout(va,30)};setTimeout(va,900)},700)}
- if(!hay&&!CAPAS.has(st))return;const j=JSON.stringify([e,t]);const c=capa(st);if(!c||c.j===j)return;c.j=j;c.pon({escudos:e,trampas:t})}
+ if(!hay&&!CAPAS.has(st))return;const j=JSON.stringify([e,t,ms]);const c=capa(st);if(!c||c.j===j)return;c.j=j;c.pon({escudos:e,trampas:t});c.ponM(ms)}
 export const limpia6=st=>CAPAS.get(st)?.fin();
 export const lista6=Object.keys(MOV),info6=INFO;
 

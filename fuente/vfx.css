@@ -8,3 +8,12 @@
 .fig6{position:absolute}.fig6>i{position:absolute;left:12%;right:12%;bottom:-4%;height:12%;border-radius:50%;background:radial-gradient(#04031299,#0403 60%,#0000 72%)}.fig6>span{position:absolute;inset:0;transform-origin:50% 100%}.fig6 img{width:100%;height:100%;display:block;object-fit:contain}
 .fig6.pasa6 img{filter:blur(1.2px)}.stage.en-plano>.frente6{z-index:4}.stage.en-plano>.plates,.stage.en-plano>.vfx>.sign{visibility:hidden}.stage.en-plano>.say{z-index:7}
 .noche6{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#0a0720 20%,#03020c)}
+/* el tono del Pokémon según su problema de estado: un halo y algo de luz, sin cambiarle los colores */
+.e6-brn .body,.fig6.e6-brn>span{animation:q6brn .9s ease-in-out infinite alternate}.e6-psn .body,.fig6.e6-psn>span{animation:q6psn 2.4s ease-in-out infinite alternate}.e6-tox .body,.fig6.e6-tox>span{animation:q6tox 1.7s ease-in-out infinite alternate}.e6-par .body,.fig6.e6-par>span{animation:q6par 1.35s ease-in-out infinite alternate}.e6-slp .body,.fig6.e6-slp>span{animation:q6slp 1.8s ease-in-out infinite alternate}.e6-slp .body{transform-origin:50% 100%}
+.e6-frz .body,.fig6.e6-frz>span{filter:saturate(.45) brightness(1.18) contrast(.94) drop-shadow(0 0 5px #8fe6ff)}
+@keyframes q6brn{0%{filter:drop-shadow(0 0 2px #ff7a1e) brightness(1.02)}100%{filter:drop-shadow(0 0 7px #ff5a10) brightness(1.10)}}
+@keyframes q6psn{0%{filter:drop-shadow(0 0 2px #b45cff) brightness(1)}100%{filter:drop-shadow(0 0 7px #9a35e0) brightness(.86)}}
+@keyframes q6tox{0%{filter:drop-shadow(0 0 3px #a03ae6) brightness(.92)}100%{filter:drop-shadow(0 0 10px #7a18c4) brightness(.74)}}
+@keyframes q6par{0%,58%{filter:drop-shadow(0 0 2px #ffd23c) brightness(1)}66%{filter:drop-shadow(0 0 9px #ffe75a) brightness(1.35)}72%{filter:drop-shadow(0 0 3px #ffd23c) brightness(1)}78%{filter:drop-shadow(0 0 8px #ffe75a) brightness(1.25)}86%,100%{filter:drop-shadow(0 0 2px #ffd23c) brightness(1)}}
+@keyframes q6slp{0%{filter:brightness(.84) saturate(.82);scale:1 1}100%{filter:brightness(.76) saturate(.75);scale:1.012 .972}}
+@media (prefers-reduced-motion:reduce){[class*=e6-] .body{animation:none}}

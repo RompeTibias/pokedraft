@@ -18,9 +18,9 @@ export function evento6(st,t,v=1){if(!st||!/^(enter|faint|form|leave)$/.test(t?.
  else if(t.k==='form'){const m=ARC;aura(c,b,m,{v,dur:760,fuerte:1});golpe(c,b.P,b.r*1.3,m,{d:300,v,cz:b.d,F:b.F,dir:[0,.2,1],n:36});c.toma([{t:280,...en(1.30,{r:-1*D}),c:'io'},{t:900,...en(1.34,{tz:.10,r:.6*D}),c:'l'},{t:1500,c:'io'}],v)}
  else c.emi({d:300,v,forma:0,P:PAL.rosa,p:b.P,e:b.r*.6,n:70,at:b.P,ven:160,vida:[200,360],r:[b.r*.012,b.r*.03],en:.2,fin:.9})}
 // estado del combate -> lo que tiene que verse puesto
-export function estado6(st,f,o={}){if(!st)return;if(o.frente)st.fr6=o.frente;st.cam6=o.cam;const e={},t=f.sides.map(s=>{const o={};for(const k in s.cond)o[k]=k in SITIO?s.cond[k].k||1:1;return o});let hay=t.some(o=>Object.keys(o).some(k=>k in SITIO||k in MURO));f.sides.forEach((s,n)=>s.on.forEach((m,k)=>{if(m&&m.guard&&!m.fainted){e[n+''+k]=ESCU[m.gt]?m.gt:'protect';hay=1}}));
+export function estado6(st,f,o={}){if(!st)return;if(o.frente)st.fr6=o.frente;st.cam6=o.cam;const calma=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,e={},ms={},t=f.sides.map(s=>{const o={};for(const k in s.cond)o[k]=k in SITIO?s.cond[k].k||1:1;return o});let hay=t.some(o=>Object.keys(o).some(k=>k in SITIO||k in MURO));f.sides.forEach((s,n)=>s.on.forEach((m,k)=>{if(m&&m.guard&&!m.fainted){e[n+''+k]=ESCU[m.gt]?m.gt:'protect';hay=1}if(m){const L=m.fainted||calma?[]:tiene6(m);ms[n+''+k]={q:m.name,L,fuera:!!m.fainted};if(L.length)hay=1}}));
  // se prepara con calma al empezar, para que el primer ataque no dé un tirón
  if(!CAPAS.has(st)&&!st.pre6){st.pre6=1;setTimeout(()=>{if(!st.isConnected)return;const c=capa(st);if(!c)return;const L=Object.keys(c.pr);const va=()=>{if(c.muerto||!L.length)return;try{c.fija(L.pop())}catch(e){roto=true;console.warn('Efectos',e);return c.fin()}setTimeout(va,30)};setTimeout(va,900)},700)}
- if(!hay&&!CAPAS.has(st))return;const j=JSON.stringify([e,t]);const c=capa(st);if(!c||c.j===j)return;c.j=j;c.pon({escudos:e,trampas:t})}
+ if(!hay&&!CAPAS.has(st))return;const j=JSON.stringify([e,t,ms]);const c=capa(st);if(!c||c.j===j)return;c.j=j;c.pon({escudos:e,trampas:t});c.ponM(ms)}
 export const limpia6=st=>CAPAS.get(st)?.fin();
 export const lista6=Object.keys(MOV),info6=INFO;
