@@ -9,9 +9,9 @@ def datos6():
         g=m['g'];g='u' if g in('self','allySide','allyTeam','allies','adjacentAlly','adjacentAllyOrSelf') else 'm' if g in('allAdjacent','allAdjacentFoes') else 't' if g in('all','foeSide') else 'n'
         L.append(f"{k},{T.index(m['t']) if m['t'] in T else 0},{ {'Physical':'f','Special':'e','Status':'s'}[m['c']]},{m['b'] or 0},{g},{''.join(F[x] for x in m['f'] if x in F)}{'z' if m['z'] or m['x'] else ''}")
     return 'const DATOS6=`'+';'.join(L)+'`;\n'
-open(os.path.dirname(IX)+'/vfx-1.js','w',encoding='utf8').write(datos6()+''.join(rd(f)+'\n' for f in['vfx.js','vfx_cam.js','vfx_movs.js','vfx_tipos.js','vfx_mapa.js','vfx_planos.js','vfx_mapa2.js','vfx_mapa3.js','vfx_mapa4.js','vfx_fin.js']))
+open(os.path.dirname(IX)+'/vfx-1.js','w',encoding='utf8').write(datos6()+''.join(rd(f)+'\n' for f in['vfx.js','vfx_cam.js','vfx_movs.js','vfx_tipos.js','vfx_mapa.js','vfx_sello.js','vfx_haces.js','vfx_planos.js','vfx_mapa2.js','vfx_mapa3.js','vfx_mapa4.js','vfx_formas.js','vfx_guion.js','vfx_fin.js']))
 s5=open(IX,encoding='utf8').read()
-s5='import{pon6 as VX6,golpe6 as GE6,pincha6 as PI6,estado6 as ES6,limpia6 as LI6,evento6 as EV6,antes6 as AN6,despues6 as DE6,ritmo6 as RT6,punto6 as PT6}from"./vfx-1.js";'+s5
+s5='import{pon6 as VX6,golpe6 as GE6,pincha6 as PI6,estado6 as ES6,limpia6 as LI6,evento6 as EV6,antes6 as AN6,despues6 as DE6,ritmo6 as RT6,dura6 as DRA6,punto6 as PT6}from"./vfx-1.js";'+s5
 R5('var nm={linear:e=>e,','VX6($);var nm={linear:e=>e,')
 R5('(this.find(e).guard=!0)','(this.find(e).guard=!0,this.find(e).gt=this.last?.ref===e?this.last.id:`protect`)')
 R5('i===`protect`?{text:a[i],wait:450,fx:{...this.spot(e),text:`Protegido`,c:`good`}}','/^(protect|maxguard|wideguard|quickguard|matblock|craftyshield)$/.test(i)?{text:a[i]||`¡${Z(t)} protege ${this.a(e)}!`,wait:450,fx:{...this.spot(e),text:`Protegido`,c:`good`,esc:!0}}')
@@ -23,6 +23,9 @@ R5('cl6=useCL6(QUE6(f,g),x,f.wn),{slots:w}=f','cl6=useCL6(QUE6(f,g),x,f.wn),vx6=
 R5('for(let e of[...im])e.step(t*e.speed)','for(let e of[...im])e.step(t*e.speed*RT6(e.stage))')
 R5('[o,s]=e.spot(i)','[o,s]=PT6(e.stage,...e.spot(i))')
 R5('function _m(e,t,n=1){','function _m(e,t,n=1){fm()||EV6(e,t,n);let r=AN6(e);try{return _m0(e,t,n)}finally{r&&DE6(e)}}function _m0(e,t,n=1){')
+# cada movimiento con su efecto: el apodo solo sirve para el dibujo antiguo
+R5('mm=e=>pm[e]?$[pm[e]]:e===`gravity`?Q.gravity:$[e]||e.startsWith(`hiddenpower`)&&$.hiddenpower||$.tackle','mm=e=>$[e]||pm[e]&&$[pm[e]]||(e===`gravity`?Q.gravity:e.startsWith(`hiddenpower`)&&$.hiddenpower||$.tackle)')
+R5('`accel`)}}return r.run()}','`accel`)}}return DRA6(e,r.run())}')
 R5('r.c||e.classList.add(`sinclima6`)','e.cl6=r.c;r.c||e.classList.add(`sinclima6`)')
 R5('I(()=>{ES6(i.current,f)})','I(()=>{ES6(i.current,f,{cam:ca6&&!fm(),frente:FR6(f)})})')
 R5('[fl6,sf6]=F(R.get(`hfilms`)!==0),','[fl6,sf6]=F(R.get(`hfilms`)!==0),[ca6,sa6]=F(R.get(`camara`)!==0),')
