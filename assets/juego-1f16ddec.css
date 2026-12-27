@@ -656,3 +656,10 @@ main:has(~.rx7),.rx7~main{padding-bottom:84px}
 /* capas de los efectos nuevos: con ellas sobran los dibujos planos de antes */
 .vf6{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bgfx .vf6{z-index:1}
 .stage:has(.vf6) .litter,.stage:has(.vf6) .wall{display:none}
+/* planos de cerca */
+.plano6{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;background:#0b0a18}.plano6>*,.plano6 .vf6{position:absolute;inset:0;width:100%;height:100%}
+.fondo6{filter:blur(2.5px) brightness(.72) contrast(1.06) saturate(1.18)}.tinte6{opacity:.42;mix-blend-mode:screen}.fogonazo6{background:#fff;opacity:0}
+.banda6{height:5.5%!important;background:#06050f}.banda6.a{bottom:auto!important}.banda6.b{top:auto!important}
+.fig6{position:absolute}.fig6>i{position:absolute;left:12%;right:12%;bottom:-4%;height:12%;border-radius:50%;background:radial-gradient(#04031299,#0403 60%,#0000 72%)}.fig6>span{position:absolute;inset:0;transform-origin:50% 100%}.fig6 img{width:100%;height:100%;display:block;object-fit:contain}
+.fig6.pasa6 img{filter:blur(1.2px)}.stage.en-plano>.frente6{z-index:4}.stage.en-plano>.plates,.stage.en-plano>.vfx>.sign{visibility:hidden}.stage.en-plano>.say{z-index:7}
+.noche6{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#0a0720 20%,#03020c)}

@@ -62,10 +62,3 @@ for(const k of['spikes','toxicspikes','stealthrock','stickyweb'])MOV[k]=tira(k);
 MOV.gmaxsteelsurge=(e,m,q)=>{F6.tajos([{rot:-.5,a0:-1.8,a1:1.8,r:1.6}],AC,{lejos:1})(e,m,q);pre(q,m[1],'gmaxsteelsurge',420)};
 MOV.ceaselessedge=(e,m,q)=>{F6.tajos([{rot:-.65,a0:-2.2,a1:2,r:1.7,ancho:.5}],SO)(e,m,q);pre(q,m[1],'spikes',330,q.B[0].P)};
 MOV.stoneaxe=(e,m,q)=>{F6.tajos([{rot:-.2,a0:-2.7,a1:1.4,r:1.7,ancho:.6}],RO)(e,m,q);pre(q,m[1],'stealthrock',330,q.B[0].P)};
-// instala las coreografías sobre las de siempre; si no hay WebGL2 se usan las antiguas
-export function pon6($){for(const k in MOV){const v=$[k]?.anim||$.tackle.anim,n=MOV[k];$[k]={...$[k],anim(e,m){const q=capa(e.stage)&&pone(e,m[0],m.slice(1));if(!q)return v(e,m);try{n(e,m,q)}catch(x){console.warn('Efecto '+k,x);v(e,m)}}}}}
-export const golpe6=(st,at)=>capa(st)?.golpe(at),pincha6=(st,at,id)=>capa(st)?.pincha(+at[0],id);
-// estado del combate -> lo que tiene que verse puesto
-export function estado6(st,f){if(!st)return;const e={},t=f.sides.map(s=>{const o={};for(const k in s.cond)o[k]=k in SITIO?s.cond[k].k||1:1;return o});let hay=t.some(o=>Object.keys(o).some(k=>k in SITIO||k in MURO));f.sides.forEach((s,n)=>s.on.forEach((m,k)=>{if(m&&m.guard&&!m.fainted){e[n+''+k]=ESCU[m.gt]?m.gt:'protect';hay=1}}));if(!hay&&!CAPAS.has(st))return;const c=capa(st),j=JSON.stringify([e,t]);if(!c||c.j===j)return;c.j=j;c.pon({escudos:e,trampas:t})}
-export const limpia6=st=>CAPAS.get(st)?.fin();
-export const lista6=Object.keys(MOV);
