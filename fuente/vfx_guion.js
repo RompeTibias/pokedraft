@@ -484,7 +484,7 @@ strugglebug vibra bicho sacude | 360 . 50 640 | 11
 twineedle cule dest gota | 240 230 70 488 | 2
 uturn sombra bicho espir | 238 . 75 656 | 9
 xscissor salto cruz@BI estr | 380 120 130 540 | 0
-infestation quieto bicho humo@BI hunde | 440 . 40 940 | 10
+infestation quieto bicho hunde | 440 . 40 940 | 10
 savagespinout gira jaula@NI estal bicho trompo temb | 1240 . 240 1250 | 7
 maxflutterby voltea run@BI bicho brill temb | 880 230 140 1060 | 10
 gmaxbefuddle voltea gir@BI nebla@BI bicho temb | 920 200,190 110 1140 | 7
